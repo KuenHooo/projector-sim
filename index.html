@@ -6294,6 +6294,11 @@
         if ($('proj-pane-optics')) $('proj-pane-optics').classList.toggle('hidden', tab !== 'optics');
         if ($('proj-pane-rig')) $('proj-pane-rig').classList.toggle('hidden', tab !== 'rig');
         if ($('proj-pane-array')) $('proj-pane-array').classList.toggle('hidden', tab !== 'array');
+        if (tab === 'optics' && state.opticsPopOpen) {
+          state.opticsPopOpen = false;
+          syncOpticsMount();
+          if ($('proj-optics-pop')) $('proj-optics-pop').classList.add('hidden');
+        }
         syncFoldAllBtn();
       }
       document.querySelectorAll('.proj-subtab').forEach(b => b.addEventListener('click', () => setProjSubTab(b.dataset.ptab)));
@@ -6317,19 +6322,21 @@
         const btn = $('btn-open-optics-pop');
         const qFit = $('wrap-insp-quick-fit');
         if (state.opticsPopOpen) {
-          if (content.parentElement !== popHost) popHost.appendChild(content);
+          const movedToPop = content.parentElement !== popHost;
+          if (movedToPop) popHost.appendChild(content);
           body.classList.add('overflow-y-auto');
           dockHost.classList.add('hidden');
           if (qFit) qFit.classList.remove('hidden');
           btn.innerHTML = '<span>↙</span><span>收回至右側屬性欄 (Dock)</span>';
-          if (state.projSubTab === 'optics') setProjSubTab('rig');
+          if (movedToPop && state.projSubTab === 'optics') setProjSubTab('rig');
         } else {
+          const movedToDock = content.parentElement === popHost;
           if (content.parentElement !== dockHost) dockHost.appendChild(content);
           body.classList.remove('overflow-y-auto');
           dockHost.classList.remove('hidden');
           if (qFit) qFit.classList.add('hidden');
           btn.innerHTML = '<span>↗</span><span>彈出獨立浮動視窗 (Pop Out)</span>';
-          if (state.projSubTab !== 'optics') setProjSubTab('optics');
+          if (movedToDock && state.projSubTab !== 'optics') setProjSubTab('optics');
         }
       }
       function openOpticsPop(forceToggle = false) {
