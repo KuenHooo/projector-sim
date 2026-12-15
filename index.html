@@ -2020,11 +2020,35 @@
         }
       }
 
+      function getProjAxes(p) {
+        const pR=(p.pitchDeg||0)*Math.PI/180, yR=(p.yawDeg||0)*Math.PI/180, rR=(p.rollDeg||0)*Math.PI/180;
+        const cP=Math.cos(pR), sP=Math.sin(pR), cY=Math.cos(yR), sY=Math.sin(yR), cR=Math.cos(rR), sR=Math.sin(rR);
+        const l2w = (lx,ly,lz) => {
+          const ly0=ly*cR-lz*sR, lz0=ly*sR+lz*cR, x1=lx*cP+lz0*sP, z1=-lx*sP+lz0*cP;
+          return [x1*cY+ly0*sY, -x1*sY+ly0*cY, z1];
+        };
+        return { fwd: v3.norm(l2w(-1,0,0)), right: v3.norm(l2w(0,1,0)), up: v3.norm(l2w(0,0,1)) };
+      }
+
+      function getProjChassisSpec(p, lens) {
+        const axes = getProjAxes(p);
+        const isRev = isReverseLens(lens);
+        const zDir = p.mount === 'ceiling' ? 1 : -1;
+        // Normal chassis spans fx=[0..-0.56] (center at -0.28*fwd); Reverse UST spans fx=[0.04..0.60], uz=zDir*0.22
+        const ctrOffset = isRev
+          ? v3.add(v3.scale(axes.fwd, 0.32), v3.scale(axes.up, zDir * 0.22))
+          : v3.scale(axes.fwd, -0.28);
+        const halfZ = 0.28 * Math.abs(axes.fwd[2]) + 0.23 * Math.abs(axes.right[2]) + 0.13 * Math.abs(axes.up[2]);
+        return { ...axes, isRev, zDir, ctrOffset, halfZ };
+      }
+
       function syncProjectorToTruss(p) {
         if (!p.trussUid) return;
         const tr = state.trusses.find(t => t.uid === p.trussUid);
         if (!tr) { p.trussUid = null; return; }
         const pf = getTrussProfile(tr.profile);
+        const model = getProjModel(p.modelId), lens = getLens(model, p.lensId);
+        const spec = getProjChassisSpec(p, lens);
         const yR = (tr.yawDeg || 0) * Math.PI / 180;
         const fx = Math.cos(yR), fy = Math.sin(yR);
         const rx = -Math.sin(yR), ry = Math.cos(yR);
@@ -2032,22 +2056,29 @@
         p.clampPos = Math.max(-maxPos, Math.min(maxPos, p.clampPos || 0));
         const cfwd = Math.max(-1.5, Math.min(1.5, p.clampFwd || 0));
         p.clampFwd = cfwd;
-        p.x = Number((tr.x + fx * cfwd + rx * p.clampPos).toFixed(2));
-        p.y = Number((tr.y + fy * cfwd + ry * p.clampPos).toFixed(2));
+        const mountX = tr.x + fx * cfwd + rx * p.clampPos;
+        const mountY = tr.y + fy * cfwd + ry * p.clampPos;
+        let ctrZ;
         if (p.hangSide === 'top') {
           const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : pf.sizeM);
           const riser = Math.max(0, p.topRiserM || 0);
-          p.z = Number((tr.z + boxH + 0.14 + riser).toFixed(2));
+          ctrZ = tr.z + boxH + 0.04 + riser + spec.halfZ;
         } else {
           const drop = Math.max(0.10, p.dropM ?? 0.35);
-          p.z = Number(Math.max(0.35, tr.z - drop).toFixed(2));
+          ctrZ = Math.max(spec.halfZ + 0.15, tr.z - drop - spec.halfZ);
         }
+        p.x = Number((mountX - spec.ctrOffset[0]).toFixed(3));
+        p.y = Number((mountY - spec.ctrOffset[1]).toFixed(3));
+        p.z = Number(Math.max(0.15, ctrZ - spec.ctrOffset[2]).toFixed(3));
       }
 
       function hangProjectorOnTruss(p, trussUid = 'nearest', opts = {}) {
         if (!p) return null;
         let tr = null;
         let autoCreated = false;
+        const model = getProjModel(p.modelId), lens = getLens(model, p.lensId);
+        const spec = getProjChassisSpec(p, lens);
+        const bx = p.x + spec.ctrOffset[0], by = p.y + spec.ctrOffset[1], bz = p.z + spec.ctrOffset[2];
         if (trussUid === 'nearest' || !trussUid) {
           const vis = state.trusses.filter(t => t.visible);
           const pool = vis.length ? vis : state.trusses;
@@ -2056,12 +2087,12 @@
             pool.forEach(t => {
               const yR = (t.yawDeg || 0) * Math.PI / 180, rx = -Math.sin(yR), ry = Math.cos(yR);
               const maxPos = t.style === 'tower' ? 0 : Math.max(0.2, t.span * 0.5 - 0.2);
-              const projT = Math.max(-maxPos, Math.min(maxPos, (p.x - t.x) * rx + (p.y - t.y) * ry));
-              const d = Math.hypot(p.x - (t.x + rx * projT), p.y - (t.y + ry * projT));
+              const projT = Math.max(-maxPos, Math.min(maxPos, (bx - t.x) * rx + (by - t.y) * ry));
+              const d = Math.hypot(bx - (t.x + rx * projT), by - (t.y + ry * projT));
               if (d < bestD) { bestD = d; tr = t; }
             });
           } else {
-            tr = makeTruss({ style: 'beam', profile: 'box300', finish: 'silver', span: 6.0, x: p.x, y: p.y, z: Number(Math.max(2.4, p.z + (p.dropM || 0.35)).toFixed(2)) });
+            tr = makeTruss({ style: 'beam', profile: 'box300', finish: 'silver', span: 6.0, x: Number(bx.toFixed(2)), y: Number(by.toFixed(2)), z: Number(Math.max(2.4, bz + spec.halfZ + (p.dropM || 0.35)).toFixed(2)) });
             state.trusses.push(tr);
             autoCreated = true;
           }
@@ -2071,9 +2102,10 @@
         if (!tr) return null;
         const yR = (tr.yawDeg || 0) * Math.PI / 180, rx = -Math.sin(yR), ry = Math.cos(yR);
         const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
-        const rawPos = (p.x - tr.x) * rx + (p.y - tr.y) * ry;
+        const rawPos = (bx - tr.x) * rx + (by - tr.y) * ry;
         p.trussUid = tr.uid;
         p.clampPos = Number(Math.max(-maxPos, Math.min(maxPos, rawPos)).toFixed(2));
+        p.clampFwd = 0;
         if (opts.mode) {
           applyTrussHangMode(p, opts.mode);
         } else {
@@ -2115,18 +2147,14 @@
         syncProjectorToTruss(p);
         if (p.lockTarget && Array.isArray(p.target) && p.target.length === 3) {
           aimProjectorAt(p, p.target);
+          if (p.trussUid) syncProjectorToTruss(p);
         }
         const model = getProjModel(p.modelId), lens = getLens(model, p.lensId);
         const resW = Math.max(320, p.customResW || model.resW);
         const resH = Math.max(240, p.customResH || model.resH);
         const aspect = resW / resH, sign = p.mount === 'ceiling' ? -1 : 1;
-        const pR=p.pitchDeg*Math.PI/180, yR=p.yawDeg*Math.PI/180, rR=p.rollDeg*Math.PI/180;
-        const cP=Math.cos(pR), sP=Math.sin(pR), cY=Math.cos(yR), sY=Math.sin(yR), cR=Math.cos(rR), sR=Math.sin(rR);
-        function l2w(lx,ly,lz) {
-          const ly0=ly*cR-lz*sR, lz0=ly*sR+lz*cR, x1=lx*cP+lz0*sP, z1=-lx*sP+lz0*cP;
-          return [x1*cY+ly0*sY, -x1*sY+ly0*cY, z1];
-        }
-        const fwd=v3.norm(l2w(-1,0,0)), right=v3.norm(l2w(0,1,0)), up=v3.norm(l2w(0,0,1)), zCam=v3.scale(fwd,-1), pos=[p.x,p.y,p.z];
+        const { fwd, right, up } = getProjAxes(p);
+        const zCam = v3.scale(fwd, -1), pos = [p.x, p.y, p.z];
         const view = new Float32Array(16);
         view[0]=right[0]; view[4]=right[1]; view[8]=right[2]; view[12]=-v3.dot(right,pos);
         view[1]=up[0];    view[5]=up[1];    view[9]=up[2];    view[13]=-v3.dot(up,pos);
@@ -2750,42 +2778,47 @@
             } else if (Math.abs(lx) > 0.02) {
               addTube(tf(0, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
             }
-            const isRev = isReverseLens(s.lens);
-            const zDir = s.p.mount === 'ceiling' ? 1 : -1;
-            const bodyCtr = isRev
-              ? v3.add(s.pos, v3.add(v3.scale(s.fwd, 0.30), v3.scale(s.up, zDir * 0.22)))
-              : [s.pos[0], s.pos[1], s.pos[2]];
+            const spec = getProjChassisSpec(s.p, s.lens);
+            const bodyCtr = v3.add(s.pos, spec.ctrOffset);
+            const halfZ = spec.halfZ;
             const pTop = [bodyCtr[0], bodyCtr[1], tr.z + pf.chordR];
+            const rRaw = [s.right[0], s.right[1], 0];
+            const rH = v3.len(rRaw) > 1e-4 ? v3.norm(rRaw) : [0, 1, 0];
+            const fH = [-rH[1], rH[0], 0];
+            const pTf = (px, py, pz) => [
+              bodyCtr[0] + fH[0] * px + rH[0] * py,
+              bodyCtr[1] + fH[1] * px + rH[1] * py,
+              pz
+            ];
 
             if (hMode === 'upright' && s.p.useCradle) {
-              // Upright Cradle / Rigging Frame suspended beneath Truss (optional cage supporting projector from bottom)
-              const spZ = bodyCtr[2] + 0.20, trayZ = bodyCtr[2] - 0.145;
+              // Upright Cradle / Rigging Frame suspended beneath Truss (rotates with projector Pan!)
+              const spZ = bodyCtr[2] + halfZ + 0.07, trayZ = bodyCtr[2] - halfZ - 0.02;
               const pSp = [bodyCtr[0], bodyCtr[1], spZ];
               if (pTop[2] > spZ + 0.02) addTube(pTop, pSp, 0.022, 6, clampCol, true);
-              const rH = v3.norm([s.right[0], s.right[1], 0]);
               const leftTop = v3.add(pSp, v3.scale(rH, -0.27)), rightTop = v3.add(pSp, v3.scale(rH, 0.27));
               const leftBot = [leftTop[0], leftTop[1], trayZ], rightBot = [rightTop[0], rightTop[1], trayZ];
               addTube(leftTop, rightTop, 0.018, 6, cradleCol, true);
               addTube(leftTop, leftBot, 0.016, 6, cradleCol, true);
               addTube(rightTop, rightBot, 0.016, 6, cradleCol, true);
               addTube(leftBot, rightBot, 0.020, 6, couplerCol, true);
-              addBox(tf, lx, ly, trayZ, 0.42, 0.50, 0.028, couplerCol);
+              addBox(pTf, 0, 0, trayZ, 0.56, 0.48, 0.028, couplerCol);
             } else if (hMode === 'floor') {
-              // Vertical Floor-Throw Side-Yoke Bracket (projector hanging straight downward)
-              const yokeTopZ = Math.min(tr.z - 0.02, bodyCtr[2] + 0.32);
+              // Vertical Floor-Throw Side-Yoke Bracket (grips chassis cleanly below Truss)
+              const yokeTopZ = Math.min(tr.z - 0.02, bodyCtr[2] + halfZ + 0.06);
               const pYoke = [bodyCtr[0], bodyCtr[1], yokeTopZ];
               if (pTop[2] > yokeTopZ + 0.02) addTube(pTop, pYoke, 0.022, 6, clampCol, true);
-              const rH = v3.norm([s.right[0], s.right[1], 0]);
-              const yL = v3.add(pYoke, v3.scale(rH, -0.26)), yR2 = v3.add(pYoke, v3.scale(rH, 0.26));
-              const aL = [yL[0], yL[1], bodyCtr[2] + 0.04], aR = [yR2[0], yR2[1], bodyCtr[2] + 0.04];
+              const yL = v3.add(pYoke, v3.scale(rH, -0.27)), yR2 = v3.add(pYoke, v3.scale(rH, 0.27));
+              const aL = [yL[0], yL[1], bodyCtr[2]], aR = [yR2[0], yR2[1], bodyCtr[2]];
               addTube(yL, yR2, 0.020, 6, couplerCol, true);
               addTube(yL, aL, 0.016, 6, cradleCol, true);
               addTube(yR2, aR, 0.016, 6, cradleCol, true);
             } else {
               // Direct Drop Pipe + Top Mounting Plate (Inverted under-hang OR Frameless Upright under-hang)
-              const pBot = [bodyCtr[0], bodyCtr[1], bodyCtr[2] + 0.12];
+              const plateZ = bodyCtr[2] + halfZ + 0.015;
+              const pBot = [bodyCtr[0], bodyCtr[1], plateZ];
               if (pTop[2] > pBot[2] + 0.02) addTube(pTop, pBot, 0.022, 6, clampCol, true);
-              addBox(tf, lx, ly, bodyCtr[2] + 0.13, 0.18, 0.18, 0.03, couplerCol);
+              addBox(pTf, 0, 0, plateZ, 0.26, 0.24, 0.03, couplerCol);
             }
           }
         });
@@ -5484,7 +5517,7 @@
                 const nz = Number(Math.max(0, Math.min(11, snapVal(gd.snap.z + dv[2], 0.25, doSnap && ax==='z'))).toFixed(2));
                 it.target = [nx, ny, nz]; aimProjectorAt(it, it.target);
                 gd.liveText = `🎯 ${ax.toUpperCase()}: ${fmtLen(it.target[ax==='x'?0:(ax==='y'?1:2)])} · 投距 ${fmtLen(it.focusDist)}${snapBadge}`;
-              } else if (state.selectedType==='projector' && it.trussUid && state.gizmoSpace==='world' && (ax==='z' || ax==='y')) {
+              } else if (state.selectedType==='projector' && it.trussUid && state.gizmoSpace==='world' && (ax==='z' || ax==='y' || ax==='x')) {
                 if (ax==='z') {
                   if (it.hangSide === 'top') {
                     it.topRiserM = Number(Math.max(0, Math.min(1.2, snapVal((gd.snap.topRiserM || 0) + rawDM, 0.05, doSnap))).toFixed(2));
@@ -5494,8 +5527,19 @@
                     gd.liveText = `Drop: ${fmtLen(it.dropM)}${snapBadge}`;
                   }
                 } else {
-                  it.clampPos = Number(snapVal(gd.snap.clampPos + rawDM, 0.25, doSnap).toFixed(2));
-                  gd.liveText = `Clamp: ${fmtLen(it.clampPos)}${snapBadge}`;
+                  const tr = state.trusses.find(t => t.uid === it.trussUid);
+                  const yR = ((tr && tr.yawDeg) || 0) * Math.PI / 180;
+                  const fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
+                  const worldDv = ax === 'x' ? [rawDM, 0] : [0, rawDM];
+                  const dFwd = worldDv[0] * fx + worldDv[1] * fy;
+                  const dPos = worldDv[0] * rx + worldDv[1] * ry;
+                  if (Math.abs(dPos) >= Math.abs(dFwd)) {
+                    it.clampPos = Number(snapVal((gd.snap.clampPos || 0) + dPos, 0.25, doSnap).toFixed(2));
+                    gd.liveText = `左右滑移: ${fmtLen(it.clampPos)}${snapBadge}`;
+                  } else {
+                    it.clampFwd = Number(Math.max(-1.5, Math.min(1.5, snapVal((gd.snap.clampFwd || 0) + dFwd, 0.05, doSnap))).toFixed(2));
+                    gd.liveText = `前後偏移: ${fmtLen(it.clampFwd)}${snapBadge}`;
+                  }
                 }
               } else {
                 if (state.selectedType==='projector' && it.trussUid) { it.trussUid=null; if(!gd.notified){gd.notified=true;showToast('已解除桁架鎖定，進入自由 3D 移動');} }
@@ -7115,9 +7159,10 @@
       $('btn-p-clamp-zero').addEventListener('click', () => {
         const p = selP(); if (!p || !p.trussUid) return;
         if (p.locked) { showToast(`🔒「${p.name}」已鎖定，請先解鎖`); return; }
+        const tr = state.trusses.find(t => t.uid === p.trussUid);
         p.lockTarget = false;
         p.clampFwd = 0;
-        p.yawDeg = 0;
+        p.yawDeg = tr ? -Math.round(tr.yawDeg || 0) : 0;
         p.pitchDeg = getTrussHangMode(p) === 'floor' ? -90 : 0;
         syncProjectorToTruss(p);
         updateScene(true); pushHistory();
