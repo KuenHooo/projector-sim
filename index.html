@@ -275,12 +275,11 @@
         <canvas id="gl-canvas" class="canvas-stage w-full h-full block"></canvas>
         <canvas id="hud-canvas" class="pointer-events-none absolute inset-0 w-full h-full block"></canvas>
 
-        <!-- Floating 3D DCC Left Vertical Tool Rail (Q / T / W / E / R + Optics Popup Button) -->
+        <!-- Floating 3D DCC Left Vertical Tool Rail (Q / W / E / R + Optics Popup Button) -->
         <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-md shadow-md text-xs z-10">
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="off" data-active="false" title="選取工具 Select (Q)">↖</button>
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)] text-[11px]" data-gmode="combo" data-active="true" title="複合工具：同時顯示 3D 移動軸 + 旋轉環 (T)">✥↻</button>
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="translate" data-active="false" title="純移動工具 Move XYZ + 平面拖曳 (W)">✥</button>
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="純旋轉工具 3D 旋轉環 Pan / Tilt / Roll (E)">↻</button>
+          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="off" data-active="false" title="選取工具 / 隱藏軸線 Select (Q)">↖</button>
+          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="translate" data-active="true" title="移動工具 Move XYZ + 平面拖曳 (W)">✥</button>
+          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="旋轉工具 3D 旋轉環 Pan / Tilt / Roll (E)">↻</button>
           <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="縮放 / 尺寸 / 變焦 Scale (R)">⤢</button>
           <div class="h-px bg-[var(--border)] my-0.5"></div>
           <button id="rail-optics-pop" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--primary)]" title="開啟 / 隱藏 鏡頭與 Lens Shift 浮動視窗 (L)">🎛</button>
@@ -291,10 +290,10 @@
 
         <!-- Floating Top-Center On-Viewport Gizmo & Quick-Rotate Bar (visible when an object is selected!) -->
         <div id="viewport-gizmo-bar" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-1 rounded-xl bg-[var(--card)]/92 border border-[var(--border)] backdrop-blur-md shadow-lg flex items-center gap-1 text-xs">
-          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="combo" data-active="true" title="同時顯示移動軸與 3D 旋轉環 (T)">✥↻ 移+旋</button>
-          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="translate" data-active="false" title="純移動 (W)">✥ 移動</button>
+          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="translate" data-active="true" title="純移動軸 (W)">✥ 移動</button>
           <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="純 3D 旋轉環 (E)">↻ 旋轉</button>
           <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="尺寸 / 變焦 (R)">⤢ 變焦</button>
+          <button class="gizmo-btn btn-active px-1.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" data-gmode="off" data-active="false" title="隱藏 3D 軸線 (Q)">↖</button>
           <div id="vp-rot-quick" class="hidden items-center gap-1 pl-1.5 ml-0.5 border-l border-[var(--border)] font-mono">
             <button data-qrot="yaw:-15" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="向左轉 15°">↺15°</button>
             <button data-qrot="yaw:15" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="向右轉 15°">15°↻</button>
@@ -3165,7 +3164,7 @@
         overlay: 'id', patternKind: 'testcard', customPatternImg: null,
         focusMode: 0, showBeams: true, clipBeamToSurface: true, showShadows: true, wireframe: false, aimPick: false,
         showWallRulers: true, measureMode: false, measureSnap: true, measureStart: null, measurePreview: null, measures: [], measureDelTargets: [], snapCache: { pts: [], edges: [] },
-        gizmoMode: 'combo', gizmoSpace: 'world', snap: false,
+        gizmoMode: 'translate', gizmoSpace: 'world', snap: false,
         gizmoHover: null, gizmoDrag: null, gizmoGeom: null, pickTargets: [],
         viewCubeGeom: null, viewCubeHover: null,
         selectedType: 'env', selectedUid: 0, libMode: 'add', libBrand: null, ledLibMode: 'add',
@@ -4326,25 +4325,25 @@
           }
 
           if (gOrig) {
-            const s0 = toScr(gOrig), camD = Math.max(1.2, v3.len(v3.sub(camPos, gOrig))), wLen = camD * 0.082;
+            const s0 = toScr(gOrig), camD = Math.max(1.2, v3.len(v3.sub(camPos, gOrig))), wLen = camD * 0.048;
             const selObj = getSelectedItem();
             const isPosLocked = !!(selObj && selObj.locked);
-            const showTrans = !isPosLocked && (state.gizmoMode === 'translate' || state.gizmoMode === 'combo');
+            const showTrans = !isPosLocked && state.gizmoMode === 'translate';
             const showScale = !isPosLocked && state.gizmoMode === 'scale' && canScale;
-            const showRot   = !isPosLocked && (state.gizmoMode === 'rotate' || state.gizmoMode === 'combo') && canRotateYaw;
+            const showRot   = !isPosLocked && state.gizmoMode === 'rotate' && canRotateYaw;
             const builtAxes = [], builtPlanes = [], builtRings = [];
             if (isPosLocked && s0) {
               const lockMsg = '🔒 已鎖定位置與旋轉';
-              hctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-              const ltw = hctx.measureText(lockMsg).width + 12;
-              hctx.fillStyle = 'rgba(15,23,42,0.88)'; hctx.strokeStyle = '#f59e0b'; hctx.lineWidth = 1.2;
-              hctx.beginPath(); hctx.roundRect(s0.x - ltw/2, s0.y + 10, ltw, 19, 5); hctx.fill(); hctx.stroke();
-              hctx.fillStyle = '#fbbf24'; hctx.textAlign = 'center'; hctx.fillText(lockMsg, s0.x, s0.y + 23);
+              hctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+              const ltw = hctx.measureText(lockMsg).width + 10;
+              hctx.fillStyle = 'rgba(15,23,42,0.88)'; hctx.strokeStyle = '#f59e0b'; hctx.lineWidth = 1.1;
+              hctx.beginPath(); hctx.roundRect(s0.x - ltw/2, s0.y + 8, ltw, 18, 4); hctx.fill(); hctx.stroke();
+              hctx.fillStyle = '#fbbf24'; hctx.textAlign = 'center'; hctx.fillText(lockMsg, s0.x, s0.y + 20.5);
             }
 
-            // 1. Draw Sleek Compact 3D Rotate Rings
+            // 1. Draw Compact Fine 3D Rotate Rings (Only in Rotate mode)
             if (s0 && showRot) {
-              const R = state.gizmoMode === 'combo' ? wLen * 0.90 : wLen * 0.86, SEGS = 44;
+              const R = wLen * 0.88, SEGS = 44;
               const viewDir = v3.norm(v3.sub(gOrig, camPos));
               const yawRotAxis = state.selectedType === 'projector' ? [0, 0, -1] : [0, 0, 1];
               const ringsSpec = [{ axis:'yaw', label:'Pan', short:'P', col:'#3b82f6', uVec:[1,0,0], vVec:[0,1,0], rotAxis: yawRotAxis, lpIdx: 0.14 }];
@@ -4367,8 +4366,6 @@
                 }
                 if (pts.length<8) return;
                 const active = (state.gizmoDrag && state.gizmoDrag.axis===rn.axis) || state.gizmoHover===rn.axis;
-                const isComboDim = state.gizmoMode === 'combo' && !active;
-                // Live rotation delta sweep sector while dragging
                 if (state.gizmoDrag && state.gizmoDrag.axis===rn.axis && state.gizmoDrag.deltaDeg) {
                   const aSpan = (state.gizmoDrag.deltaDeg * Math.PI) / 180;
                   const steps = Math.max(4, Math.min(32, Math.ceil(Math.abs(aSpan) / 0.12)));
@@ -4381,16 +4378,16 @@
                   hctx.closePath(); hctx.fill();
                 }
                 hctx.save();
-                hctx.globalAlpha = active ? 1.0 : (isComboDim ? 0.46 : 0.78);
-                hctx.strokeStyle='rgba(0,0,0,0.34)'; hctx.lineWidth=active?4.6:(isComboDim?2.2:2.8); hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
-                hctx.strokeStyle=active?'#fde047':rn.col; hctx.lineWidth=active?2.8:(isComboDim?1.3:1.8); hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
+                hctx.globalAlpha = active ? 1.0 : 0.72;
+                hctx.strokeStyle='rgba(0,0,0,0.28)'; hctx.lineWidth=active?3.6:2.2; hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
+                hctx.strokeStyle=active?'#fde047':rn.col; hctx.lineWidth=active?2.4:1.3; hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
                 const lp = pts[Math.floor(pts.length * rn.lpIdx)];
                 if (lp) {
-                  const lblText = (isComboDim && !active) ? rn.short : rn.label;
-                  hctx.font='bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-                  const tw = Math.max(13, hctx.measureText(lblText).width + 6);
-                  hctx.fillStyle=active?'#fde047':rn.col; hctx.beginPath(); hctx.roundRect(lp.x-tw/2,lp.y-6.5,tw,13,4); hctx.fill();
-                  hctx.fillStyle=active?'#0f172a':'#fff'; hctx.textAlign='center'; hctx.fillText(lblText, lp.x, lp.y+3);
+                  const lblText = active ? rn.label : rn.short;
+                  hctx.font='bold 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+                  const tw = Math.max(11, hctx.measureText(lblText).width + 5);
+                  hctx.fillStyle=active?'#fde047':rn.col; hctx.beginPath(); hctx.roundRect(lp.x-tw/2,lp.y-5.5,tw,11,3.5); hctx.fill();
+                  hctx.fillStyle=active?'#0f172a':'#fff'; hctx.textAlign='center'; hctx.fillText(lblText, lp.x, lp.y+2.8);
                 }
                 hctx.restore();
                 const dotCam = v3.dot(rn.rotAxis, viewDir);
@@ -4398,26 +4395,26 @@
               });
             }
 
-            // 2. Draw Sleek Compact Translate Arrows + Planes (or Scale Cubes)
+            // 2. Draw Compact Fine Translate Arrows + Planes (or Scale Cubes)
             if (s0 && (showTrans || showScale)) {
               const isScale = showScale;
               if (!isScale) {
                 const pScale = wLen * 0.24;
                 [
-                  { plane:'xy', u:bx, v:by, n:bz, col:'rgba(59,130,246,0.18)', stroke:'rgba(59,130,246,0.65)' },
-                  { plane:'xz', u:bx, v:bz, n:by, col:'rgba(34,197,94,0.18)',  stroke:'rgba(34,197,94,0.65)' },
-                  { plane:'yz', u:by, v:bz, n:bx, col:'rgba(239,68,68,0.18)',  stroke:'rgba(239,68,68,0.65)' }
+                  { plane:'xy', u:bx, v:by, n:bz, col:'rgba(59,130,246,0.14)', stroke:'rgba(59,130,246,0.52)' },
+                  { plane:'xz', u:bx, v:bz, n:by, col:'rgba(34,197,94,0.14)',  stroke:'rgba(34,197,94,0.52)' },
+                  { plane:'yz', u:by, v:bz, n:bx, col:'rgba(239,68,68,0.14)',  stroke:'rgba(239,68,68,0.52)' }
                 ].forEach(pl => {
                   const p1 = toScr(v3.add(gOrig, v3.scale(pl.u, pScale)));
                   const p2 = toScr(v3.add(gOrig, v3.add(v3.scale(pl.u, pScale), v3.scale(pl.v, pScale))));
                   const p3 = toScr(v3.add(gOrig, v3.scale(pl.v, pScale)));
                   if (!p1 || !p2 || !p3) return;
                   const area = Math.abs((p1.x - s0.x)*(p3.y - s0.y) - (p1.y - s0.y)*(p3.x - s0.x));
-                  if (area < 55) return;
+                  if (area < 36) return;
                   const active = (state.gizmoDrag && state.gizmoDrag.axis === pl.plane) || state.gizmoHover === pl.plane;
-                  hctx.fillStyle = active ? 'rgba(253,224,71,0.48)' : pl.col;
+                  hctx.fillStyle = active ? 'rgba(253,224,71,0.45)' : pl.col;
                   hctx.strokeStyle = active ? '#fde047' : pl.stroke;
-                  hctx.lineWidth = active ? 1.8 : 1.0;
+                  hctx.lineWidth = active ? 1.5 : 0.9;
                   hctx.beginPath(); hctx.moveTo(s0.x, s0.y); hctx.lineTo(p1.x, p1.y); hctx.lineTo(p2.x, p2.y); hctx.lineTo(p3.x, p3.y); hctx.closePath();
                   hctx.fill(); hctx.stroke();
                   builtPlanes.push({ plane: pl.plane, poly: [s0, p1, p2, p3], normal: pl.n });
@@ -4428,7 +4425,7 @@
                                 : state.selectedType==='truss' ? {x:'--',y:'Span',z:'H'}
                                 : state.selectedType==='led' ? {x:'--',y:'Cols',z:'Rows'}
                                 : {x:'D',y:'W',z:'H'};
-              const aLen = state.gizmoMode === 'combo' ? wLen * 0.78 : wLen * 0.92;
+              const aLen = wLen * 0.90;
               [{axis:'x',label:isScale?scaleLabels.x:'X',dir:bx,col:'#ef4444'},
                {axis:'y',label:isScale?scaleLabels.y:'Y',dir:by,col:'#22c55e'},
                {axis:'z',label:isScale?scaleLabels.z:'Z',dir:bz,col:'#3b82f6'}].forEach(a => {
@@ -4436,41 +4433,41 @@
                 const sEnd = toScr(v3.add(gOrig, v3.scale(a.dir, aLen))), sUnit = toScr(v3.add(gOrig, a.dir));
                 if (!sEnd || !sUnit) return;
                 const vx=sEnd.x-s0.x, vy=sEnd.y-s0.y, segL=Math.hypot(vx,vy), pxPerM=Math.hypot(sUnit.x-s0.x,sUnit.y-s0.y);
-                if (segL<6 || pxPerM<2) return;
+                if (segL<5 || pxPerM<2) return;
                 const uHat = { x: vx/segL, y: vy/segL };
                 const active = (state.gizmoDrag && state.gizmoDrag.axis===a.axis) || state.gizmoHover===a.axis;
 
                 hctx.save();
-                hctx.globalAlpha = active ? 1.0 : 0.82;
+                hctx.globalAlpha = active ? 1.0 : 0.78;
                 hctx.lineCap = 'round';
-                hctx.strokeStyle = 'rgba(0,0,0,0.36)'; hctx.lineWidth = active?4.6:3.0; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
-                hctx.strokeStyle = active?'#fde047':a.col; hctx.lineWidth = active?3.0:1.8; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
+                hctx.strokeStyle = 'rgba(0,0,0,0.30)'; hctx.lineWidth = active?3.8:2.4; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
+                hctx.strokeStyle = active?'#fde047':a.col; hctx.lineWidth = active?2.4:1.4; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
                 if (isScale) {
-                  const sz = active ? 5.5 : 4.2;
-                  hctx.fillStyle = active?'#fde047':a.col; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.0;
+                  const sz = active ? 4.5 : 3.4;
+                  hctx.fillStyle = active?'#fde047':a.col; hctx.strokeStyle='#0f172a'; hctx.lineWidth=0.9;
                   hctx.fillRect(sEnd.x-sz, sEnd.y-sz, sz*2, sz*2); hctx.strokeRect(sEnd.x-sz, sEnd.y-sz, sz*2, sz*2);
                 } else {
-                  const ah=active?9:7, aw=active?4.2:3.2, bx2=sEnd.x-uHat.x*ah, by2=sEnd.y-uHat.y*ah, px=-uHat.y*aw, py=uHat.x*aw;
-                  hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.moveTo(sEnd.x+uHat.x*1.5,sEnd.y+uHat.y*1.5); hctx.lineTo(bx2+px,by2+py); hctx.lineTo(bx2-px,by2-py); hctx.closePath(); hctx.fill();
+                  const ah=active?7.5:5.8, aw=active?3.5:2.6, bx2=sEnd.x-uHat.x*ah, by2=sEnd.y-uHat.y*ah, px=-uHat.y*aw, py=uHat.x*aw;
+                  hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.moveTo(sEnd.x+uHat.x*1.2,sEnd.y+uHat.y*1.2); hctx.lineTo(bx2+px,by2+py); hctx.lineTo(bx2-px,by2-py); hctx.closePath(); hctx.fill();
                 }
-                const cx=sEnd.x+uHat.x*10, cy=sEnd.y+uHat.y*10;
-                hctx.font='bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-                const lw = Math.max(13, hctx.measureText(a.label).width + 6);
-                hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.roundRect(cx-lw/2, cy-6.5, lw, 13, 6); hctx.fill();
-                hctx.fillStyle = active?'#0f172a':'#ffffff'; hctx.textAlign='center'; hctx.fillText(a.label, cx, cy+3);
+                const cx=sEnd.x+uHat.x*8, cy=sEnd.y+uHat.y*8;
+                hctx.font='bold 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+                const lw = Math.max(11, hctx.measureText(a.label).width + 5);
+                hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.roundRect(cx-lw/2, cy-5.5, lw, 11, 5); hctx.fill();
+                hctx.fillStyle = active?'#0f172a':'#ffffff'; hctx.textAlign='center'; hctx.fillText(a.label, cx, cy+2.8);
                 hctx.restore();
                 builtAxes.push({ axis: a.axis, dir: a.dir, s0, s1: sEnd, tip: {x:cx,y:cy}, pxPerM, uHat });
               });
-              hctx.fillStyle='#fff'; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.2; hctx.beginPath(); hctx.arc(s0.x,s0.y,3.2,0,Math.PI*2); hctx.fill(); hctx.stroke();
+              hctx.fillStyle='#fff'; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.0; hctx.beginPath(); hctx.arc(s0.x,s0.y,2.5,0,Math.PI*2); hctx.fill(); hctx.stroke();
             }
 
             if (builtAxes.length || builtPlanes.length || builtRings.length) {
               state.gizmoGeom = { mode: state.gizmoMode, origin: gOrig, s0, axes: builtAxes, planes: builtPlanes, rings: builtRings };
             }
             if (state.gizmoDrag && state.gizmoDrag.liveText && s0) {
-              hctx.font='bold 11px ui-monospace, SFMono-Regular, Menlo, monospace'; const tw=hctx.measureText(state.gizmoDrag.liveText).width+12;
-              hctx.fillStyle='#0f172a'; hctx.strokeStyle='#fde047'; hctx.lineWidth=1.2; hctx.beginPath(); hctx.roundRect(s0.x-tw/2,s0.y-34,tw,20,5); hctx.fill(); hctx.stroke();
-              hctx.fillStyle='#fde047'; hctx.textAlign='center'; hctx.fillText(state.gizmoDrag.liveText, s0.x, s0.y-20.5);
+              hctx.font='bold 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'; const tw=hctx.measureText(state.gizmoDrag.liveText).width+10;
+              hctx.fillStyle='#0f172a'; hctx.strokeStyle='#fde047'; hctx.lineWidth=1.1; hctx.beginPath(); hctx.roundRect(s0.x-tw/2,s0.y-28,tw,19,4); hctx.fill(); hctx.stroke();
+              hctx.fillStyle='#fde047'; hctx.textAlign='center'; hctx.fillText(state.gizmoDrag.liveText, s0.x, s0.y-15);
             }
           }
         }
@@ -6687,7 +6684,6 @@
         }
         if (e.key==='Delete' || e.key==='Backspace') { e.preventDefault(); deleteSelected(); return; }
         if (k==='q') setGizmoMode('off');
-        else if (k==='t') setGizmoMode('combo');
         else if (k==='w' || k==='g') setGizmoMode('translate');
         else if (k==='e') setGizmoMode('rotate');
         else if (k==='r') setGizmoMode('scale');
