@@ -367,6 +367,44 @@
                       <span class="text-amber-400 font-medium">↩ 反打超短焦鏡</span>
                       <button id="btn-snap-reverse" class="shrink-0 px-2 py-0.5 rounded bg-[var(--card)] border border-amber-500/50 hover:border-amber-400 font-medium text-[var(--foreground)]" title="重新計算並移至貼牆反打位">📍 反打位</button>
                     </div>
+                    <div id="wrap-rot-lens" class="hidden rounded-lg bg-cyan-500/10 border border-cyan-500/40 p-2 space-y-1.5 text-[11px]">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="text-cyan-400 font-semibold">🔄 雙軸旋轉鏡頭 (機身唔郁)</span>
+                        <span id="val-rot-lens-dir" class="font-mono text-[10px] text-cyan-300">伸出 90° · 頭 0°</span>
+                      </div>
+                      <div class="grid grid-cols-6 gap-1 text-[10px]">
+                        <button type="button" class="rot-lens-preset py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-medium" data-rpreset="front" title="伸出鏡臂，向前牆投射">前牆</button>
+                        <button type="button" class="rot-lens-preset py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-medium" data-rpreset="back" title="伸出鏡臂，180° 反打後牆">後牆</button>
+                        <button type="button" class="rot-lens-preset py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-medium" data-rpreset="left" title="伸出鏡臂，轉向左牆投射">左牆</button>
+                        <button type="button" class="rot-lens-preset py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-medium" data-rpreset="right" title="伸出鏡臂，轉向右牆投射">右牆</button>
+                        <button type="button" class="rot-lens-preset py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-medium" data-rpreset="ceil" title="收摺鏡臂，垂直向上打天花板">天花</button>
+                        <button type="button" class="rot-lens-preset py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-medium" data-rpreset="floor" title="收摺鏡臂，垂直向下打地下">地面</button>
+                      </div>
+                      <div class="space-y-1 pt-0.5 border-t border-cyan-500/20">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[10px] text-[var(--muted-foreground)]">軸 1 鏡臂伸展 (0° 收摺 / 90° 伸出)</span>
+                          <div class="flex items-center gap-1">
+                            <button type="button" class="rot-arm-chip px-1.5 py-0.2 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-mono text-[9.5px]" data-arm="0">0°收</button>
+                            <button type="button" class="rot-arm-chip px-1.5 py-0.2 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-mono text-[9.5px]" data-arm="90">90°伸</button>
+                            <span id="val-lens-arm" class="font-mono text-[10px] w-7 text-right">90°</span>
+                          </div>
+                        </div>
+                        <input id="rng-lens-arm" type="range" min="0" max="90" step="5" value="90" />
+                      </div>
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[10px] text-[var(--muted-foreground)]">軸 2 鏡頭 360° 旋轉</span>
+                          <div class="flex items-center gap-1">
+                            <button type="button" class="rot-head-chip px-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-mono text-[9.5px]" data-head="0">0°</button>
+                            <button type="button" class="rot-head-chip px-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-mono text-[9.5px]" data-head="90">90°</button>
+                            <button type="button" class="rot-head-chip px-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-mono text-[9.5px]" data-head="180">180°</button>
+                            <button type="button" class="rot-head-chip px-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-cyan-400 font-mono text-[9.5px]" data-head="270">270°</button>
+                            <span id="val-lens-head" class="font-mono text-[10px] w-8 text-right">0°</span>
+                          </div>
+                        </div>
+                        <input id="rng-lens-head" type="range" min="0" max="360" step="5" value="0" />
+                      </div>
+                    </div>
                     <div class="flex justify-between items-center gap-2">
                       <span class="font-medium shrink-0 text-[11px]">投射比 TR</span>
                       <input id="rng-insp-tr" type="range" min="0.5" max="2.0" step="0.005" class="flex-1" />
@@ -1205,7 +1243,7 @@
           <select id="lib-filter-brand" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部品牌</option></select>
           <select id="lib-filter-lumens" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部亮度</option><option value="ultra">25,000+ lm</option><option value="high">15k–24.9k</option><option value="mid">5k–14.9k</option><option value="home">&lt;5k</option></select>
           <select id="lib-filter-res" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部解像度</option><option value="4k">4K / 8K</option><option value="wuxga">WUXGA</option></select>
-          <select id="lib-filter-lens" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部鏡頭類型</option><option value="inter">可換鏡頭</option><option value="ust">超短焦 UST (直打/反打)</option><option value="rev">僅限反打鏡 ↩</option><option value="builtin">內置固定 / 短焦鏡</option></select>
+          <select id="lib-filter-lens" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部鏡頭類型</option><option value="inter">可換鏡頭</option><option value="ust">超短焦 UST (直打/反打)</option><option value="rev">僅限反打鏡 ↩</option><option value="rot">雙軸旋轉鏡頭 🔄 (Fujifilm Z)</option><option value="builtin">內置固定 / 短焦鏡</option></select>
         </div>
         <div id="lib-step-bar" class="px-3 py-2 border-b border-[var(--border)] bg-[var(--background)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
@@ -1738,10 +1776,11 @@
         { id: 'vs-ls920wu', brand: 'ViewSonic', model: 'LS920WU',  tech: '1-Chip DLP Laser', lumens: 6000,  resW: 1920, resH: 1200, weightKg: 6.5,  watts: 450,  interchangeable: false, lenses: [{ id: 'Built-in', name: '1.6x Zoom (1.36–2.18:1)', trMin: 1.36, trMax: 2.18, vMin: -50, vMax: 50, hMin: -23, hMax: 23, offset: 0, fNum: 1.9 }], defaultLens: 'Built-in' },
         { id: 'vs-lsc730',  brand: 'ViewSonic', model: 'LSC730WU', tech: '3LCD Laser',       lumens: 7300,  resW: 1920, resH: 1200, weightKg: 7.9,  watts: 380,  interchangeable: false, lenses: [{ id: 'Built-in', name: '1.6x Zoom (1.20–2.00:1)', trMin: 1.20, trMax: 2.00, vMin: 0, vMax: 55, hMin: -20, hMax: 20, offset: 0, fNum: 1.8 }], defaultLens: 'Built-in' },
 
-        // --- FUJIFILM Z-SERIES ROTATABLE UST (3 models — huge in exhibitions & museums!) ---
-        { id: 'fj-z8000',   brand: 'Fujifilm', model: 'FP-Z8000',  tech: '1-Chip DLP 雙軸反打', lumens: 8000, resW: 1920, resH: 1200, weightKg: 20.7, watts: 960,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: 'Folded UST (0.34–0.37:1 · ↩反打鏡)', trMin: 0.34, trMax: 0.37, vMin: -70, vMax: 70, hMin: -35, hMax: 35, offset: 35, fNum: 2.3, reverseThrow: true }], defaultLens: 'Z-UST 0.34' },
-        { id: 'fj-z6000',   brand: 'Fujifilm', model: 'FP-Z6000',  tech: '1-Chip DLP 雙軸反打', lumens: 6000, resW: 1920, resH: 1200, weightKg: 18.4, watts: 720,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: 'Folded UST (0.34–0.37:1 · ↩反打鏡)', trMin: 0.34, trMax: 0.37, vMin: -70, vMax: 70, hMin: -35, hMax: 35, offset: 35, fNum: 2.3, reverseThrow: true }], defaultLens: 'Z-UST 0.34' },
-        { id: 'fj-zuh6000', brand: 'Fujifilm', model: 'FP-ZUH6000',tech: '1-Chip DLP 4K 反打',  lumens: 6000, resW: 3840, resH: 2160, weightKg: 17.5, watts: 680,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: '4K Folded UST (0.34–0.37:1 · ↩反打鏡)', trMin: 0.34, trMax: 0.37, vMin: -70, vMax: 70, hMin: -35, hMax: 35, offset: 35, fNum: 2.3, reverseThrow: true }], defaultLens: 'Z-UST 0.34' },
+        // --- FUJIFILM Z-SERIES TWO-AXIAL ROTATABLE UST (4 models — industry's only 2-axis rotating lens!) ---
+        { id: 'fj-z8000',   brand: 'Fujifilm', model: 'FP-Z8000',  tech: '1-Chip DLP 雙軸扭鏡', lumens: 8000, resW: 1920, resH: 1200, weightKg: 18.4, watts: 960,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: '2-Axis Rotatable UST (0.34–0.37:1 · 🔄雙軸扭鏡)', trMin: 0.34, trMax: 0.37, vMin: -70, vMax: 70, hMin: -35, hMax: 35, offset: 0, fNum: 2.3, reverseThrow: false, rotatableLens: 'two-axis' }], defaultLens: 'Z-UST 0.34' },
+        { id: 'fj-z6000',   brand: 'Fujifilm', model: 'FP-Z6000',  tech: '1-Chip DLP 雙軸扭鏡', lumens: 6000, resW: 1920, resH: 1200, weightKg: 18.4, watts: 642,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: '2-Axis Rotatable UST (0.34–0.37:1 · 🔄雙軸扭鏡)', trMin: 0.34, trMax: 0.37, vMin: -70, vMax: 70, hMin: -35, hMax: 35, offset: 0, fNum: 2.3, reverseThrow: false, rotatableLens: 'two-axis' }], defaultLens: 'Z-UST 0.34' },
+        { id: 'fj-zuh6000', brand: 'Fujifilm', model: 'FP-ZUH6000',tech: '1-Chip DLP 4K 雙軸扭鏡', lumens: 6000, resW: 3840, resH: 2160, weightKg: 17.5, watts: 650,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: '4K 2-Axis Rotatable UST (0.34–0.37:1 · 🔄雙軸扭鏡)', trMin: 0.34, trMax: 0.37, vMin: -82, vMax: 82, hMin: -35, hMax: 35, offset: 0, fNum: 2.3, reverseThrow: false, rotatableLens: 'two-axis' }], defaultLens: 'Z-UST 0.34' },
+        { id: 'fj-z5000',   brand: 'Fujifilm', model: 'FP-Z5000',  tech: '1-Chip DLP 超薄雙軸扭鏡', lumens: 5000, resW: 1920, resH: 1200, weightKg: 12.0, watts: 520,  interchangeable: false, lenses: [{ id: 'Z-UST 0.34', name: '2-Axis Rotatable UST (0.34–0.37:1 · 🔄雙軸扭鏡)', trMin: 0.34, trMax: 0.37, vMin: -82, vMax: 82, hMin: -35, hMax: 35, offset: 0, fNum: 2.3, reverseThrow: false, rotatableLens: 'two-axis' }], defaultLens: 'Z-UST 0.34' },
 
         // --- JVC & HISENSE (4 models) ---
         { id: 'jvc-nz900',  brand: 'JVC',     model: 'DLA-NZ900',  tech: 'Native 4K D-ILA', lumens: 3300, resW: 4096, resH: 2160, weightKg: 25.3, watts: 440, interchangeable: false, lenses: [{ id: 'Built-in', name: '2.0x Glass (1.35–2.75:1)', trMin: 1.35, trMax: 2.75, vMin: -100, vMax: 100, hMin: -43, hMax: 43, offset: 0, fNum: 2.2 }], defaultLens: 'Built-in' },
@@ -1749,6 +1788,72 @@
         { id: 'jvc-nz700',  brand: 'JVC',     model: 'DLA-NZ700',  tech: 'Native 4K D-ILA', lumens: 2300, resW: 4096, resH: 2160, weightKg: 14.8, watts: 280, interchangeable: false, lenses: [{ id: 'Built-in', name: '1.6x Zoom (1.34–2.14:1)', trMin: 1.34, trMax: 2.14, vMin: -70, vMax: 70, hMin: -28, hMax: 28, offset: 0, fNum: 2.2 }], defaultLens: 'Built-in' },
         { id: 'his-px3pro', brand: 'Hisense', model: 'PX3-PRO',    tech: 'TriChroma UST',   lumens: 3000, resW: 3840, resH: 2160, weightKg: 9.0,  watts: 300, interchangeable: false, lenses: [{ id: 'UST 0.22', name: 'Fixed UST (0.22:1 · ↩反打鏡)', trMin: 0.22, trMax: 0.22, vMin: 0, vMax: 0, hMin: 0, hMax: 0, offset: 75, fNum: 2.0, reverseThrow: true }], defaultLens: 'UST 0.22' }
       ];
+
+      // Real-world manufacturer chassis dimensions [W, H, D] in mm (excluding lens protrusions / feet)
+      const MODEL_DIMS_MM = {
+        // Panasonic
+        'pan-rq50k':[720,445,1070], 'pan-rq45k':[598,353,780], 'pan-rq35k':[598,353,780], 'pan-rz34k':[598,353,780],
+        'pan-rz31k':[598,270,725],  'pan-rq25k':[550,220,570], 'pan-rz24k':[550,220,570], 'pan-rq18k':[550,220,570], 'pan-rz21k':[598,270,725],
+        'pan-req15':[498,212,648],  'pan-rez15':[498,212,648], 'pan-req12':[498,212,648], 'pan-req10':[498,212,648],
+        'pan-rz120':[498,200,581],  'pan-rz990':[498,200,581], 'pan-rz790':[498,200,581], 'pan-rz690':[498,200,581],
+        'pan-rq7l':[498,170,440],   'pan-mz20kl':[650,185,440],'pan-mz16kl':[650,185,440],'pan-mz14kl':[650,185,440],'pan-mz11kl':[650,185,440],
+        'pan-frq60':[498,168,481],  'pan-vmz71':[399,115,348], 'pan-vmz61':[399,115,348],
+        // Epson
+        'eps-l30000u':[790,299,710],'eps-pq2220b':[586,185,492],'eps-pq2216b':[586,185,492],'eps-pq2213b':[586,185,492],
+        'eps-pu2220b':[586,185,492],'eps-pu2216b':[586,185,492],'eps-pu2213b':[586,185,492],
+        'eps-pq2010b':[545,164,436],'eps-pq2008b':[545,164,436],'eps-pu2010b':[545,164,436],'eps-pu1008b':[545,164,436],'eps-pu1007b':[545,164,436],
+        'eps-l770u':[440,122,304],  'eps-l630su':[440,122,304], 'eps-l530u':[440,122,304], 'eps-810e':[695,145,341], 'eps-ls12000':[520,193,447],
+        // Barco
+        'bar-qdx45':[600,310,795],  'bar-qdx35':[600,310,795],
+        'bar-udx40':[660,350,812],  'bar-udx32':[660,350,812], 'bar-udxw32':[660,350,812],'bar-udx22':[660,350,812],
+        'bar-udm30':[540,255,725],  'bar-udm22':[540,255,725], 'bar-udmw22':[540,255,725],'bar-udm15':[540,255,725],
+        'bar-i60015':[480,196,540], 'bar-i60010':[480,196,540],'bar-f8012':[480,227,680], 'bar-f809':[480,227,680],
+        'bar-g100w22':[570,232,650],'bar-g62w14':[484,195,529],'bar-g62w11':[484,195,529],
+        // Christie
+        'chr-g4k50':[635,380,991],  'chr-g4k35':[635,380,991], 'chr-sap40':[620,348,864], 'chr-crm31':[624,319,864],
+        'chr-m4kp25':[597,259,646], 'chr-m4k25':[597,259,646], 'chr-m4k15':[597,259,646],
+        'chr-jazz24':[495,220,610], 'chr-4k21js':[495,220,610],'chr-dwu23hs':[596,203,622],'chr-4k22hs':[596,203,622],'chr-dwu19hs':[596,203,622],
+        'chr-dwu14gs':[505,190,560],'chr-dwu1075':[505,190,560],'chr-dwu880':[505,190,560],
+        // Digital Projection
+        'dp-titan47':[650,347,945], 'dp-titan37':[650,347,945],'dp-ins8k':[756,380,1070], 'dp-mvis27':[598,226,650],'dp-mvis24':[598,226,650],
+        'dp-evis15':[500,210,580],  'dp-evis10k':[500,210,580],
+        // Sony
+        'sny-fhz131':[544,205,564], 'sny-fhz101':[544,205,564],'sny-fhz91':[544,205,564], 'sny-gtz380':[560,228,760],
+        'sny-fhz85':[460,169,494],  'sny-phz61':[422,100,338], 'sny-phz51':[422,100,338], 'sny-xw7000':[460,200,472],'sny-xw5000':[460,200,472],
+        // Optoma
+        'opt-zu2200':[650,240,682], 'opt-zu1700':[650,240,682],'opt-zu1300':[484,195,529],'opt-zk1050':[484,195,529],'opt-zu1050':[484,195,529],
+        'opt-zu820t':[486,176,432], 'opt-zk810tst':[486,176,432],'opt-zu920tst':[486,176,432],'opt-zu720tst':[486,176,432],
+        // BenQ
+        'bnq-lu9915':[500,211,583], 'bnq-lu9715':[500,211,583],'bnq-lu9800':[480,195,530],
+        'bnq-lu935st':[416,166,351],'bnq-lu960st2':[416,166,351],'bnq-lk936st':[416,166,351],'bnq-lk953st':[416,166,351],'bnq-tk700sti':[312,110,246],
+        // NEC / Sharp
+        'nec-px2201':[530,248,745], 'nec-px1005':[500,216,583],'nec-pa1705':[599,208,490],'nec-pa1505':[599,208,490],'nec-pa1004':[599,208,490],
+        'nec-p627ul':[480,122,407], 'nec-p547ul':[480,122,407],
+        // Vivitek & ViewSonic
+        'viv-du9900z':[596,217,650],'viv-du9800z':[596,217,650],'viv-du8395z':[500,211,583],'viv-du4381':[445,165,360],'viv-du775ust':[509,145,390],
+        'vs-ls921wu':[405,145,305], 'vs-ls920wu':[405,145,305],'vs-lsc730':[405,137,358],
+        // Fujifilm Z-Series (Exact official dimensions!)
+        'fj-z8000':[460,162.5,510], 'fj-z6000':[460,162.5,510],'fj-zuh6000':[486,175,496],'fj-z5000':[470,108,375],
+        // JVC & Hisense
+        'jvc-nz900':[500,234,528],  'jvc-nz800':[500,234,528], 'jvc-nz700':[450,181,479], 'his-px3pro':[550,120,296]
+      };
+      function getProjDimM(model) {
+        const raw = (model && Array.isArray(model.dimMm) && model.dimMm.length === 3) ? model.dimMm
+                  : (model && MODEL_DIMS_MM[model.id]) ? MODEL_DIMS_MM[model.id]
+                  : null;
+        let wMm, hMm, dMm;
+        if (raw) { [wMm, hMm, dMm] = raw; }
+        else {
+          const wt = (model && model.weightKg) || 18;
+          if (wt >= 65)      [wMm, hMm, dMm] = [640, 340, 840];
+          else if (wt >= 35) [wMm, hMm, dMm] = [560, 240, 660];
+          else if (wt >= 15) [wMm, hMm, dMm] = [500, 195, 540];
+          else if (wt >= 8)  [wMm, hMm, dMm] = [440, 150, 380];
+          else               [wMm, hMm, dMm] = [360, 120, 290];
+        }
+        const r1 = (v) => Math.round(v * 10) / 10;
+        return { w: wMm / 1000, h: hMm / 1000, d: dMm / 1000, wMm: r1(wMm), hMm: r1(hMm), dMm: r1(dMm) };
+      }
 
       const LED_LIBRARY = [
         { id: 'generic-led',brand: 'Generic',    model: 'Custom LED Wall',    pitchMm: 2.60, cabW: 0.50, cabH: 0.50, pxW: 192, pxH: 192, maxNits: 1200, weightKg: 7.5,  watts: 150, usage: '自訂尺寸 & P幾', isGeneric: true },
@@ -1814,8 +1919,23 @@
         });
       };
       const getLens = (m, lid) => { const list = getLenses(m); return list.find(l => l.id === lid) || list[0]; };
-      const isReverseLens = (l) => !!(l && (l.reverseThrow === true || (l.reverseThrow !== false && l.trMax <= 0.42 && /反打|DLE03|LEU10|ELPLX|NP44/i.test(`${l.id} ${l.name}`))));
-      const isUstLens = (l) => !!(l && (l.trMax <= 0.45 || isReverseLens(l)));
+      const isRotatableLens = (l) => !!(l && l.rotatableLens === 'two-axis');
+      const ROT_LENS_PRESETS = ['front', 'back', 'left', 'right', 'ceil', 'floor'];
+      const ROT_LENS_LABELS = { front: '前牆', back: '後牆', left: '左牆', right: '右牆', ceil: '天花', floor: '地面' };
+      // Map a direction preset to Fujifilm Axis-1 (arm) / Axis-2 (head) angles; table vs ceiling mount flips left/right
+      function getRotLensPresetAngles(p, preset) {
+        const zOut = p && p.mount === 'ceiling' ? -1 : 1;
+        switch (preset) {
+          case 'back':  return { arm: 90, head: 180 };
+          case 'left':  return { arm: 90, head: zOut > 0 ? 90 : 270 };
+          case 'right': return { arm: 90, head: zOut > 0 ? 270 : 90 };
+          case 'ceil':  return { arm: 0, head: 90 };
+          case 'floor': return { arm: 0, head: 270 };
+          default:      return { arm: 90, head: 0 };
+        }
+      }
+      const isReverseLens = (l) => !!(l && !isRotatableLens(l) && (l.reverseThrow === true || (l.reverseThrow !== false && l.trMax <= 0.42 && /反打|DLE03|LEU10|ELPLX|NP44/i.test(`${l.id} ${l.name}`))));
+      const isUstLens = (l) => !!(l && (l.trMax <= 0.45 || isReverseLens(l) || isRotatableLens(l)));
 
       // =========================================================================
       // 2. 3D LINEAR ALGEBRA
@@ -2050,16 +2170,24 @@
         return { fwd: v3.norm(l2w(-1,0,0)), right: v3.norm(l2w(0,1,0)), up: v3.norm(l2w(0,0,1)) };
       }
 
-      function getProjChassisSpec(p, lens) {
+      function getProjChassisSpec(p, lens, modelOpt = null) {
+        const model = modelOpt || getProjModel(p.modelId);
+        const dim = getProjDimM(model);
+        const bw = dim.w * 0.5, bh = dim.h * 0.5, bd = dim.d * 0.5;
         const axes = getProjAxes(p);
+        const isRot = isRotatableLens(lens);
         const isRev = isReverseLens(lens);
         const zDir = p.mount === 'ceiling' ? 1 : -1;
-        // Normal chassis spans fx=[0..-0.56] (center at -0.28*fwd); Reverse UST spans fx=[0.04..0.60], uz=zDir*0.22
-        const ctrOffset = isRev
-          ? v3.add(v3.scale(axes.fwd, 0.32), v3.scale(axes.up, zDir * 0.22))
-          : v3.scale(axes.fwd, -0.28);
-        const halfZ = 0.28 * Math.abs(axes.fwd[2]) + 0.23 * Math.abs(axes.right[2]) + 0.13 * Math.abs(axes.up[2]);
-        return { ...axes, isRev, zDir, ctrOffset, halfZ };
+        // Rotatable 2-axis lens (Fujifilm Z-series): p.x/y/z IS the stationary chassis center!
+        // Normal lens: front lens is at p.x/y/z, chassis extends backward by dim.d (center at -bd*fwd).
+        // Fixed reverse UST snorkel: chassis tucked forward (+bd+0.04) and offset vertically by bh+0.09.
+        const ctrOffset = isRot
+          ? [0, 0, 0]
+          : (isRev
+            ? v3.add(v3.scale(axes.fwd, bd + 0.04), v3.scale(axes.up, zDir * (bh + 0.09)))
+            : v3.scale(axes.fwd, -bd));
+        const halfZ = bd * Math.abs(axes.fwd[2]) + bw * Math.abs(axes.right[2]) + bh * Math.abs(axes.up[2]);
+        return { ...axes, dim, bw, bh, bd, isRot, isRev, zDir, ctrOffset, halfZ };
       }
 
       function syncProjectorToTruss(p) {
@@ -2068,7 +2196,7 @@
         if (!tr) { p.trussUid = null; return; }
         const pf = getTrussProfile(tr.profile);
         const model = getProjModel(p.modelId), lens = getLens(model, p.lensId);
-        const spec = getProjChassisSpec(p, lens);
+        const spec = getProjChassisSpec(p, lens, model);
         const yR = (tr.yawDeg || 0) * Math.PI / 180;
         const fx = Math.cos(yR), fy = Math.sin(yR);
         const rx = -Math.sin(yR), ry = Math.cos(yR);
@@ -2097,7 +2225,7 @@
         let tr = null;
         let autoCreated = false;
         const model = getProjModel(p.modelId), lens = getLens(model, p.lensId);
-        const spec = getProjChassisSpec(p, lens);
+        const spec = getProjChassisSpec(p, lens, model);
         const bx = p.x + spec.ctrOffset[0], by = p.y + spec.ctrOffset[1], bz = p.z + spec.ctrOffset[2];
         if (trussUid === 'nearest' || !trussUid) {
           const vis = state.trusses.filter(t => t.visible);
@@ -2170,11 +2298,42 @@
           if (p.trussUid) syncProjectorToTruss(p);
         }
         const model = getProjModel(p.modelId), lens = getLens(model, p.lensId);
+        const spec = getProjChassisSpec(p, lens, model);
         const resW = Math.max(320, p.customResW || model.resW);
         const resH = Math.max(240, p.customResH || model.resH);
         const aspect = resW / resH, sign = p.mount === 'ceiling' ? -1 : 1;
-        const { fwd, right, up } = getProjAxes(p);
-        const zCam = v3.scale(fwd, -1), pos = [p.x, p.y, p.z];
+        let fwd = spec.fwd, right = spec.right, up = spec.up, pos = [p.x, p.y, p.z];
+        let bodyPos = v3.add(pos, spec.ctrOffset);
+        let rotLensGeom = null;
+
+        if (spec.isRot) {
+          // Fujifilm Z-Series Folded Two-Axial Rotatable Lens:
+          // Chassis stays fixed at bodyPos=[p.x,p.y,p.z]; Axis 1 lifts arm (0..90°); Axis 2 twists head (0..360°)!
+          bodyPos = [p.x, p.y, p.z];
+          const zOut = p.mount === 'ceiling' ? -1 : 1;
+          const armDeg = Math.max(0, Math.min(90, p.lensArmDeg ?? 90));
+          const headDeg = ((p.lensHeadDeg ?? 0) % 360 + 360) % 360;
+          const aR = armDeg * Math.PI / 180, hR = headDeg * Math.PI / 180;
+          const armAxis = v3.norm(v3.add(v3.scale(spec.right, Math.cos(aR)), v3.scale(spec.up, zOut * Math.sin(aR))));
+          const perpAxis = v3.norm(v3.cross(armAxis, spec.fwd));
+          const optFwd = v3.norm(v3.add(v3.scale(spec.fwd, Math.cos(hR)), v3.scale(perpAxis, Math.sin(hR))));
+          let optRight, optUp;
+          if (armDeg <= 45) {
+            optRight = armAxis;
+            optUp = v3.norm(v3.cross(optRight, optFwd));
+          } else {
+            optUp = v3.scale(armAxis, zOut);
+            optRight = v3.norm(v3.cross(optFwd, optUp));
+          }
+          const armLen = 0.24;
+          const jointPos = v3.add(bodyPos, v3.add(v3.scale(spec.fwd, spec.bd - 0.045), v3.scale(spec.right, spec.bw * 0.56)));
+          const elbowPos = v3.add(jointPos, v3.scale(armAxis, armLen));
+          const exitPos = v3.add(elbowPos, v3.scale(optFwd, 0.075));
+          pos = exitPos; fwd = optFwd; right = optRight; up = optUp;
+          rotLensGeom = { bodyCtr: bodyPos, bodyFwd: spec.fwd, bodyRight: spec.right, bodyUp: spec.up, jointPos, elbowPos, exitPos, armAxis, armDeg, headDeg };
+        }
+
+        const zCam = v3.scale(fwd, -1);
         const view = new Float32Array(16);
         view[0]=right[0]; view[4]=right[1]; view[8]=right[2]; view[12]=-v3.dot(right,pos);
         view[1]=up[0];    view[5]=up[1];    view[9]=up[2];    view[13]=-v3.dot(up,pos);
@@ -2188,7 +2347,7 @@
         const mkC = (cx,cy) => v3.add(pos, v3.add(v3.scale(fwd,cd), v3.add(v3.scale(right,cx*sc), v3.scale(up,cy*sc))));
         const fNum = p.fNum || lens.fNum || 2.0;
         const targetPos = (p.lockTarget && p.target) ? p.target : v3.add(pos, v3.scale(fwd, p.focusDist));
-        return { p, model, lens, resW, resH, aspect, pos, fwd, right, up, vp, left, rightF, bottom, top, near, far, targetPos, coneCorners:[mkC(left,top),mkC(rightF,top),mkC(rightF,bottom),mkC(left,bottom)], effLumens: model.lumens*(p.dimming/100), colorRGB: getProjRGB(p), fNum, dof: calcFocusBounds(p.tr, resW, fNum, p.focusDist, 1.5), mirrorInfo: null };
+        return { p, model, lens, spec, bodyPos, rotLensGeom, resW, resH, aspect, pos, fwd, right, up, vp, left, rightF, bottom, top, near, far, targetPos, coneCorners:[mkC(left,top),mkC(rightF,top),mkC(rightF,bottom),mkC(left,bottom)], effLumens: model.lumens*(p.dimming/100), colorRGB: getProjRGB(p), fNum, dof: calcFocusBounds(p.tr, resW, fNum, p.focusDist, 1.5), mirrorInfo: null };
       }
 
       // SimProj Optical Mirror Reflection Solver (Method of Images!)
@@ -2252,7 +2411,7 @@
 
       // Clip & conform 3D projector light cone perimeter onto scene surfaces seamlessly (no jagged breaks when pitching over wall edges)
       function computeClippedBeamLoop(s) {
-        const isFloorAim = s.p && (s.p.hangSide === 'floor' || s.p.pitchDeg <= -65);
+        const isFloorAim = (s.fwd && s.fwd[2] <= -0.70) || (s.p && (s.p.hangSide === 'floor' || s.p.pitchDeg <= -65));
         if (!state.clipBeamToSurface || (!state.combinedMesh.tris.length && !isFloorAim)) {
           return { pts: s.coneCorners, hits: [false, false, false, false], breaks: [false, false, false, false], cornerIdxs: [0, 1, 2, 3], segsPerEdge: 1 };
         }
@@ -2779,13 +2938,14 @@
               addTube(tf(0, ly, topZ), tf(lx, ly, topZ), 0.024, 6, clampCol, true);
             }
             // Heavy steel base plate on truss top (or outrigger end)
-            addBox(tf, lx, ly, topZ + 0.02, Math.max(0.28, pf.sizeM + 0.06), 0.34, 0.035, couplerCol);
+            const topSpec = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+            addBox(tf, lx, ly, topZ + 0.02, Math.max(0.28, Math.min(topSpec.dim.d * 0.85, pf.sizeM + 0.14)), Math.max(0.32, topSpec.dim.w * 0.85), 0.035, couplerCol);
             // Optional vertical riser column + upper projector shelf when topRiserM > 0
             const riser = Math.max(0, s.p.topRiserM || 0);
             if (riser > 0.02) {
               const shelfZ = topZ + 0.03 + riser;
               addTube(tf(lx, ly, topZ + 0.03), tf(lx, ly, shelfZ), 0.028, 6, clampCol, true);
-              addBox(tf, lx, ly, shelfZ, 0.36, 0.42, 0.03, couplerCol);
+              addBox(tf, lx, ly, shelfZ, Math.max(0.36, topSpec.dim.d * 0.85), Math.max(0.38, topSpec.dim.w * 0.90), 0.03, couplerCol);
             }
           } else {
             if (tr.style !== 'tower') {
@@ -2796,11 +2956,12 @@
             } else if (Math.abs(lx) > 0.02) {
               addTube(tf(0, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
             }
-            const spec = getProjChassisSpec(s.p, s.lens);
-            const bodyCtr = v3.add(s.pos, spec.ctrOffset);
+            const spec = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+            const bodyCtr = s.bodyPos || v3.add(s.pos, spec.ctrOffset);
             const halfZ = spec.halfZ;
             const pTop = [bodyCtr[0], bodyCtr[1], tr.z + pf.chordR];
-            const rRaw = [s.right[0], s.right[1], 0];
+            const bRight = s.rotLensGeom ? s.rotLensGeom.bodyRight : s.right;
+            const rRaw = [bRight[0], bRight[1], 0];
             const rH = v3.len(rRaw) > 1e-4 ? v3.norm(rRaw) : [0, 1, 0];
             const fH = [-rH[1], rH[0], 0];
             const pTf = (px, py, pz) => [
@@ -2808,61 +2969,81 @@
               bodyCtr[1] + fH[1] * px + rH[1] * py,
               pz
             ];
+            const sideSpan = spec.bw + 0.04;
 
             if (hMode === 'upright' && s.p.useCradle) {
-              // Upright Cradle / Rigging Frame suspended beneath Truss (rotates with projector Pan!)
+              // Upright Cradle / Rigging Frame scaled to real projector W×D (rotates with projector Pan!)
               const spZ = bodyCtr[2] + halfZ + 0.07, trayZ = bodyCtr[2] - halfZ - 0.02;
               const pSp = [bodyCtr[0], bodyCtr[1], spZ];
               if (pTop[2] > spZ + 0.02) addTube(pTop, pSp, 0.022, 6, clampCol, true);
-              const leftTop = v3.add(pSp, v3.scale(rH, -0.27)), rightTop = v3.add(pSp, v3.scale(rH, 0.27));
+              const leftTop = v3.add(pSp, v3.scale(rH, -sideSpan)), rightTop = v3.add(pSp, v3.scale(rH, sideSpan));
               const leftBot = [leftTop[0], leftTop[1], trayZ], rightBot = [rightTop[0], rightTop[1], trayZ];
               addTube(leftTop, rightTop, 0.018, 6, cradleCol, true);
               addTube(leftTop, leftBot, 0.016, 6, cradleCol, true);
               addTube(rightTop, rightBot, 0.016, 6, cradleCol, true);
               addTube(leftBot, rightBot, 0.020, 6, couplerCol, true);
-              addBox(pTf, 0, 0, trayZ, 0.56, 0.48, 0.028, couplerCol);
+              addBox(pTf, 0, 0, trayZ, spec.dim.d + 0.04, spec.dim.w + 0.06, 0.028, couplerCol);
             } else if (hMode === 'floor') {
-              // Vertical Floor-Throw Side-Yoke Bracket (grips chassis cleanly below Truss)
+              // Vertical Floor-Throw Side-Yoke Bracket scaled to real projector width
               const yokeTopZ = Math.min(tr.z - 0.02, bodyCtr[2] + halfZ + 0.06);
               const pYoke = [bodyCtr[0], bodyCtr[1], yokeTopZ];
               if (pTop[2] > yokeTopZ + 0.02) addTube(pTop, pYoke, 0.022, 6, clampCol, true);
-              const yL = v3.add(pYoke, v3.scale(rH, -0.27)), yR2 = v3.add(pYoke, v3.scale(rH, 0.27));
+              const yL = v3.add(pYoke, v3.scale(rH, -sideSpan)), yR2 = v3.add(pYoke, v3.scale(rH, sideSpan));
               const aL = [yL[0], yL[1], bodyCtr[2]], aR = [yR2[0], yR2[1], bodyCtr[2]];
               addTube(yL, yR2, 0.020, 6, couplerCol, true);
               addTube(yL, aL, 0.016, 6, cradleCol, true);
               addTube(yR2, aR, 0.016, 6, cradleCol, true);
             } else {
-              // Direct Drop Pipe + Top Mounting Plate (Inverted under-hang OR Frameless Upright under-hang)
+              // Direct Drop Pipe + Top Mounting Plate scaled to real projector size
               const plateZ = bodyCtr[2] + halfZ + 0.015;
               const pBot = [bodyCtr[0], bodyCtr[1], plateZ];
               if (pTop[2] > pBot[2] + 0.02) addTube(pTop, pBot, 0.022, 6, clampCol, true);
-              addBox(pTf, 0, 0, plateZ, 0.26, 0.24, 0.03, couplerCol);
+              addBox(pTf, 0, 0, plateZ, Math.max(0.20, spec.dim.d * 0.45), Math.max(0.20, spec.dim.w * 0.48), 0.03, couplerCol);
             }
           }
         });
 
-        // 3D Solid L-Shaped Periscope / Snorkel UST Lens Barrels for Reverse-Throw Projectors!
+        // 3D Solid L-Shaped Snorkel UST Lenses & Fujifilm 2-Axis Rotatable Folded Lenses!
         solvedList.forEach(s => {
-          if (s.isMirrorBounce || !isReverseLens(s.lens)) return;
-          const zDir = s.p.mount === 'ceiling' ? 1 : -1;
-          const orig = s.pos;
-          const pl = (fx, ry, uz) => v3.add(orig, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
-          const barrelCol = [0.16, 0.18, 0.22, 0.62];
-          const ringCol   = [0.95, 0.78, 0.22, 0.92];
+          if (s.isMirrorBounce) return;
+          const barrelCol = [0.16, 0.18, 0.22, 0.72];
+          const ringCol   = [0.95, 0.78, 0.22, 0.94];
           const mirrorCol = [0.35, 0.85, 0.98, 0.96];
-          // Segment 1: Horizontal lens barrel exiting the 180°-flipped chassis backwards (-fwd)
-          const pMount = pl(0.04, 0, zDir * 0.22);
-          const pElbow = pl(-0.20, 0, zDir * 0.22);
-          // Segment 2: 90° vertical periscope snorkel arm down/up to optical exit head
-          const pHeadBack = pl(-0.20, 0, 0);
-          // Segment 3: 45° mirror head turning beam 180° forward (+fwd) to exit pupil at orig
-          const pHeadExit = pl(0.02, 0, 0);
-          addTube(pMount, pElbow, 0.056, 8, barrelCol, true);
-          addTube(pElbow, pHeadBack, 0.052, 8, barrelCol, true);
-          addTube(pHeadBack, pHeadExit, 0.058, 8, barrelCol, true);
-          // Gold focus/zoom ring collar on snorkel arm + glowing optical exit pupil ring
-          addTube(pl(-0.20, 0, zDir * 0.08), pl(-0.20, 0, zDir * 0.14), 0.060, 8, ringCol, true);
-          addTube(pl(-0.01, 0, 0), pl(0.03, 0, 0), 0.064, 8, mirrorCol, true);
+          const spec = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+          if (s.rotLensGeom) {
+            // Fujifilm Z-Series Articulated Two-Axial Rotatable Folded Lens!
+            const rg = s.rotLensGeom;
+            const pAxis1End = v3.add(rg.jointPos, v3.scale(rg.armAxis, 0.04));
+            const pArmMid0  = v3.add(rg.jointPos, v3.scale(rg.armAxis, 0.17));
+            const pArmMid1  = v3.add(rg.jointPos, v3.scale(rg.armAxis, 0.21));
+            const pHeadBack = v3.add(rg.elbowPos, v3.scale(s.fwd, -0.045));
+            const pExitRing0 = v3.add(rg.exitPos, v3.scale(s.fwd, -0.022));
+            const pExitRing1 = v3.add(rg.exitPos, v3.scale(s.fwd, 0.012));
+            // Axis-1 Hinge Mount Collar on Chassis Corner
+            addTube(v3.add(rg.jointPos, v3.scale(rg.bodyFwd, -0.04)), v3.add(rg.jointPos, v3.scale(rg.bodyFwd, 0.045)), 0.058, 10, barrelCol, true);
+            addTube(rg.jointPos, pAxis1End, 0.062, 10, [0.58, 0.64, 0.72, 0.92], true);
+            // Main Folded Arm Barrel
+            addTube(rg.jointPos, rg.elbowPos, 0.052, 10, barrelCol, true);
+            // Gold Axis-2 360° Swivel Ring Collar
+            addTube(pArmMid0, pArmMid1, 0.058, 10, ringCol, true);
+            // Rotating Projection Head Cylinder + Cyan Optical Exit Pupil
+            addTube(pHeadBack, rg.exitPos, 0.056, 10, barrelCol, true);
+            addTube(pExitRing0, pExitRing1, 0.062, 10, mirrorCol, true);
+          } else if (isReverseLens(s.lens)) {
+            const zDir = s.p.mount === 'ceiling' ? 1 : -1;
+            const oz = zDir * (spec.bh + 0.09);
+            const orig = s.pos;
+            const pl = (fx, ry, uz) => v3.add(orig, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
+            const pMount = pl(0.04, 0, oz);
+            const pElbow = pl(-0.20, 0, oz);
+            const pHeadBack = pl(-0.20, 0, 0);
+            const pHeadExit = pl(0.02, 0, 0);
+            addTube(pMount, pElbow, 0.056, 8, barrelCol, true);
+            addTube(pElbow, pHeadBack, 0.052, 8, barrelCol, true);
+            addTube(pHeadBack, pHeadExit, 0.058, 8, barrelCol, true);
+            addTube(pl(-0.20, 0, oz * 0.36), pl(-0.20, 0, oz * 0.64), 0.060, 8, ringCol, true);
+            addTube(pl(-0.01, 0, 0), pl(0.03, 0, 0), 0.064, 8, mirrorCol, true);
+          }
         });
 
         trussPickBoxes = pickBoxes;
@@ -3141,6 +3322,7 @@
           mount: ov.mount || 'ceiling', dimming: ov.dimming ?? 100,
           focusDist: ov.focusDist ?? 5.0, fNum: ov.fNum ?? (l.fNum || 2.0),
           lockTarget: ov.lockTarget ?? false, target: ov.target || null,
+          lensArmDeg: ov.lensArmDeg ?? 90, lensHeadDeg: ov.lensHeadDeg ?? 0,
           visible: true, solo: false
         };
       }
@@ -3642,7 +3824,7 @@
         {
           const visT = state.trusses.filter(t => t.visible);
           const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
-                       + '#' + solvedList.filter(s => !s.isMirrorBounce && (s.p.trussUid || isReverseLens(s.lens))).map(s => `${s.p.uid}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',');
+                       + '#' + solvedList.filter(s => !s.isMirrorBounce && (s.p.trussUid || isReverseLens(s.lens) || isRotatableLens(s.lens))).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',');
           if (rigSig !== lastRigSig) {
             lastRigSig = rigSig;
             const rm = buildRiggingSolid(solvedList, stats);
@@ -3734,11 +3916,20 @@
           const orig = s.pos;
           const isRev = isReverseLens(s.lens);
           const zDir = s.p.mount === 'ceiling' ? 1 : -1;
-          const bw=0.23, bh=0.13, bd=0.28, pl=(fx,ry,uz)=>v3.add(orig,v3.add(v3.scale(s.fwd,fx),v3.add(v3.scale(s.right,ry),v3.scale(s.up,uz))));
+          const cs = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+          const bw = cs.bw, bh = cs.bh, bd = cs.bd;
+          const rgB = s.rotLensGeom;
+          const pl = rgB
+            ? (fx,ry,uz)=>v3.add(rgB.bodyCtr,v3.add(v3.scale(rgB.bodyFwd,fx),v3.add(v3.scale(rgB.bodyRight,ry),v3.scale(rgB.bodyUp,uz))))
+            : (fx,ry,uz)=>v3.add(orig,v3.add(v3.scale(s.fwd,fx),v3.add(v3.scale(s.right,ry),v3.scale(s.up,uz))));
           let b0,b1,b2,b3,k0,k1,k2,k3;
-          if (isRev) {
+          if (rgB) {
+            // Fujifilm Z-Series: stationary chassis centred on p.x/y/z (real W×H×D)
+            b0=pl(bd,-bw,-bh); b1=pl(bd,bw,-bh); b2=pl(bd,bw,bh); b3=pl(bd,-bw,bh);
+            k0=pl(-bd,-bw,-bh); k1=pl(-bd,bw,-bh); k2=pl(-bd,bw,bh); k3=pl(-bd,-bw,bh);
+          } else if (isRev) {
             // Reverse-Throw UST: Projector chassis flipped 180°, tucked FORWARD (+fwd) above/below the beam!
-            const oz = zDir * 0.22;
+            const oz = zDir * (bh + 0.09);
             b0=pl(0.04,-bw,oz-bh); b1=pl(0.04,bw,oz-bh); b2=pl(0.04,bw,oz+bh); b3=pl(0.04,-bw,oz+bh);
             k0=pl(0.04+bd*2,-bw,oz-bh); k1=pl(0.04+bd*2,bw,oz-bh); k2=pl(0.04+bd*2,bw,oz+bh); k3=pl(0.04+bd*2,-bw,oz+bh);
           } else {
@@ -3749,10 +3940,16 @@
           [[b0,b1],[b1,b2],[b2,b3],[b3,b0],[k0,k1],[k1,k2],[k2,k3],[k3,k0],[b0,k0],[b1,k1],[b2,k2],[b3,k3]].forEach(([a,b])=>pL(a,b,bc));
           const bf=[cr,cg,cb,isSel?0.85:0.65];
           pT(b0,b1,b2,bf); pT(b0,b2,b3,bf); pT(b3,b2,k2,bf); pT(b3,k2,k3,bf);
-          if (isRev) {
+          if (rgB) {
+            // Optical path inside folded 2-axis lens: chassis -> Axis-1 hinge -> Axis-2 head -> exit pupil
+            pL(pl(bd*0.6, bw*0.56, 0), rgB.jointPos, [0.98, 0.85, 0.22, 0.95]);
+            pL(rgB.jointPos, rgB.elbowPos, [0.98, 0.85, 0.22, 0.95]);
+            pL(rgB.elbowPos, rgB.exitPos, [0.35, 0.92, 1.0, 0.98]);
+          } else if (isRev) {
             // Highlight optical bounce path inside L-shaped snorkel (chassis -> elbow -> mirror head -> wall)
-            pL(pl(0.04, 0, zDir*0.22), pl(-0.20, 0, zDir*0.22), [0.98, 0.85, 0.22, 0.95]);
-            pL(pl(-0.20, 0, zDir*0.22), pl(-0.20, 0, 0), [0.98, 0.85, 0.22, 0.95]);
+            const oz = zDir * (bh + 0.09);
+            pL(pl(0.04, 0, oz), pl(-0.20, 0, oz), [0.98, 0.85, 0.22, 0.95]);
+            pL(pl(-0.20, 0, oz), pl(-0.20, 0, 0), [0.98, 0.85, 0.22, 0.95]);
             pL(pl(-0.20, 0, 0), orig, [0.35, 0.92, 1.0, 0.98]);
           }
 
@@ -3842,9 +4039,11 @@
           const isTgtSel = state.selectedType==='target' && state.selectedUid===s.p.uid;
           const hex = getProjHex(s.p);
           const isRev = isReverseLens(s.lens);
-          const tagZOff = isRev ? (s.p.mount === 'ceiling' ? 0.52 : 0.30) : 0.30;
+          const isRotL = !!s.rotLensGeom;
+          const chH = s.spec ? s.spec.bh : 0.13;
+          const tagZOff = isRotL ? chH + 0.20 : (isRev ? (s.p.mount === 'ceiling' ? chH * 2 + 0.26 : 0.30) : Math.max(0.30, chH + 0.17));
           const bSc = toScr([s.p.x,s.p.y,s.p.z]); if (bSc) state.pickTargets.push({ type:'projector', uid:s.p.uid, x:bSc.x, y:bSc.y, r:22 });
-          drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${s.p.locked?' 🔒':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
+          drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${isRotL?' 🔄':''}${s.p.locked?' 🔒':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
 
           // SimProj Draggable 3D Target Point Handle 🎯
           const tSc = toScr(s.targetPos);
@@ -4083,7 +4282,7 @@
           if (!s.coneCorners || s.coneCorners.length < 4) return;
           const hex = getProjHex(s.p);
           const isSel = state.selectedType === 'projector' && state.selectedUid === s.p.uid;
-          const isFloorAim = s.p.hangSide === 'floor' || s.p.pitchDeg <= -65;
+          const isFloorAim = s.p.hangSide === 'floor' || s.p.pitchDeg <= -65 || s.fwd[2] <= -0.70;
           const cornerHits = s.coneCorners.map(c => {
             const dir = v3.norm(v3.sub(c, s.pos));
             const h = raycastAll(s.pos, dir, 60, false);
@@ -4296,8 +4495,12 @@
           } else if (state.selectedType === 'projector') {
             gSolved = solvedList.find(s => !s.isMirrorBounce && s.p.uid === state.selectedUid) || null;
             if (gSolved) {
-              gOrig = gSolved.pos; canRotateFull = true; canRotateYaw = true; canScale = true;
-              if (useLocal) { bx = v3.scale(gSolved.fwd, -1); by = gSolved.right; bz = gSolved.up; }
+              gOrig = gSolved.rotLensGeom ? gSolved.bodyPos : gSolved.pos; canRotateFull = true; canRotateYaw = true; canScale = true;
+              if (useLocal) {
+                const rgG = gSolved.rotLensGeom;
+                if (rgG) { bx = v3.scale(rgG.bodyFwd, -1); by = rgG.bodyRight; bz = rgG.bodyUp; }
+                else { bx = v3.scale(gSolved.fwd, -1); by = gSolved.right; bz = gSolved.up; }
+              }
             }
           } else if (state.selectedType === 'led') {
             const lm = ledMeshes.find(m => m.tris[0][4].led.uid === state.selectedUid);
@@ -4348,8 +4551,9 @@
               const yawRotAxis = state.selectedType === 'projector' ? [0, 0, -1] : [0, 0, 1];
               const ringsSpec = [{ axis:'yaw', label:'Pan', short:'P', col:'#3b82f6', uVec:[1,0,0], vVec:[0,1,0], rotAxis: yawRotAxis, lpIdx: 0.14 }];
               if (canRotateFull && gSolved && !gSolved.sfAx) {
-                ringsSpec.push({ axis:'pitch', label:'Tilt', short:'T', col:'#ef4444', uVec:gSolved.fwd, vVec:gSolved.up, rotAxis: v3.scale(gSolved.right, -1), lpIdx: 0.36 });
-                ringsSpec.push({ axis:'roll',  label:'Roll', short:'R', col:'#22c55e', uVec:gSolved.right, vVec:gSolved.up, rotAxis: v3.scale(gSolved.fwd, -1), lpIdx: 0.62 });
+                const gA = gSolved.rotLensGeom ? { fwd: gSolved.rotLensGeom.bodyFwd, right: gSolved.rotLensGeom.bodyRight, up: gSolved.rotLensGeom.bodyUp } : gSolved;
+                ringsSpec.push({ axis:'pitch', label:'Tilt', short:'T', col:'#ef4444', uVec:gA.fwd, vVec:gA.up, rotAxis: v3.scale(gA.right, -1), lpIdx: 0.36 });
+                ringsSpec.push({ axis:'roll',  label:'Roll', short:'R', col:'#22c55e', uVec:gA.right, vVec:gA.up, rotAxis: v3.scale(gA.fwd, -1), lpIdx: 0.62 });
               } else if (canRotateFull && gSolved && gSolved.sfAx) {
                 const sf = state.surfaces.find(s => s.uid === state.selectedUid);
                 const yR = ((sf && sf.yawDeg) || 0) * Math.PI / 180;
@@ -4573,7 +4777,7 @@
 
         $('cnt-proj').textContent = state.projectors.length;
         fillTree('tree-projectors', state.projectors, 'projector',
-          p => { const m=getProjModel(p.modelId), l=getLens(m,p.lensId), hex=getProjHex(p); return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="font-medium truncate">${p.name} · ${m.model}</span></div><div class="font-mono text-[var(--muted-foreground)] truncate">${p.lensId}${isReverseLens(l)?' · ↩反打':''}${p.trussUid?' · 🏗':''}${p.lockTarget?' · 🎯':''}</div>`; },
+          p => { const m=getProjModel(p.modelId), l=getLens(m,p.lensId), hex=getProjHex(p); return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="font-medium truncate">${p.name} · ${m.model}</span></div><div class="font-mono text-[var(--muted-foreground)] truncate">${p.lensId}${isReverseLens(l)?' · ↩反打':''}${isRotatableLens(l)?' · 🔄雙軸扭鏡':''}${p.trussUid?' · 🏗':''}${p.lockTarget?' · 🎯':''}</div>`; },
           p => { state.projectors=state.projectors.filter(x=>x.uid!==p.uid); if(state.selectedUid===p.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
           p => { p.visible=!p.visible; updateScene(true); pushHistory(); },
           p => { p.solo=!p.solo; updateScene(true); }
@@ -4768,7 +4972,8 @@
           $('inspector-title').textContent = state.selectedType==='target' ? '🎯 目標點 Target (投影機)' : '投影機屬性';
           $('inspector-badge').textContent = state.selectedType==='target' ? `🎯 ${p.name}` : p.name;
           $('insp-brand').textContent=`${m.brand} · ${m.tech}`; $('insp-model').textContent=m.model;
-          $('insp-specs-line').textContent=`${m.lumens.toLocaleString()} lm · ${s.resW}×${s.resH} · ${m.weightKg||18}kg · ${m.watts||600}W`;
+          const pDim = getProjDimM(m);
+          $('insp-specs-line').textContent=`${m.lumens.toLocaleString()} lm · ${s.resW}×${s.resH} · ${m.weightKg||18}kg · ${m.watts||600}W · 機身 ${pDim.wMm}×${pDim.hMm}×${pDim.dMm}mm`;
           $('insp-tr-badge').textContent=`TR ${p.tr.toFixed(3)}:1`;
           $('chk-lock-target').checked = !!p.lockTarget;
           $('btn-sel-target').textContent = state.selectedType==='target' ? '返回機身' : '拖曳目標點';
@@ -4776,6 +4981,18 @@
           if (selL.dataset.mid!==m.id) { selL.innerHTML=ls.map(x=>`<option value="${x.id}">${x.name}</option>`).join(''); selL.dataset.mid=m.id; }
           selL.value=l.id; $('insp-lens-range').textContent=l.trMin===l.trMax?`Fixed ${l.trMin}`:`${l.trMin}–${l.trMax}:1`;
           $('wrap-ust-reverse').classList.toggle('hidden', !isReverseLens(l));
+          const isRotSel = isRotatableLens(l);
+          $('wrap-rot-lens').classList.toggle('hidden', !isRotSel);
+          if (isRotSel) {
+            const aD = Math.round(p.lensArmDeg ?? 90), hD = Math.round((((p.lensHeadDeg ?? 0) % 360) + 360) % 360);
+            $('rng-lens-arm').value = aD; $('val-lens-arm').textContent = `${aD}°`;
+            $('rng-lens-head').value = hD; $('val-lens-head').textContent = `${hD}°`;
+            const curPre = ROT_LENS_PRESETS.find(k => { const a = getRotLensPresetAngles(p, k); return a.arm === aD && a.head === hD; });
+            $('val-rot-lens-dir').textContent = `${curPre ? ROT_LENS_LABELS[curPre] + ' · ' : ''}伸 ${aD}° · 頭 ${hD}°`;
+            document.querySelectorAll('.rot-lens-preset').forEach(b => { const on = b.dataset.rpreset === curPre; b.style.borderColor = on ? '#22d3ee' : ''; b.style.background = on ? 'rgba(34,211,238,0.18)' : ''; });
+            document.querySelectorAll('.rot-arm-chip').forEach(b => { const on = parseInt(b.dataset.arm, 10) === aD; b.style.borderColor = on ? '#22d3ee' : ''; b.style.background = on ? 'rgba(34,211,238,0.18)' : ''; });
+            document.querySelectorAll('.rot-head-chip').forEach(b => { const on = parseInt(b.dataset.head, 10) === hD; b.style.borderColor = on ? '#22d3ee' : ''; b.style.background = on ? 'rgba(34,211,238,0.18)' : ''; });
+          }
           const trR=$('rng-insp-tr'); trR.min=l.trMin; trR.max=l.trMax; trR.disabled=l.trMin===l.trMax; trR.value=p.tr;
           if (document.activeElement !== $('num-insp-tr')) $('num-insp-tr').value = p.tr.toFixed(3);
           if (document.activeElement !== $('num-insp-resw')) $('num-insp-resw').value = s.resW;
@@ -5970,6 +6187,7 @@
           if (ln === 'inter' && !m.interchangeable) return false;
           if (ln === 'ust' && !ls.some(isUstLens)) return false;
           if (ln === 'rev' && !ls.some(isReverseLens)) return false;
+          if (ln === 'rot' && !ls.some(isRotatableLens)) return false;
           if (ln === 'builtin' && m.interchangeable) return false;
           if (q && !`${m.brand} ${m.model} ${m.tech} ${ls.map(x => `${x.id} ${x.name}`).join(' ')}`.toLowerCase().includes(q)) return false;
           return true;
@@ -5989,14 +6207,18 @@
           const ls = getLenses(m), dl = getLens(m, m.defaultLens);
           const minT = Math.min(...ls.map(x => x.trMin)).toFixed(2), maxT = Math.max(...ls.map(x => x.trMax)).toFixed(2);
           const hasRev = ls.some(isReverseLens);
-          const hasStraightUst = ls.some(x => isUstLens(x) && !isReverseLens(x));
-          const ustBadge = hasRev
-            ? '<span class="px-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px]">↩ 反打鏡</span>'
-            : (hasStraightUst ? '<span class="px-1 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[10px]">UST 直打</span>' : '');
+          const hasRot = ls.some(isRotatableLens);
+          const hasStraightUst = ls.some(x => isUstLens(x) && !isReverseLens(x) && !isRotatableLens(x));
+          const ustBadge = hasRot
+            ? '<span class="px-1 rounded bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 text-[10px]">🔄 雙軸扭鏡</span>'
+            : (hasRev
+              ? '<span class="px-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px]">↩ 反打鏡</span>'
+              : (hasStraightUst ? '<span class="px-1 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[10px]">UST 直打</span>' : ''));
+          const mDim = getProjDimM(m);
           const shiftStr = `Shift V ${fmtShiftRange(dl.vMin, dl.vMax)} · H ${fmtShiftRange(getHMin(dl), dl.hMax)}`;
           const card = document.createElement('div');
           card.className = 'rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-2.5 flex flex-col justify-between gap-2 text-xs';
-          card.innerHTML = `<div class="space-y-0.5"><div class="flex justify-between items-center gap-1"><span class="text-[var(--muted-foreground)] truncate">${m.brand}${m.tech ? ` · ${m.tech}` : ''}</span><span class="font-mono px-1.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${m.lumens.toLocaleString()} lm</span></div><div class="text-sm font-semibold">${m.model}</div><div class="font-mono text-[var(--muted-foreground)]">${m.resW}×${m.resH} · ${m.weightKg || 18}kg · ${m.watts || 600}W</div><div class="flex items-center justify-between gap-1 font-mono text-[var(--primary)]"><span>${m.interchangeable ? `${ls.length} 支鏡頭 (${minT}–${maxT}:1)` : `內置 ${minT}–${maxT}:1`}</span>${ustBadge}</div><div class="font-mono text-[10px] text-[var(--muted-foreground)] truncate" title="${shiftStr}">${shiftStr}</div></div><div class="flex justify-between items-center pt-1 border-t border-[var(--border)]"><a href="https://www.projectorcentral.com/projection-calculator-pro.cfm" target="_blank" rel="noopener noreferrer" class="text-[var(--muted-foreground)] hover:text-[var(--link)]">ProjectorCentral ↗</a><button class="pick px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">${state.libMode === 'swap' ? '更換' : '+ 加入'}</button></div>`;
+          card.innerHTML = `<div class="space-y-0.5"><div class="flex justify-between items-center gap-1"><span class="text-[var(--muted-foreground)] truncate">${m.brand}${m.tech ? ` · ${m.tech}` : ''}</span><span class="font-mono px-1.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${m.lumens.toLocaleString()} lm</span></div><div class="text-sm font-semibold">${m.model}</div><div class="font-mono text-[var(--muted-foreground)]">${m.resW}×${m.resH} · ${m.weightKg || 18}kg · ${m.watts || 600}W</div><div class="font-mono text-[10px] text-[var(--muted-foreground)]">📦 機身 ${mDim.wMm}×${mDim.hMm}×${mDim.dMm} mm (W×H×D)</div><div class="flex items-center justify-between gap-1 font-mono text-[var(--primary)]"><span>${m.interchangeable ? `${ls.length} 支鏡頭 (${minT}–${maxT}:1)` : `內置 ${minT}–${maxT}:1`}</span>${ustBadge}</div><div class="font-mono text-[10px] text-[var(--muted-foreground)] truncate" title="${shiftStr}">${shiftStr}</div></div><div class="flex justify-between items-center pt-1 border-t border-[var(--border)]"><a href="https://www.projectorcentral.com/projection-calculator-pro.cfm" target="_blank" rel="noopener noreferrer" class="text-[var(--muted-foreground)] hover:text-[var(--link)]">ProjectorCentral ↗</a><button class="pick px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">${state.libMode === 'swap' ? '更換' : '+ 加入'}</button></div>`;
           card.querySelector('.pick').addEventListener('click', () => {
             if (state.libMode === 'swap' && state.selectedType === 'projector') {
               const p = state.projectors.find(x => x.uid === state.selectedUid);
@@ -7094,6 +7316,32 @@
         updateScene(true); pushHistory();
         showToast(`📍 已對齊貼牆反打位（光口離牆 ${fmtLen(d)}）`);
       });
+
+      // Fujifilm Z-Series 2-Axis Rotatable Lens controls (chassis never moves)
+      function setRotLens(arm, head, commit) {
+        const p = selP(); if (!p) return;
+        const l = getLens(getProjModel(p.modelId), p.lensId);
+        if (!isRotatableLens(l)) return;
+        if (arm != null) p.lensArmDeg = Math.max(0, Math.min(90, Math.round(arm)));
+        if (head != null) p.lensHeadDeg = ((Math.round(head) % 360) + 360) % 360;
+        p.lockTarget = false;
+        updateScene(true);
+        if (commit) pushHistory();
+      }
+      $('rng-lens-arm').addEventListener('input', e => setRotLens(parseFloat(e.target.value), null, false));
+      $('rng-lens-arm').addEventListener('change', e => setRotLens(parseFloat(e.target.value), null, true));
+      $('rng-lens-head').addEventListener('input', e => setRotLens(null, parseFloat(e.target.value), false));
+      $('rng-lens-head').addEventListener('change', e => setRotLens(null, parseFloat(e.target.value), true));
+      document.querySelectorAll('.rot-arm-chip').forEach(b => b.addEventListener('click', () => setRotLens(parseInt(b.dataset.arm, 10), null, true)));
+      document.querySelectorAll('.rot-head-chip').forEach(b => b.addEventListener('click', () => setRotLens(null, parseInt(b.dataset.head, 10), true)));
+      document.querySelectorAll('.rot-lens-preset').forEach(b => b.addEventListener('click', () => {
+        const p = selP(); if (!p) return;
+        const key = b.dataset.rpreset;
+        const a = getRotLensPresetAngles(p, key);
+        if (key === 'floor') p.focusDist = Number(Math.max(0.5, Math.min(22, p.z)).toFixed(2));
+        setRotLens(a.arm, a.head, true);
+        showToast(`🔄 ${p.name} 鏡頭轉向「${ROT_LENS_LABELS[key]}」（機身唔郁 · 伸 ${a.arm}° · 頭 ${a.head}°）`);
+      }));
 
       $('chk-beam-clip').addEventListener('change', e => {
         state.clipBeamToSurface = e.target.checked;
