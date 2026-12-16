@@ -112,7 +112,8 @@
     details.insp-acc > .acc-body {
       padding: 0.55rem 0.6rem;
     }
-  </style>
+  .scrub-lbl{cursor:ew-resize;user-select:none;touch-action:none;padding:0 2px;border-radius:3px}.scrub-lbl:hover{background:rgba(148,163,184,0.18)}input[id^="num-tf-"]:not(:focus){cursor:ew-resize}body.scrubbing,body.scrubbing *{cursor:ew-resize!important;user-select:none!important}
+</style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-screen w-screen overflow-hidden flex flex-col">
   <!-- TOP STUDIO HEADER BAR (Compact Single-Row) -->
@@ -698,15 +699,15 @@
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
-                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="text-red-500 font-bold">X</span><input id="num-tf-x" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="text-green-500 font-bold">Y</span><input id="num-tf-y" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="text-blue-500 font-bold">Z</span><input id="num-tf-z" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-red-500 font-bold" title="X 左右 · 按住左右拉改數值（Shift 微調）">X</span><input id="num-tf-x" title="X 左右 · 可直接輸入或拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-green-500 font-bold" title="Y 上下 · 按住左右拉改數值（Shift 微調）">Y</span><input id="num-tf-y" title="Y 上下 · 可直接輸入或拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-blue-500 font-bold" title="Z 前後 · 按住左右拉改數值（Shift 微調）">Z</span><input id="num-tf-z" title="Z 前後 · 可直接輸入或拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
               </div>
               <div id="npanel-rot-row" class="space-y-1">
                 <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
-                  <label id="wrap-num-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="水平左右旋轉 Pan"><span class="text-blue-400 text-[10px] shrink-0">Pan</span><input id="num-tf-yaw" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-p" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="上下仰俯角度 Tilt"><span class="text-red-400 text-[10px] shrink-0">Tilt</span><input id="num-tf-p" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-r" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="橫豎滾轉角度 Roll"><span class="text-green-400 text-[10px] shrink-0">Roll</span><input id="num-tf-r" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="水平左右旋轉 Pan"><span class="scrub-lbl text-blue-400 text-[10px] shrink-0">Pan</span><input id="num-tf-yaw" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-p" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="上下仰俯角度 Tilt"><span class="scrub-lbl text-red-400 text-[10px] shrink-0">Tilt</span><input id="num-tf-p" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-r" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="橫豎滾轉角度 Roll"><span class="scrub-lbl text-green-400 text-[10px] shrink-0">Roll</span><input id="num-tf-r" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
                 </div>
                 <div id="npanel-proj-rot-sliders" class="hidden grid grid-cols-3 gap-1.5 pt-0.5">
                   <div><div class="flex justify-between text-[10px]"><span class="text-blue-400">Pan</span><span id="val-insp-yaw" class="font-mono">0°</span></div><input id="rng-insp-yaw" type="range" min="-180" max="180" step="1" /></div>
@@ -760,9 +761,9 @@
             <details class="insp-acc">
               <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位與旋轉微調</span></span></summary>
               <div class="acc-body space-y-1.5">
-                <div><div class="flex justify-between"><span>X</span><span id="val-sf-x" class="font-mono">--</span></div><input id="rng-sf-x" type="range" min="-10" max="15" step="0.1" /></div>
-                <div><div class="flex justify-between"><span>Y</span><span id="val-sf-y" class="font-mono">--</span></div><input id="rng-sf-y" type="range" min="-12" max="12" step="0.1" /></div>
-                <div><div class="flex justify-between"><span>Z</span><span id="val-sf-z" class="font-mono">--</span></div><input id="rng-sf-z" type="range" min="0" max="8" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>Z 前後</span><span id="val-sf-x" class="font-mono">--</span></div><input id="rng-sf-x" type="range" min="-10" max="15" step="0.1" /></div>
+                <div><div class="flex justify-between"><span>X 左右</span><span id="val-sf-y" class="font-mono">--</span></div><input id="rng-sf-y" type="range" min="-12" max="12" step="0.1" /></div>
+                <div><div class="flex justify-between"><span>Y 高度</span><span id="val-sf-z" class="font-mono">--</span></div><input id="rng-sf-z" type="range" min="0" max="8" step="0.05" /></div>
                 <div class="pt-1 border-t border-[var(--border)]/60 space-y-1.5">
                   <div><div class="flex justify-between"><span class="text-blue-400">水平旋轉 Pan</span><span id="val-sf-yaw" class="font-mono">0°</span></div><input id="rng-sf-yaw" type="range" min="-180" max="180" step="1" /></div>
                   <div><div class="flex justify-between"><span class="text-red-400">前後傾角 Tilt</span><span id="val-sf-pitch" class="font-mono">0°</span></div><input id="rng-sf-pitch" type="range" min="-90" max="90" step="1" /></div>
@@ -986,9 +987,9 @@
               <!-- Free Position Sliders (shown when not hung on a Truss) -->
               <div id="wrap-p-xyz" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2 space-y-1.5">
                 <div class="text-[11px] font-medium text-[var(--muted-foreground)]">自由 3D 擺位滑桿</div>
-                <div><div class="flex justify-between"><span>X</span><span id="val-insp-x" class="font-mono">--</span></div><input id="rng-insp-x" type="range" min="-8" max="20" step="0.05" /></div>
-                <div><div class="flex justify-between"><span>Y</span><span id="val-insp-y" class="font-mono">--</span></div><input id="rng-insp-y" type="range" min="-12" max="12" step="0.05" /></div>
-                <div><div class="flex justify-between"><span>Z</span><span id="val-insp-z" class="font-mono">--</span></div><input id="rng-insp-z" type="range" min="0.2" max="10" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>Z 前後</span><span id="val-insp-x" class="font-mono">--</span></div><input id="rng-insp-x" type="range" min="-8" max="20" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>X 左右</span><span id="val-insp-y" class="font-mono">--</span></div><input id="rng-insp-y" type="range" min="-12" max="12" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>Y 高度</span><span id="val-insp-z" class="font-mono">--</span></div><input id="rng-insp-z" type="range" min="0.2" max="10" step="0.05" /></div>
               </div>
             </div>
 
@@ -1090,9 +1091,9 @@
             <details class="insp-acc">
               <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位微調滑桿</span></span></summary>
               <div class="acc-body space-y-1.5">
-                <div><div class="flex justify-between"><span>X</span><span id="val-led-x" class="font-mono">--</span></div><input id="rng-led-x" type="range" min="-8" max="14" step="0.05" /></div>
-                <div><div class="flex justify-between"><span>Y</span><span id="val-led-y" class="font-mono">--</span></div><input id="rng-led-y" type="range" min="-12" max="12" step="0.05" /></div>
-                <div><div class="flex justify-between"><span>底邊離地 Z</span><span id="val-led-z" class="font-mono">--</span></div><input id="rng-led-z" type="range" min="0" max="6" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>Z 前後</span><span id="val-led-x" class="font-mono">--</span></div><input id="rng-led-x" type="range" min="-8" max="14" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>X 左右</span><span id="val-led-y" class="font-mono">--</span></div><input id="rng-led-y" type="range" min="-12" max="12" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>底邊離地 Y</span><span id="val-led-z" class="font-mono">--</span></div><input id="rng-led-z" type="range" min="0" max="6" step="0.05" /></div>
                 <div><div class="flex justify-between"><span>Pan</span><span id="val-led-yaw" class="font-mono">0°</span></div><input id="rng-led-yaw" type="range" min="-180" max="180" step="1" /></div>
               </div>
             </details>
@@ -1105,9 +1106,9 @@
               <button id="btn-del-obs" class="px-2 py-1 rounded border border-[var(--border)] text-[var(--error)]">刪除</button>
             </div>
             <div class="space-y-2">
-              <div><div class="flex justify-between"><span>X</span><span id="val-o-x" class="font-mono">--</span></div><input id="rng-o-x" type="range" min="-10" max="25" step="0.1" /></div>
-              <div><div class="flex justify-between"><span>Y</span><span id="val-o-y" class="font-mono">--</span></div><input id="rng-o-y" type="range" min="-12" max="12" step="0.1" /></div>
-              <div><div class="flex justify-between"><span>視線高度 Z</span><span id="val-o-z" class="font-mono">--</span></div><input id="rng-o-z" type="range" min="0.8" max="2.4" step="0.05" /></div>
+              <div><div class="flex justify-between"><span>Z 前後</span><span id="val-o-x" class="font-mono">--</span></div><input id="rng-o-x" type="range" min="-10" max="25" step="0.1" /></div>
+              <div><div class="flex justify-between"><span>X 左右</span><span id="val-o-y" class="font-mono">--</span></div><input id="rng-o-y" type="range" min="-12" max="12" step="0.1" /></div>
+              <div><div class="flex justify-between"><span>視線高度 Y</span><span id="val-o-z" class="font-mono">--</span></div><input id="rng-o-z" type="range" min="0.8" max="2.4" step="0.05" /></div>
             </div>
             <button id="btn-jump-obs" class="w-full py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">切換至此觀眾視點 POV</button>
           </div>
@@ -1919,6 +1920,8 @@
         });
       };
       const getLens = (m, lid) => { const list = getLenses(m); return list.find(l => l.id === lid) || list[0]; };
+      const DISP_AX = { x: 'Z', y: 'X', z: 'Y' }; // UI: X=左右, Y=上下, Z=前後 (internal x=前後, y=左右, z=上下)
+      const dispAx = (k) => DISP_AX[k] || String(k).toUpperCase();
       const isRotatableLens = (l) => !!(l && l.rotatableLens === 'two-axis');
       const ROT_LENS_PRESETS = ['front', 'back', 'left', 'right', 'ceil', 'floor'];
       const ROT_LENS_LABELS = { front: '前牆', back: '後牆', left: '左牆', right: '右牆', ceil: '天花', floor: '地面' };
@@ -3860,9 +3863,9 @@
         const gMajor = isLight ? [0.40,0.48,0.58,0.40] : [0.55,0.65,0.80,0.32];
         for (let xm=-4; xm<=14; xm+=1) pL([xm,-10,0.004],[xm,10,0.004], xm===0 ? gMajor : gMinor);
         for (let ym=-10; ym<=10; ym+=1) pL([-4,ym,0.004],[14,ym,0.004], ym===0 ? gMajor : gMinor);
-        pL([0,0,0.01],[1.2,0,0.01],[0.9,0.28,0.28,0.65]);
-        pL([0,0,0.01],[0,1.2,0.01],[0.2,0.8,0.4,0.65]);
-        pL([0,0,0.01],[0,0,1.21],[0.25,0.55,0.95,0.65]);
+        pL([0,0,0.01],[1.2,0,0.01],[0.25,0.55,0.95,0.65]);
+        pL([0,0,0.01],[0,1.2,0.01],[0.9,0.28,0.28,0.65]);
+        pL([0,0,0.01],[0,0,1.21],[0.2,0.8,0.4,0.65]);
 
         // Draw SimProj Transparent Glass & Optical Mirror Surfaces
         if (state.specialMesh && state.specialMesh.tris.length) {
@@ -4546,7 +4549,7 @@
 
             // 1. Draw Compact Fine 3D Rotate Rings (Only in Rotate mode)
             if (s0 && showRot) {
-              const R = wLen * 0.88, SEGS = 44;
+              const R = wLen * 1.75, SEGS = 56;
               const viewDir = v3.norm(v3.sub(gOrig, camPos));
               const yawRotAxis = state.selectedType === 'projector' ? [0, 0, -1] : [0, 0, 1];
               const ringsSpec = [{ axis:'yaw', label:'Pan', short:'P', col:'#3b82f6', uVec:[1,0,0], vVec:[0,1,0], rotAxis: yawRotAxis, lpIdx: 0.14 }];
@@ -4605,9 +4608,9 @@
               if (!isScale) {
                 const pScale = wLen * 0.24;
                 [
-                  { plane:'xy', u:bx, v:by, n:bz, col:'rgba(59,130,246,0.14)', stroke:'rgba(59,130,246,0.52)' },
-                  { plane:'xz', u:bx, v:bz, n:by, col:'rgba(34,197,94,0.14)',  stroke:'rgba(34,197,94,0.52)' },
-                  { plane:'yz', u:by, v:bz, n:bx, col:'rgba(239,68,68,0.14)',  stroke:'rgba(239,68,68,0.52)' }
+                  { plane:'xy', u:bx, v:by, n:bz, col:'rgba(34,197,94,0.14)',  stroke:'rgba(34,197,94,0.52)' },
+                  { plane:'xz', u:bx, v:bz, n:by, col:'rgba(239,68,68,0.14)',  stroke:'rgba(239,68,68,0.52)' },
+                  { plane:'yz', u:by, v:bz, n:bx, col:'rgba(59,130,246,0.14)', stroke:'rgba(59,130,246,0.52)' }
                 ].forEach(pl => {
                   const p1 = toScr(v3.add(gOrig, v3.scale(pl.u, pScale)));
                   const p2 = toScr(v3.add(gOrig, v3.add(v3.scale(pl.u, pScale), v3.scale(pl.v, pScale))));
@@ -4630,9 +4633,9 @@
                                 : state.selectedType==='led' ? {x:'--',y:'Cols',z:'Rows'}
                                 : {x:'D',y:'W',z:'H'};
               const aLen = wLen * 0.90;
-              [{axis:'x',label:isScale?scaleLabels.x:'X',dir:bx,col:'#ef4444'},
-               {axis:'y',label:isScale?scaleLabels.y:'Y',dir:by,col:'#22c55e'},
-               {axis:'z',label:isScale?scaleLabels.z:'Z',dir:bz,col:'#3b82f6'}].forEach(a => {
+              [{axis:'x',label:isScale?scaleLabels.x:'Z',dir:bx,col:'#3b82f6'},
+               {axis:'y',label:isScale?scaleLabels.y:'X',dir:by,col:'#ef4444'},
+               {axis:'z',label:isScale?scaleLabels.z:'Y',dir:bz,col:'#22c55e'}].forEach(a => {
                 if (isScale && a.label === '--') return;
                 const sEnd = toScr(v3.add(gOrig, v3.scale(a.dir, aLen))), sUnit = toScr(v3.add(gOrig, a.dir));
                 if (!sEnd || !sUnit) return;
@@ -4687,12 +4690,12 @@
         hctx.beginPath(); hctx.arc(vcCx, vcCy, vcR + 11, 0, Math.PI * 2); hctx.fill(); hctx.stroke();
 
         const vcNodes = [
-          { id:'front', label:'X',  vec:[1,0,0],  col:'#ef4444', pos:true },
-          { id:'back',  label:'-X', vec:[-1,0,0], col:'#ef4444', pos:false },
-          { id:'right', label:'Y',  vec:[0,1,0],  col:'#22c55e', pos:true },
-          { id:'left',  label:'-Y', vec:[0,-1,0], col:'#22c55e', pos:false },
-          { id:'top',   label:'Z',  vec:[0,0,1],  col:'#3b82f6', pos:true },
-          { id:'bot',   label:'-Z', vec:[0,0,-1], col:'#3b82f6', pos:false }
+          { id:'front', label:'Z',  vec:[1,0,0],  col:'#3b82f6', pos:true },
+          { id:'back',  label:'-Z', vec:[-1,0,0], col:'#3b82f6', pos:false },
+          { id:'right', label:'X',  vec:[0,1,0],  col:'#ef4444', pos:true },
+          { id:'left',  label:'-X', vec:[0,-1,0], col:'#ef4444', pos:false },
+          { id:'top',   label:'Y',  vec:[0,0,1],  col:'#22c55e', pos:true },
+          { id:'bot',   label:'-Y', vec:[0,0,-1], col:'#22c55e', pos:false }
         ].map(nd => {
           const sx = v3.dot(nd.vec, cRight), sy = v3.dot(nd.vec, cUp), sz = v3.dot(nd.vec, cFwd);
           return { ...nd, x: vcCx + sx * vcR, y: vcCy - sy * vcR, depth: sz };
@@ -5183,11 +5186,11 @@
           $('btn-npanel-floor').disabled = locked;
           if (state.selectedType === 'target') {
             const s = solvedList.find(x => !x.isMirrorBounce && x.p.uid === selIt.uid) || solveProjector(selIt);
-            setNum('num-tf-x', s.targetPos[0]); setNum('num-tf-y', s.targetPos[1]); setNum('num-tf-z', s.targetPos[2]);
+            setNum('num-tf-x', s.targetPos[1]); setNum('num-tf-y', s.targetPos[2]); setNum('num-tf-z', s.targetPos[0]);
             $('npanel-rot-row').classList.add('hidden');
             $('btn-zero-rot').classList.add('hidden');
           } else {
-            setNum('num-tf-x', selIt.x); setNum('num-tf-y', selIt.y); setNum('num-tf-z', selIt.z);
+            setNum('num-tf-x', selIt.y); setNum('num-tf-y', selIt.z); setNum('num-tf-z', selIt.x);
             const hasYaw = state.selectedType !== 'observer';
             const isProj = state.selectedType === 'projector';
             const hasFullRot = isProj || state.selectedType === 'surface';
@@ -5737,14 +5740,14 @@
                 const nz = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + delta[2], 0.25, doSnap))).toFixed(2));
                 if (state.selectedType === 'target') {
                   it.target = [nx, ny, nz]; aimProjectorAt(it, it.target);
-                  gd.liveText = `🎯 (${nx.toFixed(1)}, ${ny.toFixed(1)}, ${nz.toFixed(1)}) · 投距 ${fmtLen(it.focusDist)}${snapBadge}`;
+                  gd.liveText = `🎯 (X ${ny.toFixed(1)}, Y ${nz.toFixed(1)}, Z ${nx.toFixed(1)}) · 投距 ${fmtLen(it.focusDist)}${snapBadge}`;
                 } else {
                   if (state.selectedType==='projector' && it.trussUid) {
                     it.trussUid = null; if (!gd.notified) { gd.notified=true; showToast('已解除桁架鎖定，進入自由平面移動'); }
                   }
                   it.x = nx; it.y = ny; it.z = nz;
                   if (state.selectedType==='surface') rebuildCombinedMesh();
-                  gd.liveText = `${ax.toUpperCase()}: (${it.x.toFixed(2)}, ${it.y.toFixed(2)}, ${it.z.toFixed(2)})${snapBadge}`;
+                  gd.liveText = `${dispAx(ax)}: (X ${it.y.toFixed(2)}, Y ${it.z.toFixed(2)}, Z ${it.x.toFixed(2)})${snapBadge}`;
                 }
               }
             } else if (gd.kind==='translate') {
@@ -5757,7 +5760,7 @@
                 const ny = Number(Math.max(-14, Math.min(14, snapVal(gd.snap.y + dv[1], 0.25, doSnap && ax==='y'))).toFixed(2));
                 const nz = Number(Math.max(0, Math.min(11, snapVal(gd.snap.z + dv[2], 0.25, doSnap && ax==='z'))).toFixed(2));
                 it.target = [nx, ny, nz]; aimProjectorAt(it, it.target);
-                gd.liveText = `🎯 ${ax.toUpperCase()}: ${fmtLen(it.target[ax==='x'?0:(ax==='y'?1:2)])} · 投距 ${fmtLen(it.focusDist)}${snapBadge}`;
+                gd.liveText = `🎯 ${dispAx(ax)}: ${fmtLen(it.target[ax==='x'?0:(ax==='y'?1:2)])} · 投距 ${fmtLen(it.focusDist)}${snapBadge}`;
               } else if (state.selectedType==='projector' && it.trussUid && state.gizmoSpace==='world' && (ax==='z' || ax==='y' || ax==='x')) {
                 if (ax==='z') {
                   if (it.hangSide === 'top') {
@@ -5791,7 +5794,7 @@
                 it.z = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + dv[2], 0.25, doSnap && state.gizmoSpace==='world' && ax==='z'))).toFixed(2));
                 if (state.selectedType==='surface') rebuildCombinedMesh();
                 const spTag = state.gizmoSpace==='local' ? 'Local ' : '';
-                gd.liveText = `${spTag}${ax.toUpperCase()}: ${fmtLen(it[ax])}${snapBadge}`;
+                gd.liveText = `${spTag}${dispAx(ax)}: ${fmtLen(it[ax])}${snapBadge}`;
               }
             } else if (gd.kind==='scale') {
               const projPx = (mx-gd.startMx)*gd.uHat.x + (my-gd.startMy)*gd.uHat.y;
@@ -6778,26 +6781,70 @@
       });
       $('btn-lock-pos').addEventListener('click', () => toggleItemLock());
 
-      [['num-tf-x','x'],['num-tf-y','y'],['num-tf-z','z'],['num-tf-yaw','yawDeg'],['num-tf-p','pitchDeg'],['num-tf-r','rollDeg']].forEach(([id, k]) => {
-        $(id).addEventListener('change', e => {
-          const it = getSelectedItem(); const v = parseFloat(e.target.value);
-          if (!it || isNaN(v)) return;
-          if (it.locked) {
-            showToast(`🔒「${it.name}」已鎖定位置與旋轉，請先解鎖再修改`);
-            updateScene(false); return;
-          }
-          if (state.selectedType === 'target' && ['x','y','z'].includes(k)) {
-            const s = solveProjector(it);
-            const t = [...s.targetPos];
-            t[k==='x'?0:(k==='y'?1:2)] = v;
-            it.target = t; aimProjectorAt(it, t);
-            updateScene(true); pushHistory(); return;
-          }
-          if (state.selectedType==='projector' && it.trussUid && ['x','y','z'].includes(k)) it.trussUid = null;
-          it[k] = v;
-          if (state.selectedType==='surface') rebuildCombinedMesh();
-          updateScene(true); pushHistory();
-        });
+      // Transform bar: UI X=左右 (internal y), Y=上下 (internal z), Z=前後 (internal x)
+      function applyTfValue(k, v, commit) {
+        const it = getSelectedItem();
+        if (!it || isNaN(v)) return false;
+        if (it.locked) {
+          if (commit) showToast(`🔒「${it.name}」已鎖定位置與旋轉，請先解鎖再修改`);
+          updateScene(false); return false;
+        }
+        if (state.selectedType === 'target' && ['x','y','z'].includes(k)) {
+          const s = solveProjector(it);
+          const t = [...s.targetPos];
+          t[k==='x'?0:(k==='y'?1:2)] = v;
+          it.target = t; aimProjectorAt(it, t);
+          updateScene(true); if (commit) pushHistory(); return true;
+        }
+        if (state.selectedType==='projector' && it.trussUid && ['x','y','z'].includes(k)) it.trussUid = null;
+        if (k === 'yawDeg') { while (v > 180) v -= 360; while (v < -180) v += 360; }
+        if (k === 'pitchDeg') v = Math.max(-90, Math.min(90, v));
+        if (k === 'rollDeg' && state.selectedType === 'projector') v = Math.max(-90, Math.min(90, v));
+        if (k === 'z') v = Math.max(state.selectedType==='truss' ? 1.5 : 0, v);
+        it[k] = v;
+        if (state.selectedType==='surface') rebuildCombinedMesh();
+        updateScene(true); if (commit) pushHistory();
+        return true;
+      }
+      const TF_FIELDS = [['num-tf-x','y',0.01],['num-tf-y','z',0.01],['num-tf-z','x',0.01],['num-tf-yaw','yawDeg',0.5],['num-tf-p','pitchDeg',0.5],['num-tf-r','rollDeg',0.5]];
+      TF_FIELDS.forEach(([id, k, perPx]) => {
+        const inp = $(id);
+        inp.addEventListener('change', e => applyTfValue(k, parseFloat(e.target.value), true));
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+        // Blender / C4D style drag-scrub: drag horizontally on the label OR on the box (when not editing). Shift = fine (×0.1), Ctrl/Cmd = coarse (×10)
+        const lbl = inp.parentElement && inp.parentElement.querySelector('.scrub-lbl');
+        const startScrub = (ev, fromInput) => {
+          if (ev.button !== 0 || inp.disabled) return;
+          if (fromInput && document.activeElement === inp) return; // already typing
+          const it = getSelectedItem(); if (!it) return;
+          ev.preventDefault();
+          const startX = ev.clientX; let lastX = ev.clientX;
+          let val = parseFloat(inp.value) || 0, moved = false;
+          const decimals = perPx < 0.1 ? 3 : 1;
+          const onMove = (me) => {
+            const dx = me.clientX - lastX; lastX = me.clientX;
+            if (!moved && Math.abs(me.clientX - startX) < 3) return;
+            if (!moved) { moved = true; document.body.classList.add('scrubbing'); }
+            const mult = me.shiftKey ? 0.1 : ((me.ctrlKey || me.metaKey) ? 10 : 1);
+            val += dx * perPx * mult;
+            const shown = Number(val.toFixed(decimals));
+            inp.value = shown;
+            applyTfValue(k, shown, false);
+            const live = getSelectedItem();
+            if (live && live[k] != null && k !== 'x' && k !== 'y' && k !== 'z') { /* angles may wrap */ val = Number(live[k]); }
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            document.body.classList.remove('scrubbing');
+            if (moved) pushHistory();
+            else { inp.focus(); inp.select(); }
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        };
+        if (lbl) lbl.addEventListener('pointerdown', ev => startScrub(ev, false));
+        inp.addEventListener('pointerdown', ev => startScrub(ev, true));
       });
 
       // Library Custom Tab & Parser
