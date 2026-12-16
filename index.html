@@ -643,7 +643,7 @@
         </div>
 
         <div id="insp-scroll-body" class="flex-1 overflow-y-auto">
-          <!-- Pinned Name / Lock Bar + Collapsible Numeric Transform N-Panel -->
+          <!-- Pinned Name / Lock Bar + Always-Visible Compact Numeric Transform -->
           <div id="npanel-transform" class="hidden px-2.5 py-2 border-b border-[var(--border)] bg-[var(--background)]/50 space-y-1.5 text-xs">
             <div class="flex items-center gap-1.5">
               <label class="flex items-center gap-1 flex-1 min-w-0 rounded-lg bg-[var(--card)] border border-[var(--border)] focus-within:border-[var(--primary)] px-2 py-1">
@@ -652,39 +652,32 @@
               </label>
               <button id="btn-lock-pos" type="button" class="shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors" title="鎖定位置 (防止誤拖、誤移或誤刪)">🔓 自由</button>
             </div>
-            <details id="acc-transform" class="insp-acc">
-              <summary>
-                <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span id="lbl-npanel-tf" class="truncate">📍 位置與旋轉 Transform</span></span>
-                <span id="tf-summary-mini" class="font-mono text-[10px] text-[var(--muted-foreground)] font-normal shrink-0">0, 0, 0m</span>
-              </summary>
-              <div class="acc-body space-y-2">
-                <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-                  <span>位置座標 (m)</span>
-                  <button id="btn-npanel-floor" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">貼地 Z=0</button>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5 font-mono">
-                  <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1"><span class="text-red-500 font-bold">X</span><input id="num-tf-x" type="number" step="0.1" class="w-full bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1"><span class="text-green-500 font-bold">Y</span><input id="num-tf-y" type="number" step="0.1" class="w-full bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1"><span class="text-blue-500 font-bold">Z</span><input id="num-tf-z" type="number" step="0.1" class="w-full bg-transparent outline-none text-right tabular-nums" /></label>
-                </div>
-                <div id="npanel-rot-row" class="pt-1.5 border-t border-[var(--border)]/60 space-y-1.5">
-                  <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-                    <span>旋轉 Rotation (Pan / Tilt / Roll)</span>
-                    <button id="btn-zero-rot" type="button" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">歸零</button>
-                  </div>
-                  <div class="grid grid-cols-3 gap-1.5 font-mono">
-                    <label id="wrap-num-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1" title="水平左右旋轉 Pan"><span class="text-blue-400 text-[10px] shrink-0">Pan</span><input id="num-tf-yaw" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                    <label id="wrap-num-p" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1" title="上下仰俯角度 Tilt"><span class="text-red-400 text-[10px] shrink-0">Tilt</span><input id="num-tf-p" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                    <label id="wrap-num-r" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1" title="橫豎滾轉角度 Roll"><span class="text-green-400 text-[10px] shrink-0">Roll</span><input id="num-tf-r" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  </div>
-                  <div id="npanel-proj-rot-sliders" class="hidden grid grid-cols-3 gap-1.5 pt-0.5">
-                    <div><div class="flex justify-between text-[11px]"><span class="text-blue-400">Pan</span><span id="val-insp-yaw" class="font-mono">0°</span></div><input id="rng-insp-yaw" type="range" min="-180" max="180" step="1" /></div>
-                    <div><div class="flex justify-between text-[11px]"><span class="text-red-400">Tilt</span><span id="val-insp-pitch" class="font-mono">0°</span></div><input id="rng-insp-pitch" type="range" min="-90" max="90" step="0.5" /></div>
-                    <div><div class="flex justify-between text-[11px]"><span class="text-green-400">Roll</span><span id="val-insp-roll" class="font-mono">0°</span></div><input id="rng-insp-roll" type="range" min="-90" max="90" step="1" /></div>
-                  </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span id="lbl-npanel-tf" class="truncate">📍 位置 / 旋轉 Transform</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="btn-npanel-floor" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">貼地</button>
+                  <button id="btn-zero-rot" type="button" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">歸零旋轉</button>
                 </div>
               </div>
-            </details>
+              <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
+                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="text-red-500 font-bold">X</span><input id="num-tf-x" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="text-green-500 font-bold">Y</span><input id="num-tf-y" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="text-blue-500 font-bold">Z</span><input id="num-tf-z" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+              </div>
+              <div id="npanel-rot-row" class="space-y-1">
+                <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
+                  <label id="wrap-num-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="水平左右旋轉 Pan"><span class="text-blue-400 text-[10px] shrink-0">Pan</span><input id="num-tf-yaw" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-p" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="上下仰俯角度 Tilt"><span class="text-red-400 text-[10px] shrink-0">Tilt</span><input id="num-tf-p" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-r" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="橫豎滾轉角度 Roll"><span class="text-green-400 text-[10px] shrink-0">Roll</span><input id="num-tf-r" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                </div>
+                <div id="npanel-proj-rot-sliders" class="hidden grid grid-cols-3 gap-1.5 pt-0.5">
+                  <div><div class="flex justify-between text-[10px]"><span class="text-blue-400">Pan</span><span id="val-insp-yaw" class="font-mono">0°</span></div><input id="rng-insp-yaw" type="range" min="-180" max="180" step="1" /></div>
+                  <div><div class="flex justify-between text-[10px]"><span class="text-red-400">Tilt</span><span id="val-insp-pitch" class="font-mono">0°</span></div><input id="rng-insp-pitch" type="range" min="-90" max="90" step="0.5" /></div>
+                  <div><div class="flex justify-between text-[10px]"><span class="text-green-400">Roll</span><span id="val-insp-roll" class="font-mono">0°</span></div><input id="rng-insp-roll" type="range" min="-90" max="90" step="1" /></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- 0. ENVIRONMENT / EMPTY INSPECTOR -->
@@ -728,12 +721,16 @@
               </div>
             </details>
             <details class="insp-acc">
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位微調滑桿</span></span></summary>
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位與旋轉微調</span></span></summary>
               <div class="acc-body space-y-1.5">
                 <div><div class="flex justify-between"><span>X</span><span id="val-sf-x" class="font-mono">--</span></div><input id="rng-sf-x" type="range" min="-10" max="15" step="0.1" /></div>
                 <div><div class="flex justify-between"><span>Y</span><span id="val-sf-y" class="font-mono">--</span></div><input id="rng-sf-y" type="range" min="-12" max="12" step="0.1" /></div>
                 <div><div class="flex justify-between"><span>Z</span><span id="val-sf-z" class="font-mono">--</span></div><input id="rng-sf-z" type="range" min="0" max="8" step="0.05" /></div>
-                <div><div class="flex justify-between"><span>水平旋轉 Pan</span><span id="val-sf-yaw" class="font-mono">0°</span></div><input id="rng-sf-yaw" type="range" min="-180" max="180" step="1" /></div>
+                <div class="pt-1 border-t border-[var(--border)]/60 space-y-1.5">
+                  <div><div class="flex justify-between"><span class="text-blue-400">水平旋轉 Pan</span><span id="val-sf-yaw" class="font-mono">0°</span></div><input id="rng-sf-yaw" type="range" min="-180" max="180" step="1" /></div>
+                  <div><div class="flex justify-between"><span class="text-red-400">前後傾角 Tilt</span><span id="val-sf-pitch" class="font-mono">0°</span></div><input id="rng-sf-pitch" type="range" min="-90" max="90" step="1" /></div>
+                  <div><div class="flex justify-between"><span class="text-green-400">面內滾轉 Roll</span><span id="val-sf-roll" class="font-mono">0°</span></div><input id="rng-sf-roll" type="range" min="-180" max="180" step="1" /></div>
+                </div>
               </div>
             </details>
           </div>
@@ -1894,9 +1891,33 @@
         return { addTri, addQuad, build: () => ({ positions: new Float32Array(pos), normals: new Float32Array(norm), uvs: new Float32Array(uv), tris }) };
       }
 
+      function getSurfaceAxes(sf) {
+        const yR = (sf.yawDeg || 0) * Math.PI / 180;
+        const pR = (sf.pitchDeg || 0) * Math.PI / 180;
+        const rR = (sf.rollDeg || 0) * Math.PI / 180;
+        const cY = Math.cos(yR), sY = Math.sin(yR);
+        const cP = Math.cos(pR), sP = Math.sin(pR);
+        const cR = Math.cos(rR), sR = Math.sin(rR);
+        const rotDir = (lx, ly, lz) => {
+          // 1. Roll around local X (surface normal)
+          const y1 = ly * cR - lz * sR, z1 = ly * sR + lz * cR;
+          // 2. Tilt (Pitch) around local Y (surface horizontal width axis)
+          const x2 = lx * cP + z1 * sP, z2 = -lx * sP + z1 * cP;
+          // 3. Pan (Yaw) around world Z
+          return [x2 * cY - y1 * sY, x2 * sY + y1 * cY, z2];
+        };
+        const pivotZ = (sf.kind === 'floor' || sf.kind === 'stage') ? 0 : (sf.h || 0) * 0.5;
+        const nx = rotDir(1, 0, 0), ry = rotDir(0, 1, 0), uz = rotDir(0, 0, 1);
+        const tf = (pt) => {
+          const d = rotDir(pt[0], pt[1], pt[2] - pivotZ);
+          return [d[0] + sf.x, d[1] + sf.y, d[2] + sf.z + pivotZ];
+        };
+        const tfDir = (d) => rotDir(d[0], d[1], d[2]);
+        return { nx, ry, uz, pivotZ, center: [sf.x, sf.y, sf.z + pivotZ], tf, tfDir };
+      }
+
       function appendSurfaceToBuilder(mb, sf) {
-        const yR = (sf.yawDeg || 0) * Math.PI / 180, c = Math.cos(yR), s = Math.sin(yR);
-        const tf = (pt) => [pt[0]*c - pt[1]*s + sf.x, pt[0]*s + pt[1]*c + sf.y, pt[2] + sf.z];
+        const { tf } = getSurfaceAxes(sf);
         const tag = { type: 'surface', uid: sf.uid };
         const q = (a,b,c2,d) => mb.addQuad(tf(a), tf(b), tf(c2), tf(d), tag);
         const box = (cx,cy,cz,sx,sy,sz) => {
@@ -2179,11 +2200,9 @@
         for (const s of baseSolved) {
           for (const mSf of mirrors) {
             if (out.length >= MAX_PROJ) break;
-            const yR = (mSf.yawDeg || 0) * Math.PI / 180;
-            const mNorm = [Math.cos(yR), Math.sin(yR), 0];
-            const mRight = [-Math.sin(yR), Math.cos(yR), 0];
-            const mUp = [0, 0, 1];
-            const mCenter = [mSf.x, mSf.y, mSf.z + mSf.h * 0.5];
+            const mAx = getSurfaceAxes(mSf);
+            const mNorm = mAx.nx, mRight = mAx.ry, mUp = mAx.uz;
+            const mCenter = mAx.center;
             const halfW = mSf.w * 0.5, halfH = mSf.h * 0.5;
 
             // Projector must be on reflective side and aiming toward mirror plane
@@ -3085,7 +3104,7 @@
         };
         const d = defs[kind] || defs.wall;
         const optMode = ov.optMode || (isMirrorPreset ? 'mirror' : (isGlassPreset ? 'transparent' : 'normal'));
-        return { uid, name: ov.name || `${SURFACE_LABELS[kind]||'Surface'} ${uid}`, kind: geomKind, optMode, x: ov.x??d.x, y: ov.y??d.y, z: ov.z??d.z, yawDeg: ov.yawDeg??(d.yawDeg||0), w: ov.w??d.w, h: ov.h??d.h, d: ov.d??d.d, arcDeg: ov.arcDeg??(d.arcDeg||140), scale: ov.scale??1.0, flipNormals: ov.flipNormals??false, rawObj: ov.rawObj||null, visible: true };
+        return { uid, name: ov.name || `${SURFACE_LABELS[kind]||'Surface'} ${uid}`, kind: geomKind, optMode, x: ov.x??d.x, y: ov.y??d.y, z: ov.z??d.z, yawDeg: ov.yawDeg??(d.yawDeg||0), pitchDeg: ov.pitchDeg??(d.pitchDeg||0), rollDeg: ov.rollDeg??(d.rollDeg||0), w: ov.w??d.w, h: ov.h??d.h, d: ov.d??d.d, arcDeg: ov.arcDeg??(d.arcDeg||140), scale: ov.scale??1.0, flipNormals: ov.flipNormals??false, rawObj: ov.rawObj||null, visible: true };
       }
 
       function makeTruss(ov = {}) {
@@ -3678,13 +3697,12 @@
           }
           // Mirror reflective normal indicator & sheen lines
           state.surfaces.filter(s => s.visible && s.optMode === 'mirror').forEach(msf => {
-            const yR = (msf.yawDeg||0)*Math.PI/180, n=[Math.cos(yR),Math.sin(yR),0], r=[-Math.sin(yR),Math.cos(yR),0];
-            const mc = [msf.x, msf.y, msf.z + msf.h*0.5];
+            const mAx = getSurfaceAxes(msf), n = mAx.nx, r = mAx.ry, u = mAx.uz, mc = mAx.center;
             pL(mc, v3.add(mc, v3.scale(n, 0.55)), [0.45, 0.88, 1.0, 0.9]);
             // Diagonal metallic reflection lines
             const hw = msf.w*0.32, hh = msf.h*0.32;
-            pL(v3.add(mc, v3.add(v3.scale(r,-hw), [0,-hh,0])), v3.add(mc, v3.add(v3.scale(r,hw*0.2), [0,0,hh])), [0.92,0.98,1.0,0.55]);
-            pL(v3.add(mc, v3.add(v3.scale(r,-hw*0.2), [0,0,-hh])), v3.add(mc, v3.add(v3.scale(r,hw), [0,0,hh])), [0.92,0.98,1.0,0.55]);
+            pL(v3.add(mc, v3.add(v3.scale(r,-hw), v3.scale(u,-hh))), v3.add(mc, v3.add(v3.scale(r,hw*0.2), v3.scale(u,hh))), [0.92,0.98,1.0,0.55]);
+            pL(v3.add(mc, v3.add(v3.scale(r,-hw*0.2), v3.scale(u,-hh))), v3.add(mc, v3.add(v3.scale(r,hw), v3.scale(u,hh))), [0.92,0.98,1.0,0.55]);
           });
         }
 
@@ -3968,9 +3986,7 @@
 
         // A. Walls / Surfaces (Snap Geometry + Optional Edge Rulers)
         state.surfaces.filter(sf => sf.visible).forEach(sf => {
-          const yR = (sf.yawDeg || 0) * Math.PI / 180, cs = Math.cos(yR), sn = Math.sin(yR);
-          const tf = (pt) => [pt[0]*cs - pt[1]*sn + sf.x, pt[0]*sn + pt[1]*cs + sf.y, pt[2] + sf.z];
-          const tfDir = (d) => [d[0]*cs - d[1]*sn, d[0]*sn + d[1]*cs, d[2]];
+          const { tf, tfDir } = getSurfaceAxes(sf);
           const W = sf.w, H = sf.h, D = sf.d, hw = W * 0.5;
           if (sf.kind === 'wall' || sf.kind === 'facade' || sf.kind === 'lcorner' || sf.kind === 'uroom') {
             addSnapQuad(tf([0.015,-hw,0]), tf([0.015,hw,0]), tf([0.015,hw,H]), tf([0.015,-hw,H]), 'wall-corner', '牆角', 'wall-edge', '牆邊', '牆中點');
@@ -4299,8 +4315,10 @@
           } else if (state.selectedType === 'surface') {
             const sf = state.surfaces.find(s => s.uid === state.selectedUid);
             if (sf) {
-              gOrig = [sf.x, sf.y, sf.z + Math.min(2.0, sf.h*0.4)]; canRotateYaw = true; canScale = true;
-              if (useLocal) { const r=(sf.yawDeg||0)*Math.PI/180; bx=[Math.cos(r),Math.sin(r),0]; by=[-Math.sin(r),Math.cos(r),0]; bz=[0,0,1]; }
+              const sfAx = getSurfaceAxes(sf);
+              gOrig = sfAx.center; canRotateFull = true; canRotateYaw = true; canScale = true;
+              gSolved = { sfAx };
+              if (useLocal) { bx = sfAx.nx; by = sfAx.ry; bz = sfAx.uz; }
             }
           } else if (state.selectedType === 'observer') {
             const o = state.observers.find(x => x.uid === state.selectedUid);
@@ -4308,7 +4326,7 @@
           }
 
           if (gOrig) {
-            const s0 = toScr(gOrig), camD = Math.max(1.2, v3.len(v3.sub(camPos, gOrig))), wLen = camD * 0.135;
+            const s0 = toScr(gOrig), camD = Math.max(1.2, v3.len(v3.sub(camPos, gOrig))), wLen = camD * 0.082;
             const selObj = getSelectedItem();
             const isPosLocked = !!(selObj && selObj.locked);
             const showTrans = !isPosLocked && (state.gizmoMode === 'translate' || state.gizmoMode === 'combo');
@@ -4317,22 +4335,29 @@
             const builtAxes = [], builtPlanes = [], builtRings = [];
             if (isPosLocked && s0) {
               const lockMsg = '🔒 已鎖定位置與旋轉';
-              hctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-              const ltw = hctx.measureText(lockMsg).width + 14;
-              hctx.fillStyle = 'rgba(15,23,42,0.88)'; hctx.strokeStyle = '#f59e0b'; hctx.lineWidth = 1.4;
-              hctx.beginPath(); hctx.roundRect(s0.x - ltw/2, s0.y + 12, ltw, 20, 5); hctx.fill(); hctx.stroke();
-              hctx.fillStyle = '#fbbf24'; hctx.textAlign = 'center'; hctx.fillText(lockMsg, s0.x, s0.y + 25.5);
+              hctx.font = 'bold 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+              const ltw = hctx.measureText(lockMsg).width + 12;
+              hctx.fillStyle = 'rgba(15,23,42,0.88)'; hctx.strokeStyle = '#f59e0b'; hctx.lineWidth = 1.2;
+              hctx.beginPath(); hctx.roundRect(s0.x - ltw/2, s0.y + 10, ltw, 19, 5); hctx.fill(); hctx.stroke();
+              hctx.fillStyle = '#fbbf24'; hctx.textAlign = 'center'; hctx.fillText(lockMsg, s0.x, s0.y + 23);
             }
 
-            // 1. Draw 3D Rotate Rings (behind arrows in combo mode, full size in pure rotate mode!)
+            // 1. Draw Sleek Compact 3D Rotate Rings
             if (s0 && showRot) {
-              const R = state.gizmoMode === 'combo' ? wLen * 1.12 : wLen * 0.96, SEGS = 48;
+              const R = state.gizmoMode === 'combo' ? wLen * 0.90 : wLen * 0.86, SEGS = 44;
               const viewDir = v3.norm(v3.sub(gOrig, camPos));
               const yawRotAxis = state.selectedType === 'projector' ? [0, 0, -1] : [0, 0, 1];
-              const ringsSpec = [{ axis:'yaw', label:'Pan', col:'#3b82f6', uVec:[1,0,0], vVec:[0,1,0], rotAxis: yawRotAxis, lpIdx: 0.14 }];
-              if (canRotateFull && gSolved) {
-                ringsSpec.push({ axis:'pitch', label:'Tilt', col:'#ef4444', uVec:gSolved.fwd, vVec:gSolved.up, rotAxis: v3.scale(gSolved.right, -1), lpIdx: 0.36 });
-                ringsSpec.push({ axis:'roll',  label:'Roll',  col:'#22c55e', uVec:gSolved.right, vVec:gSolved.up, rotAxis: v3.scale(gSolved.fwd, -1), lpIdx: 0.62 });
+              const ringsSpec = [{ axis:'yaw', label:'Pan', short:'P', col:'#3b82f6', uVec:[1,0,0], vVec:[0,1,0], rotAxis: yawRotAxis, lpIdx: 0.14 }];
+              if (canRotateFull && gSolved && !gSolved.sfAx) {
+                ringsSpec.push({ axis:'pitch', label:'Tilt', short:'T', col:'#ef4444', uVec:gSolved.fwd, vVec:gSolved.up, rotAxis: v3.scale(gSolved.right, -1), lpIdx: 0.36 });
+                ringsSpec.push({ axis:'roll',  label:'Roll', short:'R', col:'#22c55e', uVec:gSolved.right, vVec:gSolved.up, rotAxis: v3.scale(gSolved.fwd, -1), lpIdx: 0.62 });
+              } else if (canRotateFull && gSolved && gSolved.sfAx) {
+                const sf = state.surfaces.find(s => s.uid === state.selectedUid);
+                const yR = ((sf && sf.yawDeg) || 0) * Math.PI / 180;
+                const yFx = [Math.cos(yR), Math.sin(yR), 0], yRy = [-Math.sin(yR), Math.cos(yR), 0];
+                const sfAx = gSolved.sfAx;
+                ringsSpec.push({ axis:'pitch', label:'Tilt', short:'T', col:'#ef4444', uVec:yFx, vVec:[0,0,1], rotAxis: yRy, lpIdx: 0.36 });
+                ringsSpec.push({ axis:'roll',  label:'Roll', short:'R', col:'#22c55e', uVec:sfAx.ry, vVec:sfAx.uz, rotAxis: sfAx.nx, lpIdx: 0.62 });
               }
               ringsSpec.forEach(rn => {
                 const pts = [];
@@ -4347,7 +4372,7 @@
                 if (state.gizmoDrag && state.gizmoDrag.axis===rn.axis && state.gizmoDrag.deltaDeg) {
                   const aSpan = (state.gizmoDrag.deltaDeg * Math.PI) / 180;
                   const steps = Math.max(4, Math.min(32, Math.ceil(Math.abs(aSpan) / 0.12)));
-                  hctx.fillStyle = 'rgba(253,224,71,0.26)'; hctx.beginPath(); hctx.moveTo(s0.x, s0.y);
+                  hctx.fillStyle = 'rgba(253,224,71,0.22)'; hctx.beginPath(); hctx.moveTo(s0.x, s0.y);
                   for (let k=0; k<=steps; k++) {
                     const th = aSpan * (k/steps);
                     const ps = toScr(v3.add(gOrig, v3.add(v3.scale(rn.uVec, Math.cos(th)*R), v3.scale(rn.vVec, Math.sin(th)*R))));
@@ -4356,14 +4381,16 @@
                   hctx.closePath(); hctx.fill();
                 }
                 hctx.save();
-                if (isComboDim) hctx.globalAlpha = 0.72;
-                hctx.strokeStyle='rgba(0,0,0,0.42)'; hctx.lineWidth=active?6.5:(isComboDim?3.4:4.4); hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
-                hctx.strokeStyle=active?'#fde047':rn.col; hctx.lineWidth=active?4.2:(isComboDim?2.0:2.6); hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
+                hctx.globalAlpha = active ? 1.0 : (isComboDim ? 0.46 : 0.78);
+                hctx.strokeStyle='rgba(0,0,0,0.34)'; hctx.lineWidth=active?4.6:(isComboDim?2.2:2.8); hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
+                hctx.strokeStyle=active?'#fde047':rn.col; hctx.lineWidth=active?2.8:(isComboDim?1.3:1.8); hctx.beginPath(); pts.forEach((p,i)=>i===0?hctx.moveTo(p.x,p.y):hctx.lineTo(p.x,p.y)); hctx.stroke();
                 const lp = pts[Math.floor(pts.length * rn.lpIdx)];
                 if (lp) {
-                  hctx.font='bold 11px ui-monospace, SFMono-Regular, Menlo, monospace'; const tw=hctx.measureText(rn.label).width+8;
-                  hctx.fillStyle=active?'#fde047':rn.col; hctx.beginPath(); hctx.roundRect(lp.x-tw/2,lp.y-9,tw,17,5); hctx.fill();
-                  hctx.fillStyle=active?'#0f172a':'#fff'; hctx.textAlign='center'; hctx.fillText(rn.label, lp.x, lp.y+3);
+                  const lblText = (isComboDim && !active) ? rn.short : rn.label;
+                  hctx.font='bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+                  const tw = Math.max(13, hctx.measureText(lblText).width + 6);
+                  hctx.fillStyle=active?'#fde047':rn.col; hctx.beginPath(); hctx.roundRect(lp.x-tw/2,lp.y-6.5,tw,13,4); hctx.fill();
+                  hctx.fillStyle=active?'#0f172a':'#fff'; hctx.textAlign='center'; hctx.fillText(lblText, lp.x, lp.y+3);
                 }
                 hctx.restore();
                 const dotCam = v3.dot(rn.rotAxis, viewDir);
@@ -4371,26 +4398,26 @@
               });
             }
 
-            // 2. Draw Translate Arrows + Planes (or Scale Cubes)
+            // 2. Draw Sleek Compact Translate Arrows + Planes (or Scale Cubes)
             if (s0 && (showTrans || showScale)) {
               const isScale = showScale;
               if (!isScale) {
-                const pScale = wLen * 0.34;
+                const pScale = wLen * 0.24;
                 [
-                  { plane:'xy', u:bx, v:by, n:bz, col:'rgba(59,130,246,0.34)', stroke:'#3b82f6' },
-                  { plane:'xz', u:bx, v:bz, n:by, col:'rgba(34,197,94,0.34)',  stroke:'#22c55e' },
-                  { plane:'yz', u:by, v:bz, n:bx, col:'rgba(239,68,68,0.34)',  stroke:'#ef4444' }
+                  { plane:'xy', u:bx, v:by, n:bz, col:'rgba(59,130,246,0.18)', stroke:'rgba(59,130,246,0.65)' },
+                  { plane:'xz', u:bx, v:bz, n:by, col:'rgba(34,197,94,0.18)',  stroke:'rgba(34,197,94,0.65)' },
+                  { plane:'yz', u:by, v:bz, n:bx, col:'rgba(239,68,68,0.18)',  stroke:'rgba(239,68,68,0.65)' }
                 ].forEach(pl => {
                   const p1 = toScr(v3.add(gOrig, v3.scale(pl.u, pScale)));
                   const p2 = toScr(v3.add(gOrig, v3.add(v3.scale(pl.u, pScale), v3.scale(pl.v, pScale))));
                   const p3 = toScr(v3.add(gOrig, v3.scale(pl.v, pScale)));
                   if (!p1 || !p2 || !p3) return;
                   const area = Math.abs((p1.x - s0.x)*(p3.y - s0.y) - (p1.y - s0.y)*(p3.x - s0.x));
-                  if (area < 90) return;
+                  if (area < 55) return;
                   const active = (state.gizmoDrag && state.gizmoDrag.axis === pl.plane) || state.gizmoHover === pl.plane;
-                  hctx.fillStyle = active ? 'rgba(253,224,71,0.58)' : pl.col;
+                  hctx.fillStyle = active ? 'rgba(253,224,71,0.48)' : pl.col;
                   hctx.strokeStyle = active ? '#fde047' : pl.stroke;
-                  hctx.lineWidth = active ? 2.2 : 1.3;
+                  hctx.lineWidth = active ? 1.8 : 1.0;
                   hctx.beginPath(); hctx.moveTo(s0.x, s0.y); hctx.lineTo(p1.x, p1.y); hctx.lineTo(p2.x, p2.y); hctx.lineTo(p3.x, p3.y); hctx.closePath();
                   hctx.fill(); hctx.stroke();
                   builtPlanes.push({ plane: pl.plane, poly: [s0, p1, p2, p3], normal: pl.n });
@@ -4401,7 +4428,7 @@
                                 : state.selectedType==='truss' ? {x:'--',y:'Span',z:'H'}
                                 : state.selectedType==='led' ? {x:'--',y:'Cols',z:'Rows'}
                                 : {x:'D',y:'W',z:'H'};
-              const aLen = state.gizmoMode === 'combo' ? wLen * 0.84 : wLen;
+              const aLen = state.gizmoMode === 'combo' ? wLen * 0.78 : wLen * 0.92;
               [{axis:'x',label:isScale?scaleLabels.x:'X',dir:bx,col:'#ef4444'},
                {axis:'y',label:isScale?scaleLabels.y:'Y',dir:by,col:'#22c55e'},
                {axis:'z',label:isScale?scaleLabels.z:'Z',dir:bz,col:'#3b82f6'}].forEach(a => {
@@ -4409,38 +4436,41 @@
                 const sEnd = toScr(v3.add(gOrig, v3.scale(a.dir, aLen))), sUnit = toScr(v3.add(gOrig, a.dir));
                 if (!sEnd || !sUnit) return;
                 const vx=sEnd.x-s0.x, vy=sEnd.y-s0.y, segL=Math.hypot(vx,vy), pxPerM=Math.hypot(sUnit.x-s0.x,sUnit.y-s0.y);
-                if (segL<8 || pxPerM<2) return;
+                if (segL<6 || pxPerM<2) return;
                 const uHat = { x: vx/segL, y: vy/segL };
                 const active = (state.gizmoDrag && state.gizmoDrag.axis===a.axis) || state.gizmoHover===a.axis;
 
+                hctx.save();
+                hctx.globalAlpha = active ? 1.0 : 0.82;
                 hctx.lineCap = 'round';
-                hctx.strokeStyle = 'rgba(0,0,0,0.45)'; hctx.lineWidth = active?7:5; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
-                hctx.strokeStyle = active?'#fde047':a.col; hctx.lineWidth = active?4.5:3; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
+                hctx.strokeStyle = 'rgba(0,0,0,0.36)'; hctx.lineWidth = active?4.6:3.0; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
+                hctx.strokeStyle = active?'#fde047':a.col; hctx.lineWidth = active?3.0:1.8; hctx.beginPath(); hctx.moveTo(s0.x,s0.y); hctx.lineTo(sEnd.x,sEnd.y); hctx.stroke();
                 if (isScale) {
-                  const sz = active ? 7.5 : 5.5;
-                  hctx.fillStyle = active?'#fde047':a.col; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.2;
+                  const sz = active ? 5.5 : 4.2;
+                  hctx.fillStyle = active?'#fde047':a.col; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.0;
                   hctx.fillRect(sEnd.x-sz, sEnd.y-sz, sz*2, sz*2); hctx.strokeRect(sEnd.x-sz, sEnd.y-sz, sz*2, sz*2);
                 } else {
-                  const ah=active?13:10, aw=active?6:4.5, bx2=sEnd.x-uHat.x*ah, by2=sEnd.y-uHat.y*ah, px=-uHat.y*aw, py=uHat.x*aw;
-                  hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.moveTo(sEnd.x+uHat.x*2,sEnd.y+uHat.y*2); hctx.lineTo(bx2+px,by2+py); hctx.lineTo(bx2-px,by2-py); hctx.closePath(); hctx.fill();
+                  const ah=active?9:7, aw=active?4.2:3.2, bx2=sEnd.x-uHat.x*ah, by2=sEnd.y-uHat.y*ah, px=-uHat.y*aw, py=uHat.x*aw;
+                  hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.moveTo(sEnd.x+uHat.x*1.5,sEnd.y+uHat.y*1.5); hctx.lineTo(bx2+px,by2+py); hctx.lineTo(bx2-px,by2-py); hctx.closePath(); hctx.fill();
                 }
-                const cx=sEnd.x+uHat.x*14, cy=sEnd.y+uHat.y*14;
-                hctx.font='bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-                const lw = Math.max(17, hctx.measureText(a.label).width + 8);
-                hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.roundRect(cx-lw/2, cy-9, lw, 18, 9); hctx.fill();
-                hctx.fillStyle = active?'#0f172a':'#ffffff'; hctx.textAlign='center'; hctx.fillText(a.label, cx, cy+3.5);
+                const cx=sEnd.x+uHat.x*10, cy=sEnd.y+uHat.y*10;
+                hctx.font='bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+                const lw = Math.max(13, hctx.measureText(a.label).width + 6);
+                hctx.fillStyle = active?'#fde047':a.col; hctx.beginPath(); hctx.roundRect(cx-lw/2, cy-6.5, lw, 13, 6); hctx.fill();
+                hctx.fillStyle = active?'#0f172a':'#ffffff'; hctx.textAlign='center'; hctx.fillText(a.label, cx, cy+3);
+                hctx.restore();
                 builtAxes.push({ axis: a.axis, dir: a.dir, s0, s1: sEnd, tip: {x:cx,y:cy}, pxPerM, uHat });
               });
-              hctx.fillStyle='#fff'; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.5; hctx.beginPath(); hctx.arc(s0.x,s0.y,4.5,0,Math.PI*2); hctx.fill(); hctx.stroke();
+              hctx.fillStyle='#fff'; hctx.strokeStyle='#0f172a'; hctx.lineWidth=1.2; hctx.beginPath(); hctx.arc(s0.x,s0.y,3.2,0,Math.PI*2); hctx.fill(); hctx.stroke();
             }
 
             if (builtAxes.length || builtPlanes.length || builtRings.length) {
               state.gizmoGeom = { mode: state.gizmoMode, origin: gOrig, s0, axes: builtAxes, planes: builtPlanes, rings: builtRings };
             }
             if (state.gizmoDrag && state.gizmoDrag.liveText && s0) {
-              hctx.font='bold 12px ui-monospace, SFMono-Regular, Menlo, monospace'; const tw=hctx.measureText(state.gizmoDrag.liveText).width+14;
-              hctx.fillStyle='#0f172a'; hctx.strokeStyle='#fde047'; hctx.lineWidth=1.5; hctx.beginPath(); hctx.roundRect(s0.x-tw/2,s0.y-42,tw,22,5); hctx.fill(); hctx.stroke();
-              hctx.fillStyle='#fde047'; hctx.textAlign='center'; hctx.fillText(state.gizmoDrag.liveText, s0.x, s0.y-27);
+              hctx.font='bold 11px ui-monospace, SFMono-Regular, Menlo, monospace'; const tw=hctx.measureText(state.gizmoDrag.liveText).width+12;
+              hctx.fillStyle='#0f172a'; hctx.strokeStyle='#fde047'; hctx.lineWidth=1.2; hctx.beginPath(); hctx.roundRect(s0.x-tw/2,s0.y-34,tw,20,5); hctx.fill(); hctx.stroke();
+              hctx.fillStyle='#fde047'; hctx.textAlign='center'; hctx.fillText(state.gizmoDrag.liveText, s0.x, s0.y-20.5);
             }
           }
         }
@@ -4611,7 +4641,7 @@
           btnClrM.textContent = state.measures.length > 1 ? `✕ 清尺 (${state.measures.length})` : '✕ 清尺';
         }
         const vpRot = $('vp-rot-quick');
-        const showQuickRot = state.selectedType === 'projector';
+        const showQuickRot = state.selectedType === 'projector' || state.selectedType === 'surface';
         vpRot.classList.toggle('hidden', !showQuickRot);
         vpRot.classList.toggle('flex', showQuickRot);
 
@@ -4641,7 +4671,9 @@
           $('rng-sf-x').value=sf.x; $('val-sf-x').textContent=fmtLen(sf.x);
           $('rng-sf-y').value=sf.y; $('val-sf-y').textContent=fmtLen(sf.y);
           $('rng-sf-z').value=sf.z; $('val-sf-z').textContent=fmtLen(sf.z);
-          $('rng-sf-yaw').value=sf.yawDeg; $('val-sf-yaw').textContent=`${sf.yawDeg}°`;
+          $('rng-sf-yaw').value=sf.yawDeg||0; $('val-sf-yaw').textContent=`${sf.yawDeg||0}°`;
+          $('rng-sf-pitch').value=sf.pitchDeg||0; $('val-sf-pitch').textContent=`${sf.pitchDeg||0}°`;
+          $('rng-sf-roll').value=sf.rollDeg||0; $('val-sf-roll').textContent=`${sf.rollDeg||0}°`;
         } else if (state.selectedType==='truss' && state.trusses.some(t=>t.uid===state.selectedUid)) {
           $('insp-truss').classList.remove('hidden');
           const tr = state.trusses.find(x=>x.uid===state.selectedUid), pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, selfKg = calcTrussSelfWeightKg(tr);
@@ -4928,45 +4960,40 @@
             : 'shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors';
           $('lbl-npanel-tf').textContent = locked
             ? '🔒 位置與旋轉已鎖定'
-            : '📍 位置與旋轉 Transform';
+            : '📍 位置 / 旋轉 Transform';
 
           const setNum = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = Number(val).toFixed(2).replace(/\.00$/, ''); };
           $('num-tf-x').disabled = locked;
           $('num-tf-y').disabled = locked;
           $('num-tf-z').disabled = locked;
           $('btn-npanel-floor').disabled = locked;
-          const tfMini = $('tf-summary-mini');
           if (state.selectedType === 'target') {
             const s = solvedList.find(x => !x.isMirrorBounce && x.p.uid === selIt.uid) || solveProjector(selIt);
             setNum('num-tf-x', s.targetPos[0]); setNum('num-tf-y', s.targetPos[1]); setNum('num-tf-z', s.targetPos[2]);
             $('npanel-rot-row').classList.add('hidden');
-            if (tfMini) tfMini.textContent = `${s.targetPos[0].toFixed(1)}, ${s.targetPos[1].toFixed(1)}, ${s.targetPos[2].toFixed(1)}m`;
+            $('btn-zero-rot').classList.add('hidden');
           } else {
             setNum('num-tf-x', selIt.x); setNum('num-tf-y', selIt.y); setNum('num-tf-z', selIt.z);
             const hasYaw = state.selectedType !== 'observer';
             const isProj = state.selectedType === 'projector';
+            const hasFullRot = isProj || state.selectedType === 'surface';
             $('npanel-rot-row').classList.toggle('hidden', !hasYaw);
-            $('wrap-num-p').classList.toggle('hidden', !isProj);
-            $('wrap-num-r').classList.toggle('hidden', !isProj);
+            $('btn-zero-rot').classList.toggle('hidden', !hasYaw);
+            $('wrap-num-p').classList.toggle('hidden', !hasFullRot);
+            $('wrap-num-r').classList.toggle('hidden', !hasFullRot);
             $('npanel-proj-rot-sliders').classList.toggle('hidden', !isProj);
             $('num-tf-yaw').disabled = locked;
             $('num-tf-p').disabled = locked;
             $('num-tf-r').disabled = locked;
             $('btn-zero-rot').disabled = locked;
             if (hasYaw) setNum('num-tf-yaw', selIt.yawDeg || 0);
-            if (isProj) { setNum('num-tf-p', selIt.pitchDeg || 0); setNum('num-tf-r', selIt.rollDeg || 0); }
-            if (tfMini) {
-              const xyz = `${Number(selIt.x).toFixed(1)}, ${Number(selIt.y).toFixed(1)}, ${Number(selIt.z).toFixed(1)}m`;
-              tfMini.textContent = isProj
-                ? `${xyz} · ${Math.round(selIt.yawDeg||0)}°/${Math.round(selIt.pitchDeg||0)}°`
-                : (hasYaw ? `${xyz} · ${Math.round(selIt.yawDeg||0)}°` : xyz);
-            }
+            if (hasFullRot) { setNum('num-tf-p', selIt.pitchDeg || 0); setNum('num-tf-r', selIt.rollDeg || 0); }
           }
           // Disable viewport quick-rotate bar when locked
           document.querySelectorAll('[data-qrot]').forEach(b => { b.disabled = locked; b.style.opacity = locked ? '0.38' : ''; });
           // Disable corresponding Inspector position & rotation controls when locked
           if (state.selectedType === 'surface') {
-            ['rng-sf-x','rng-sf-y','rng-sf-z','rng-sf-yaw'].forEach(id => { $(id).disabled = locked; });
+            ['rng-sf-x','rng-sf-y','rng-sf-z','rng-sf-yaw','rng-sf-pitch','rng-sf-roll'].forEach(id => { $(id).disabled = locked; });
           } else if (state.selectedType === 'truss') {
             ['rng-t-x','rng-t-y','rng-t-z','rng-t-yaw'].forEach(id => { $(id).disabled = locked; });
           } else if (state.selectedType === 'projector' || state.selectedType === 'target') {
@@ -5604,11 +5631,24 @@
                 if (ax==='yaw') { let v=Math.round(snapVal(gd.snap.yawDeg + rawDeg, 15, doSnap)); while(v>180)v-=360; while(v<-180)v+=360; it.yawDeg=v; gd.liveText=`Pan: ${it.yawDeg}°${snapBadge}`; }
                 else if (ax==='pitch') { it.pitchDeg=Math.max(-90,Math.min(90,Math.round(snapVal(gd.snap.pitchDeg + rawDeg, 5, doSnap)*2)/2)); gd.liveText=`Tilt: ${it.pitchDeg}°${snapBadge}`; }
                 else if (ax==='roll') { it.rollDeg=Math.max(-90,Math.min(90,Math.round(snapVal(gd.snap.rollDeg + rawDeg, 15, doSnap)))); gd.liveText=`Roll: ${it.rollDeg}°${snapBadge}`; }
+              } else if (state.selectedType==='surface') {
+                if (ax==='yaw') {
+                  let v = Math.round(snapVal((gd.snap.yawDeg || 0) + rawDeg, 15, doSnap));
+                  while (v > 180) v -= 360; while (v < -180) v += 360;
+                  it.yawDeg = v; gd.liveText = `Pan: ${it.yawDeg}°${snapBadge}`;
+                } else if (ax==='pitch') {
+                  it.pitchDeg = Math.max(-90, Math.min(90, Math.round(snapVal((gd.snap.pitchDeg || 0) + rawDeg, 5, doSnap))));
+                  gd.liveText = `Tilt: ${it.pitchDeg}°${snapBadge}`;
+                } else if (ax==='roll') {
+                  let v = Math.round(snapVal((gd.snap.rollDeg || 0) + rawDeg, 15, doSnap));
+                  while (v > 180) v -= 360; while (v < -180) v += 360;
+                  it.rollDeg = v; gd.liveText = `Roll: ${it.rollDeg}°${snapBadge}`;
+                }
+                rebuildCombinedMesh();
               } else if (ax==='yaw') {
                 let v = Math.round(snapVal((gd.snap.yawDeg || 0) + rawDeg, 15, doSnap));
                 while (v > 180) v -= 360; while (v < -180) v += 360;
                 it.yawDeg = v;
-                if (state.selectedType==='surface') rebuildCombinedMesh();
                 gd.liveText = `Pan: ${it.yawDeg}°${snapBadge}`;
               }
             }
@@ -6583,19 +6623,28 @@
       function setGizmoMode(gm) { state.gizmoMode=gm; document.querySelectorAll('.gizmo-btn').forEach(b=>b.dataset.active=String(b.dataset.gmode===gm)); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); }
       document.querySelectorAll('.gizmo-btn').forEach(b => b.addEventListener('click', () => setGizmoMode(b.dataset.gmode)));
       document.querySelectorAll('[data-qrot]').forEach(b => b.addEventListener('click', () => {
-        const p = state.projectors.find(x => x.uid === state.selectedUid); if (!p) return;
-        if (p.locked) { showToast(`🔒「${p.name}」已鎖定位置與旋轉，請先解鎖再旋轉`); return; }
+        const isProj = state.selectedType === 'projector';
+        const isSurf = state.selectedType === 'surface';
+        const it = isProj ? state.projectors.find(x => x.uid === state.selectedUid)
+                 : isSurf ? state.surfaces.find(x => x.uid === state.selectedUid) : null;
+        if (!it) return;
+        if (it.locked) { showToast(`🔒「${it.name}」已鎖定位置與旋轉，請先解鎖再旋轉`); return; }
         const [ax, valStr] = b.dataset.qrot.split(':'), delta = parseFloat(valStr);
         if (ax === 'yaw') {
-          p.lockTarget = false;
-          let v = Math.round(p.yawDeg + delta); while (v > 180) v -= 360; while (v < -180) v += 360;
-          p.yawDeg = v;
+          if (isProj) it.lockTarget = false;
+          let v = Math.round((it.yawDeg || 0) + delta); while (v > 180) v -= 360; while (v < -180) v += 360;
+          it.yawDeg = v;
         } else if (ax === 'pitch') {
-          p.lockTarget = false;
-          p.pitchDeg = Math.max(-90, Math.min(90, Number((p.pitchDeg + delta).toFixed(1))));
+          if (isProj) it.lockTarget = false;
+          it.pitchDeg = Math.max(-90, Math.min(90, Number(((it.pitchDeg || 0) + delta).toFixed(1))));
         } else if (ax === 'roll') {
-          p.rollDeg = Math.abs(p.rollDeg) >= 45 ? 0 : 90;
+          if (isProj) it.rollDeg = Math.abs(it.rollDeg || 0) >= 45 ? 0 : 90;
+          else {
+            let v = Math.round((it.rollDeg || 0) + delta); while (v > 180) v -= 360; while (v < -180) v += 360;
+            it.rollDeg = v;
+          }
         }
+        if (isSurf) rebuildCombinedMesh();
         updateScene(true); pushHistory();
       }));
 
@@ -6670,9 +6719,10 @@
 
       const selSf = () => state.surfaces.find(x=>x.uid===state.selectedUid);
       $('btn-del-surf').addEventListener('click', deleteSelected);
-      [['rng-sf-w','w',parseFloat],['rng-sf-h','h',parseFloat],['rng-sf-d','d',parseFloat],['rng-sf-arc','arcDeg',parseInt],['rng-sf-sc','scale',parseFloat],['rng-sf-x','x',parseFloat],['rng-sf-y','y',parseFloat],['rng-sf-z','z',parseFloat],['rng-sf-yaw','yawDeg',parseInt]].forEach(([id,k,fn]) => {
-        $(id).addEventListener('input', e => { const s=selSf(); if(s){ s[k]=fn(e.target.value); rebuildCombinedMesh(); updateScene(false); } });
-        $(id).addEventListener('change', () => { updateScene(true); pushHistory(); });
+      const LOCKED_SF_KEYS = new Set(['x','y','z','yawDeg','pitchDeg','rollDeg']);
+      [['rng-sf-w','w',parseFloat],['rng-sf-h','h',parseFloat],['rng-sf-d','d',parseFloat],['rng-sf-arc','arcDeg',parseInt],['rng-sf-sc','scale',parseFloat],['rng-sf-x','x',parseFloat],['rng-sf-y','y',parseFloat],['rng-sf-z','z',parseFloat],['rng-sf-yaw','yawDeg',parseInt],['rng-sf-pitch','pitchDeg',parseInt],['rng-sf-roll','rollDeg',parseInt]].forEach(([id,k,fn]) => {
+        $(id).addEventListener('input', e => { const s=selSf(); if(s){ if(s.locked && LOCKED_SF_KEYS.has(k)){ updateScene(false); return; } s[k]=fn(e.target.value); rebuildCombinedMesh(); updateScene(false); } });
+        $(id).addEventListener('change', () => { const s=selSf(); if(s && s.locked && LOCKED_SF_KEYS.has(k)) return; updateScene(true); pushHistory(); });
       });
       $('chk-sf-flip').addEventListener('change', e => { const s=selSf(); if(s){ s.flipNormals=e.target.checked; rebuildCombinedMesh(); updateScene(true); pushHistory(); } });
 
@@ -7230,7 +7280,7 @@
         if (state.selectedType === 'projector') {
           it.lockTarget = false; it.pitchDeg = 0; it.yawDeg = 0; it.rollDeg = 0;
         } else if (state.selectedType === 'surface') {
-          it.yawDeg = 0; rebuildCombinedMesh();
+          it.yawDeg = 0; it.pitchDeg = 0; it.rollDeg = 0; rebuildCombinedMesh();
         } else if (state.selectedType === 'truss' || state.selectedType === 'led') {
           it.yawDeg = 0;
         } else {
