@@ -2689,7 +2689,8 @@
         }
         const blockMirrors = !s.isMirrorBounce;
         const selfUid = s.p ? s.p.uid : null;
-        const segs = 20;
+        const isFastDrag = !!(state.gizmoDrag || document.body.classList.contains('scrubbing'));
+        const segs = isFastDrag ? 6 : 20;
         const corners2D = [[s.left, s.top], [s.rightF, s.top], [s.rightF, s.bottom], [s.left, s.bottom]];
         const dirAt = (fx, fy) => v3.norm(v3.add(v3.scale(s.fwd, s.near), v3.add(v3.scale(s.right, fx), v3.scale(s.up, fy))));
 
@@ -2726,9 +2727,10 @@
         };
         const hitPt = (dir, t) => v3.add(s.pos, v3.scale(dir, Math.max(0.15, t - 0.008)));
 
-        // Pass 2: refine hit/miss & steep depth jumps via 6-step bisection so the cone splits cleanly along the true optical ray
+        // Pass 2: refine hit/miss & steep depth jumps via bisection so the cone splits cleanly along the true optical ray
         const pts = [], hits = [], breaks = [], cornerIdxs = [];
         const nRaw = raw.length;
+        const bisectSteps = isFastDrag ? 2 : 6;
         for (let i = 0; i < nRaw; i++) {
           const A = raw[i], B = raw[(i + 1) % nRaw];
           if (A.isCorner) cornerIdxs.push(pts.length);
@@ -2744,7 +2746,7 @@
             const refT = depthJump ? (A.hit.t + B.hit.t) * 0.5 : 0;
             const sideOf = (h) => hitFlip ? !!h : (h && h.t < refT);
             const sideA = sideOf(A.hit);
-            for (let it = 0; it < 6; it++) {
+            for (let it = 0; it < bisectSteps; it++) {
               const mid = (lo + hi) * 0.5;
               const mfx = A.fx + (B.fx - A.fx) * mid;
               const mfy = A.fy + (B.fy - A.fy) * mid;
@@ -3761,11 +3763,19 @@
 
       // ---- 3D DCC History (Undo / Redo) ----
       const rawObjCache = new Map();
+      const texDataUrlCache = new Map();
       function captureSnapshot() {
-        state.surfaces.forEach(s => { if (s.rawObj) rawObjCache.set(s.uid, s.rawObj); });
+        state.surfaces.forEach(s => {
+          if (s.rawObj) rawObjCache.set(s.uid, s.rawObj);
+          if (s.texDataUrl && s.texDataUrl !== '__TEX_CACHED__') texDataUrlCache.set(s.uid, s.texDataUrl);
+        });
         return JSON.stringify({
           nextUid, env: state.env, selectedType: state.selectedType, selectedUid: state.selectedUid,
-          surfaces: state.surfaces.map(s => ({ ...s, rawObj: s.rawObj ? '__CACHED__' : null })),
+          surfaces: state.surfaces.map(s => ({
+            ...s,
+            rawObj: s.rawObj ? '__CACHED__' : null,
+            texDataUrl: s.texDataUrl ? '__TEX_CACHED__' : null
+          })),
           trusses: state.trusses, projectors: state.projectors, leds: state.leds, observers: state.observers
         });
       }
@@ -3773,7 +3783,11 @@
         const d = JSON.parse(str);
         nextUid = d.nextUid || nextUid;
         state.env = d.env || { gain: 1.0, ambientLux: 30 };
-        state.surfaces = (d.surfaces || []).map(s => ({ ...s, rawObj: s.rawObj === '__CACHED__' ? (rawObjCache.get(s.uid) || null) : s.rawObj }));
+        state.surfaces = (d.surfaces || []).map(s => ({
+          ...s,
+          rawObj: s.rawObj === '__CACHED__' ? (rawObjCache.get(s.uid) || null) : s.rawObj,
+          texDataUrl: s.texDataUrl === '__TEX_CACHED__' ? (texDataUrlCache.get(s.uid) || null) : s.texDataUrl
+        }));
         state.trusses = d.trusses || [];
         state.projectors = d.projectors || [];
         state.leds = d.leds || [];
@@ -4080,8 +4094,19 @@
         if (!gl || !sf || !img) return;
         let tex = surfTextures.get(sf.uid);
         if (!tex) { tex = gl.createTexture(); surfTextures.set(sf.uid, tex); }
+        let src = img;
+        const iw = img.naturalWidth || img.width || 0, ih = img.naturalHeight || img.height || 0;
+        const maxDim = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
+        if (iw > maxDim || ih > maxDim) {
+          const sc = maxDim / Math.max(iw, ih);
+          const cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(iw * sc));
+          cv.height = Math.max(1, Math.round(ih * sc));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          src = cv;
+        }
         gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -4184,15 +4209,27 @@
 
       function raycastAll(orig, dir, maxT = 100, includeSpecial = false, blockByMirrors = false, ignoreUid = null, ignoreProjUid = null) {
         let bestT = maxT, bestN = null, bestTag = null;
+        const ox = orig[0], oy = orig[1], oz = orig[2];
+        const dx = dir[0], dy = dir[1], dz = dir[2];
         const test = (tris, skipUid) => {
-          for (let i=0; i<tris.length; i++) {
-            const [a,b,c,n,tag] = tris[i];
+          for (let i = 0, len = tris.length; i < len; i++) {
+            const tri = tris[i], tag = tri[4];
             if (skipUid != null && tag && tag.uid === skipUid) continue;
-            const e1=v3.sub(b,a), e2=v3.sub(c,a), h=v3.cross(dir,e2), det=v3.dot(e1,h);
-            if (Math.abs(det)<1e-6) continue;
-            const invD=1/det, s=v3.sub(orig,a), u=invD*v3.dot(s,h); if (u<0||u>1) continue;
-            const q=v3.cross(s,e1), v=invD*v3.dot(dir,q); if (v<0||u+v>1) continue;
-            const t=invD*v3.dot(e2,q); if (t>0.02 && t<bestT) { bestT=t; bestN=n; bestTag=tag; }
+            const a = tri[0], b = tri[1], c = tri[2];
+            const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+            const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+            const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x;
+            const det = e1x * hx + e1y * hy + e1z * hz;
+            if (det > -1e-6 && det < 1e-6) continue;
+            const invD = 1 / det;
+            const sx = ox - a[0], sy = oy - a[1], sz = oz - a[2];
+            const u = invD * (sx * hx + sy * hy + sz * hz);
+            if (u < 0 || u > 1) continue;
+            const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+            const v = invD * (dx * qx + dy * qy + dz * qz);
+            if (v < 0 || u + v > 1) continue;
+            const t = invD * (e2x * qx + e2y * qy + e2z * qz);
+            if (t > 0.02 && t < bestT) { bestT = t; bestN = tri[3]; bestTag = tag; }
           }
         };
         test(state.combinedMesh.tris, ignoreUid);
@@ -4200,8 +4237,8 @@
         if (ignoreProjUid !== false && state.projBodyTris && state.projBodyTris.length) test(state.projBodyTris, ignoreProjUid);
         if (includeSpecial && state.specialMesh) test(state.specialMesh.tris, ignoreUid);
         else if (blockByMirrors && state.mirrorOccMesh && state.mirrorOccMesh.tris.length) test(state.mirrorOccMesh.tris, ignoreUid);
-        state.lastLedMeshes.forEach(lm => test(lm.tris, ignoreUid));
-        return bestN ? { t: bestT, pos: v3.add(orig, v3.scale(dir, bestT)), norm: bestN, tag: bestTag } : null;
+        for (let i = 0; i < state.lastLedMeshes.length; i++) test(state.lastLedMeshes[i].tris, ignoreUid);
+        return bestN ? { t: bestT, pos: [ox + dx * bestT, oy + dy * bestT, oz + dz * bestT], norm: bestN, tag: bestTag } : null;
       }
 
       function evalPoint(pt, norm, solvedList, checkShadow = true) {
