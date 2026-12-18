@@ -2625,7 +2625,7 @@
         view[2]=zCam[0];  view[6]=zCam[1];  view[10]=zCam[2]; view[14]=-v3.dot(zCam,pos); view[15]=1;
 
         const near=0.2, far=48.0, hw=near/(2*p.tr), hh=hw/aspect;
-        const sx=(p.hShiftPct/100)*(2*hw), sy=sign*(((lens.offset||0)+p.vShiftPct)/100)*(2*hh);
+        const sx=(p.hShiftPct/100)*(2*hw), sy=((sign*(lens.offset||0)+p.vShiftPct)/100)*(2*hh);
         const left=sx-hw, rightF=sx+hw, bottom=sy-hh, top=sy+hh;
         const vp = m4Mul(m4Frustum(left,rightF,bottom,top,near,far), view);
         const cd = Math.max(1.5, Math.min(14, p.focusDist + 1.0)), sc = cd/near;
@@ -2761,8 +2761,8 @@
         const cProj = cHit ? cHit.t : 0;
         const airPlaneD = Math.min(18.0, Math.max(2.2, (s.p.focusDist || 5) + 0.8, Math.max(maxHitProj, cProj) + 0.65));
         const airPt = (dir) => {
-          const cosA = Math.max(0.45, v3.dot(dir, s.fwd));
-          let len = Math.min(airPlaneD / cosA, airPlaneD * 2.1);
+          const cosA = Math.max(0.15, v3.dot(dir, s.fwd));
+          let len = Math.min(airPlaneD / cosA, 42.0);
           if (dir[2] < -0.02 && s.pos[2] > 0.02) {
             const tFloor = (0.012 - s.pos[2]) / dir[2];
             if (tFloor > 0.1 && tFloor < len) len = tFloor;
@@ -8715,11 +8715,11 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         let useH = 0, useV = 0, finalLatR = 0, finalLatU = 0;
         if (!isPort) {
           const needH = (-latR / Math.max(0.1, frameW)) * 100;
-          const needV = (-latU / (sign * Math.max(0.1, frameH))) * 100 - (l.offset || 0);
+          const needV = (-latU / Math.max(0.1, frameH)) * 100 - sign * (l.offset || 0);
           useH = Math.max(hMin, Math.min(l.hMax, needH));
           useV = Math.max(l.vMin, Math.min(l.vMax, needV));
           finalLatR = -(useH / 100) * frameW;
-          finalLatU = -sign * (((l.offset || 0) + useV) / 100) * frameH;
+          finalLatU = -((sign * (l.offset || 0) + useV) / 100) * frameH;
         } else {
           useH = Math.max(hMin, Math.min(l.hMax, 0));
           useV = Math.max(l.vMin, Math.min(l.vMax, 0));
@@ -8781,7 +8781,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
           const frameW = dPerp / Math.max(0.12, trA);
           const frameH = frameW / Math.max(0.25, aspect);
           const needH = (-latR / Math.max(0.1, frameW)) * 100;
-          const needV = (-latU / (sign * Math.max(0.1, frameH))) * 100 - (l.offset || 0);
+          const needV = (-latU / Math.max(0.1, frameH)) * 100 - sign * (l.offset || 0);
           if (needH >= hMin - 0.05 && needH <= l.hMax + 0.05 && needV >= l.vMin - 0.05 && needV <= l.vMax + 0.05) {
             p.yawDeg = Math.round(-(sf.yawDeg || 0));
             p.pitchDeg = 0;
@@ -8809,9 +8809,9 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const frameH = frameW / Math.max(0.25, aspect);
 
         // Compensate built-in lens vertical offset so the beam center lands dead-on sCenter
-        const useV = Math.max(l.vMin, Math.min(l.vMax, -(l.offset || 0)));
-        const remOffFrac = ((l.offset || 0) + useV) / 100;
-        const offDeg = isPort ? 0 : (Math.atan2(sign * remOffFrac * frameH, dist3D) * 180 / Math.PI);
+        const useV = Math.max(l.vMin, Math.min(l.vMax, -sign * (l.offset || 0)));
+        const remOffFrac = (sign * (l.offset || 0) + useV) / 100;
+        const offDeg = isPort ? 0 : (Math.atan2(remOffFrac * frameH, dist3D) * 180 / Math.PI);
 
         p.yawDeg = Math.round(aimYaw);
         p.pitchDeg = Math.max(-90, Math.min(90, Number((aimPitch - offDeg).toFixed(1))));
