@@ -454,6 +454,9 @@
                         <button id="btn-fit-surf" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium text-[11px]" title="自動計投距 + TR + Lens Shift 令整個畫面完整內接 Surface">🎯 Fit 內接</button>
                         <button id="btn-fill-surf" class="px-1.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium text-[11px]" title="自動計投距 + TR + Lens Shift 令畫面邊到邊鋪滿 Surface">⤢ Fill 鋪滿</button>
                       </div>
+                      <button id="btn-add-lens-mirror" type="button" class="w-full py-1 px-2 rounded-lg bg-sky-500/15 border border-sky-500/45 text-sky-300 hover:bg-sky-500/25 font-medium text-[11px] flex items-center justify-center gap-1.5" title="直接喺呢部投影機鏡頭前方 0.45m 加一塊 500×500mm 45° 光學反射鏡（加入後可改 Size 及轉角度）">
+                        <span>🪞</span><span>鏡頭前加反射鏡 (500×500mm)</span>
+                      </button>
                     </div>
                     <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
@@ -535,17 +538,15 @@
           <div class="px-2 py-1 text-[var(--muted-foreground)] font-semibold uppercase tracking-wider flex justify-between">
             <span>新增物件 Add</span><span class="font-mono opacity-75">Shift+A</span>
           </div>
-          <button data-ctx="add-wall" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>▭ 平面展牆 Wall</span><span class="text-[var(--muted-foreground)]">Surface</span></button>
-          <button data-ctx="add-curved" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>◠ 弧形環幕 Curved</span><span class="text-[var(--muted-foreground)]">Surface</span></button>
-          <button data-ctx="add-mirror" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🪞 光學反射鏡 Mirror</span><span class="text-[var(--primary)]">SimProj</span></button>
-          <button data-ctx="add-surf-more" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🏛 更多表面 / 玻璃 / OBJ…</span><span>▸</span></button>
+          <button data-ctx="add-surf-more" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🏛 表面 Surface…</span><span>▸</span></button>
           <button data-ctx="add-truss" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🏗 吊掛桁架 Truss…</span><span class="text-[var(--muted-foreground)]">Rig</span></button>
-          <button data-ctx="add-proj" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span id="ctx-add-proj-txt">📽 投影機庫 (129)…</span><span>▸</span></button>
+          <button data-ctx="add-proj" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span id="ctx-add-proj-txt">📽 投影機庫 (130)…</span><span>▸</span></button>
           <button data-ctx="add-led" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🟦 LED 幕牆庫…</span><span>▸</span></button>
           <button data-ctx="add-obs" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>👁 觀眾視點 Observer</span><span class="text-[var(--muted-foreground)]">POV</span></button>
           <div id="ctx-surf-opt" class="pt-1 mt-1 border-t border-[var(--border)] space-y-0.5 hidden">
-            <div class="px-2 py-0.5 text-[var(--muted-foreground)] font-semibold">SimProj 表面光學屬性</div>
-            <button data-ctx="opt-normal" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🧱 設為一般投影面</button>
+            <div class="px-2 py-0.5 text-[var(--muted-foreground)] font-semibold">表面光學屬性</div>
+            <button data-ctx="opt-normal" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🧱 設為投影面 (接收投影)</button>
+            <button data-ctx="opt-prop" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🚧 設為障礙物 Prop (遮擋不投影)</button>
             <button data-ctx="opt-glass" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🪟 設為透光玻璃 (光線穿透)</button>
             <button data-ctx="opt-mirror" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🪞 設為光學反射鏡 (光路折射)</button>
           </div>
@@ -754,8 +755,9 @@
             <details class="insp-acc" open>
               <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>🧱 表面光學與尺寸</span></span></summary>
               <div class="acc-body space-y-2">
-                <div class="grid grid-cols-3 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
+                <div class="grid grid-cols-2 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
                   <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px]" data-opt="normal" data-active="true">🧱 投影面</button>
+                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="prop" data-active="false" title="障礙物 / Props：唔會受投影，但會遮擋光線並產生陰影">🚧 障礙物 Prop</button>
                   <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="transparent" data-active="false">🪟 玻璃</button>
                   <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="mirror" data-active="false">🪞 反射鏡</button>
                 </div>
@@ -1222,6 +1224,9 @@
         <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="glass">
           <div class="text-sm font-semibold">🪟 透光玻璃隔板 Glass</div><div class="text-[var(--muted-foreground)]">光線直接穿透不產生陰影遮擋，模擬展櫃/玻璃牆</div>
         </button>
+        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="prop">
+          <div class="text-sm font-semibold text-amber-400">🚧 障礙物 Prop (遮擋不投影)</div><div class="text-[var(--muted-foreground)]">唔受投影，但會擋住投影光柱同喺牆面投出真實陰影</div>
+        </button>
         <label class="rounded-xl bg-[var(--background)] border border-dashed border-[var(--primary)] hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
           <div class="text-sm font-semibold text-[var(--primary)]">⬆ 匯入自訂 .OBJ 模型</div>
           <div class="text-[var(--muted-foreground)]">載入 Blender / Rhino / SketchUp 模型</div>
@@ -1450,11 +1455,16 @@
 
   <!-- MODAL 3: Evaluation Report -->
   <div id="modal-report" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-[2px]">
-    <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-        <div><h2 class="text-base font-semibold">前期技術評估報告 · Pre-Production Report</h2></div>
-        <div class="flex items-center gap-2">
-          <button id="btn-copy-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">複製 Markdown</button>
+    <div class="w-full max-w-5xl max-h-[90vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold">📋 前期技術評估報告 · Multi-View AV Pre-Vis Report</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">自動擷取 4 視角渲染圖，包含尺寸、投距、離地高度、光度、像素密度與吊掛統計</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-print-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">🖨 列印 / 存成 PDF</button>
+          <button id="btn-export-html-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">⬇ 匯出 HTML 報告</button>
+          <button id="btn-copy-report" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">複製 Markdown</button>
           <button id="btn-close-report" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
         </div>
       </div>
@@ -2366,6 +2376,21 @@
         return { p, model, lens, spec, bodyPos, rotLensGeom, resW, resH, aspect, pos, fwd, right, up, vp, left, rightF, bottom, top, near, far, targetPos, coneCorners:[mkC(left,top),mkC(rightF,top),mkC(rightF,bottom),mkC(left,bottom)], effLumens: model.lumens*(p.dimming/100), colorRGB: getProjRGB(p), fNum, dof: calcFocusBounds(p.tr, resW, fNum, p.focusDist, 1.5), mirrorInfo: null };
       }
 
+      function getBounceRGB(rgb) {
+        const [r, g, b] = rgb;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+        let h = 0;
+        if (d > 1e-4) {
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (max === g) h = ((b - r) / d + 2) / 6;
+          else h = ((r - g) / d + 4) / 6;
+        }
+        const h2 = (h + 0.42) % 1.0, s2 = Math.max(0.80, d / Math.max(0.01, max)), v2 = Math.max(0.95, max);
+        const i = Math.floor(h2 * 6), f = h2 * 6 - i, p = v2 * (1 - s2), q = v2 * (1 - f * s2), t = v2 * (1 - (1 - f) * s2);
+        const lut = [[v2,t,p],[q,v2,p],[p,v2,t],[p,q,v2],[t,p,v2],[v2,p,q]];
+        return lut[i % 6];
+      }
+
       // SimProj Optical Mirror Reflection Solver (Method of Images!)
       function computeMirrorBounces(baseSolved) {
         const mirrors = state.surfaces.filter(s => s.visible && s.optMode === 'mirror');
@@ -2381,7 +2406,7 @@
 
             // Projector must be on reflective side and aiming toward mirror plane
             const distToPlane = v3.dot(v3.sub(s.pos, mCenter), mNorm);
-            if (distToPlane <= 0.08) continue;
+            if (distToPlane <= 0.05) continue;
             const denom = v3.dot(s.fwd, mNorm);
             if (denom >= -0.04) continue;
             const tHit = -distToPlane / denom;
@@ -2405,20 +2430,35 @@
             // Mirror horizontal frustum so lens shift flips accurately
             const vp = m4Mul(m4Frustum(-s.rightF, -s.left, s.bottom, s.top, s.near, s.far), view);
 
-            // Compute physical 4 mirror corners for bounced cone visualization
+            // Compute physical 4 mirror corners for bounced cone visualization (clipped against scene surfaces & props!)
             const mC0 = v3.add(mCenter, v3.add(v3.scale(mRight, -halfW), v3.scale(mUp, halfH)));
             const mC1 = v3.add(mCenter, v3.add(v3.scale(mRight,  halfW), v3.scale(mUp, halfH)));
             const mC2 = v3.add(mCenter, v3.add(v3.scale(mRight,  halfW), v3.scale(mUp, -halfH)));
             const mC3 = v3.add(mCenter, v3.add(v3.scale(mRight, -halfW), v3.scale(mUp, -halfH)));
             const mirrorCorners = [mC0, mC1, mC2, mC3];
-            const bounceEnds = mirrorCorners.map(mc => v3.add(mc, v3.scale(v3.norm(v3.sub(mc, vPos)), Math.max(2.0, s.p.focusDist - tHit + 1.5))));
+            const defBounceLen = Math.max(2.0, s.p.focusDist - tHit + 1.5);
+            const bounceEnds = mirrorCorners.map(mc => {
+              const rDir = v3.norm(v3.sub(mc, vPos));
+              const rStart = v3.add(mc, v3.scale(rDir, 0.02));
+              const bHit = raycastAll(rStart, rDir, 45, false, false, mSf.uid);
+              if (bHit) return v3.add(rStart, v3.scale(rDir, Math.max(0.05, bHit.t - 0.008)));
+              let len = defBounceLen;
+              if (rDir[2] < -0.02 && mc[2] > 0.02) {
+                const tFlr = (0.012 - mc[2]) / rDir[2];
+                if (tFlr > 0.05 && tFlr < len) len = tFlr;
+              }
+              return v3.add(mc, v3.scale(rDir, len));
+            });
+            const cHitB = raycastAll(v3.add(hitPt, v3.scale(vFwd, 0.02)), vFwd, 45, false, false, mSf.uid);
+            const centerEnd = cHitB ? cHitB.pos : v3.add(hitPt, v3.scale(vFwd, defBounceLen));
 
             out.push({
               ...s,
               pos: vPos, fwd: vFwd, right: vRight, up: vUp, vp,
+              colorRGB: getBounceRGB(s.colorRGB),
               effLumens: s.effLumens * 0.94, // ~94% first-surface optical mirror reflectance
               isMirrorBounce: true,
-              mirrorInfo: { center: mCenter, norm: mNorm, right: mRight, up: mUp, halfW, halfH, srcPos: s.pos, hitPt, mirrorCorners, bounceEnds, tHit }
+              mirrorInfo: { mirrorUid: mSf.uid, center: mCenter, norm: mNorm, right: mRight, up: mUp, halfW, halfH, srcPos: s.pos, hitPt, centerEnd, mirrorCorners, bounceEnds, tHit }
             });
           }
         }
@@ -2428,9 +2468,11 @@
       // Clip & conform 3D projector light cone perimeter onto scene surfaces seamlessly (no jagged breaks when pitching over wall edges)
       function computeClippedBeamLoop(s) {
         const isFloorAim = (s.fwd && s.fwd[2] <= -0.70) || (s.p && (s.p.hangSide === 'floor' || s.p.pitchDeg <= -65));
-        if (!state.clipBeamToSurface || (!state.combinedMesh.tris.length && !isFloorAim)) {
+        const hasBlockers = state.combinedMesh.tris.length || (state.propMesh && state.propMesh.tris.length) || (state.mirrorOccMesh && state.mirrorOccMesh.tris.length);
+        if (!state.clipBeamToSurface || (!hasBlockers && !isFloorAim)) {
           return { pts: s.coneCorners, hits: [false, false, false, false], breaks: [false, false, false, false], cornerIdxs: [0, 1, 2, 3], segsPerEdge: 1 };
         }
+        const blockMirrors = !s.isMirrorBounce;
         const segs = 20;
         const corners2D = [[s.left, s.top], [s.rightF, s.top], [s.rightF, s.bottom], [s.left, s.bottom]];
         const dirAt = (fx, fy) => v3.norm(v3.add(v3.scale(s.fwd, s.near), v3.add(v3.scale(s.right, fx), v3.scale(s.up, fy))));
@@ -2445,7 +2487,7 @@
             const fx = a[0] + (b[0] - a[0]) * u;
             const fy = a[1] + (b[1] - a[1]) * u;
             const dir = dirAt(fx, fy);
-            const hit = raycastAll(s.pos, dir, 45, false);
+            const hit = raycastAll(s.pos, dir, 45, false, blockMirrors);
             if (hit) {
               const proj = hit.t * Math.max(0.25, v3.dot(dir, s.fwd));
               if (proj > maxHitProj) maxHitProj = proj;
@@ -2454,7 +2496,7 @@
           }
         }
 
-        const cHit = raycastAll(s.pos, s.fwd, 45, false);
+        const cHit = raycastAll(s.pos, s.fwd, 45, false, blockMirrors);
         const cProj = cHit ? cHit.t : 0;
         const airPlaneD = Math.min(18.0, Math.max(2.2, (s.p.focusDist || 5) + 0.8, Math.max(maxHitProj, cProj) + 0.65));
         const airPt = (dir) => {
@@ -2490,7 +2532,7 @@
               const mid = (lo + hi) * 0.5;
               const mfx = A.fx + (B.fx - A.fx) * mid;
               const mfy = A.fy + (B.fy - A.fy) * mid;
-              const mHit = raycastAll(s.pos, dirAt(mfx, mfy), 45, false);
+              const mHit = raycastAll(s.pos, dirAt(mfx, mfy), 45, false, blockMirrors);
               if (sideOf(mHit) === sideA) { lo = mid; loHit = mHit; }
               else { hi = mid; hiHit = mHit; }
             }
@@ -2514,6 +2556,8 @@
       let gl=null, progShadow=null, progMain=null, progLine=null, progSolid=null;
       let shadowFBOs=[], shadowTexs=[], patternTex=null;
       let stageVAO=null, stagePosBuf=null, stageNormBuf=null, stageUvBuf=null, stageVertCount=0;
+      let propVAO=null, propPosBuf=null, propNormBuf=null, propUvBuf=null, propVertCount=0;
+      let mirrorOccVAO=null, mirrorOccPosBuf=null, mirrorOccVertCount=0;
       let ledVAO=null, ledPosBuf=null, ledNormBuf=null, ledUvBuf=null;
       let dynVAO=null, dynPosBuf=null, dynColBuf=null;
       let solidVAO=null, solidPosBuf=null, solidNormBuf=null, solidColBuf=null, solidVertCount=0, lastRigSig='', trussPickBoxes=[];
@@ -2523,12 +2567,15 @@
         const p = gl.createProgram(); gl.attachShader(p,comp(gl.VERTEX_SHADER,vs)); gl.attachShader(p,comp(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); return p;
       }
       const SHADOW_VS = `#version 300 es
-        layout(location=0) in vec3 aPos; uniform mat4 uVP;
-        void main(){ gl_Position = uVP * vec4(aPos, 1.0); }`;
+        layout(location=0) in vec3 aPos; uniform mat4 uVP; out vec3 vWorldPos;
+        void main(){ vWorldPos = aPos; gl_Position = uVP * vec4(aPos, 1.0); }`;
       const SHADOW_FS = `#version 300 es
-        precision highp float; out vec4 fragColor;
+        precision highp float; in vec3 vWorldPos; uniform int uHasClip; uniform vec4 uClipPlane; out vec4 fragColor;
         vec4 packD(float d){ vec4 e=fract(d*vec4(1.0,255.0,65025.0,16581375.0)); e-=e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0); return e; }
-        void main(){ fragColor = packD(gl_FragCoord.z); }`;
+        void main(){
+          if (uHasClip == 1 && dot(vWorldPos, uClipPlane.xyz) + uClipPlane.w <= 0.02) discard;
+          fragColor = packD(gl_FragCoord.z);
+        }`;
       const MAIN_VS = `#version 300 es
         layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNorm; layout(location=2) in vec2 aUV;
         uniform mat4 uCamVP; out vec3 vPos; out vec3 vNorm; out vec2 vUV;
@@ -2598,6 +2645,15 @@
             fragColor = vec4(col, 1.0); return;
           }
 
+          if (uSurfaceType == 2) {
+            // Unprojected Prop / Obstacle surface: matte architectural charcoal/warm-grey with subtle hatch
+            vec3 pL1 = normalize(vec3(0.65, 0.35, 0.85)), pL2 = normalize(vec3(-0.4, -0.6, 0.5));
+            float sh = 0.58 + 0.30 * max(dot(N, pL1), 0.0) + 0.14 * max(dot(N, pL2), 0.0);
+            float stripe = step(0.86, fract((vPos.x + vPos.y + vPos.z) * 2.5)) * 0.05;
+            vec3 pBase = vec3(0.30, 0.32, 0.36) * sh + vec3(0.22, 0.16, 0.06) * stripe;
+            fragColor = vec4(pBase, 1.0); return;
+          }
+
           vec3 L1=normalize(vec3(0.65,0.35,0.85)), L2=normalize(vec3(-0.4,-0.6,0.5));
           vec3 baseSurf = uBaseColor * (0.68 + 0.24*max(dot(N,L1),0.0) + 0.12*max(dot(N,L2),0.0));
           float totalLux=0.0, maxPxCm=0.0, bestBlurPx=999.0, selBlurPx=-1.0;
@@ -2626,7 +2682,7 @@
 
             vec3 toP = uProjPos[i]-vPos; float dRay = length(toP), ndotl = dot(N, toP/max(dRay,0.001));
             if (ndotl <= 0.02) continue;
-            if (uUseShadows == 1 && !isMirror) {
+            if (uUseShadows == 1) {
               float bias = max(0.0018, 0.0065*(1.0-ndotl));
               if (depth - bias > sShadow(i, uv)) { shadowCount++; continue; }
             }
@@ -3253,7 +3309,7 @@
       }
 
       function initGL() {
-        gl = $('gl-canvas').getContext('webgl2', { antialias: true, alpha: false });
+        gl = $('gl-canvas').getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
         if (!gl) return false;
         progShadow = mkProg(SHADOW_VS, SHADOW_FS); progMain = mkProg(MAIN_VS, MAIN_FS); progLine = mkProg(LINE_VS, LINE_FS); progSolid = mkProg(SOLID_VS, SOLID_FS);
         for (let i=0; i<MAX_PROJ; i++) {
@@ -3268,6 +3324,8 @@
         updatePatternTexture('testcard');
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         stageVAO=gl.createVertexArray(); stagePosBuf=gl.createBuffer(); stageNormBuf=gl.createBuffer(); stageUvBuf=gl.createBuffer();
+        propVAO=gl.createVertexArray(); propPosBuf=gl.createBuffer(); propNormBuf=gl.createBuffer(); propUvBuf=gl.createBuffer();
+        mirrorOccVAO=gl.createVertexArray(); mirrorOccPosBuf=gl.createBuffer();
         ledVAO=gl.createVertexArray(); ledPosBuf=gl.createBuffer(); ledNormBuf=gl.createBuffer(); ledUvBuf=gl.createBuffer();
         dynVAO=gl.createVertexArray(); dynPosBuf=gl.createBuffer(); dynColBuf=gl.createBuffer();
         solidVAO=gl.createVertexArray(); solidPosBuf=gl.createBuffer(); solidNormBuf=gl.createBuffer(); solidColBuf=gl.createBuffer();
@@ -3278,12 +3336,12 @@
       // 6. MODULAR SCENE STATE (STARTS COMPLETELY EMPTY!)
       // =========================================================================
       let nextUid = 1;
-      const SURFACE_LABELS = { wall:'平面展牆', curved:'弧形環幕', floor:'地面投影幕', lcorner:'L型轉角', uroom:'U型三面牆', dome:'半球穹頂', facade:'建築立面', box:'3D展體', stage:'舞台地台', mirror:'光學反射鏡', glass:'透光玻璃', obj:'OBJ模型' };
+      const SURFACE_LABELS = { wall:'平面展牆', curved:'弧形環幕', floor:'地面投影幕', lcorner:'L型轉角', uroom:'U型三面牆', dome:'半球穹頂', facade:'建築立面', box:'3D展體', stage:'舞台地台', mirror:'光學反射鏡', glass:'透光玻璃', prop:'障礙物 Prop', obj:'OBJ模型' };
 
       function makeSurface(kind, ov = {}) {
         const uid = nextUid++;
-        const isMirrorPreset = kind === 'mirror', isGlassPreset = kind === 'glass';
-        const geomKind = (isMirrorPreset || isGlassPreset) ? 'wall' : kind;
+        const isMirrorPreset = kind === 'mirror', isGlassPreset = kind === 'glass', isPropPreset = kind === 'prop';
+        const geomKind = (isMirrorPreset || isGlassPreset) ? 'wall' : (isPropPreset ? 'box' : kind);
         const defs = {
           wall: { w:8.0, h:3.8, d:0.2, x:0, y:0, z:0 },
           curved: { w:10.0, h:3.8, d:3.0, arcDeg:140, x:0, y:0, z:0 },
@@ -3294,12 +3352,13 @@
           facade: { w:11.0, h:5.6, d:2.0, x:0, y:0, z:0 },
           box: { w:1.6, h:1.8, d:1.6, x:2.0, y:0, z:0 },
           stage: { w:8.0, h:0.5, d:2.4, x:0, y:0, z:0 },
-          mirror: { w:2.2, h:1.6, d:0.1, x:3.2, y:-2.2, z:1.4, yawDeg:45 },
+          mirror: { w:0.5, h:0.5, d:0.05, x:3.2, y:-2.2, z:1.4, yawDeg:45 },
           glass: { w:4.0, h:3.0, d:0.1, x:2.4, y:0, z:0, yawDeg:0 },
+          prop: { w:1.0, h:2.0, d:0.8, x:2.2, y:0, z:0, yawDeg:0 },
           obj: { w:5.0, h:3.0, d:5.0, x:0.5, y:0, z:0, scale:1.0, flipNormals:false }
         };
         const d = defs[kind] || defs.wall;
-        const optMode = ov.optMode || (isMirrorPreset ? 'mirror' : (isGlassPreset ? 'transparent' : 'normal'));
+        const optMode = ov.optMode || (isMirrorPreset ? 'mirror' : (isGlassPreset ? 'transparent' : (isPropPreset ? 'prop' : 'normal')));
         return { uid, name: ov.name || `${SURFACE_LABELS[kind]||'Surface'} ${uid}`, kind: geomKind, optMode, x: ov.x??d.x, y: ov.y??d.y, z: ov.z??d.z, yawDeg: ov.yawDeg??(d.yawDeg||0), pitchDeg: ov.pitchDeg??(d.pitchDeg||0), rollDeg: ov.rollDeg??(d.rollDeg||0), w: ov.w??d.w, h: ov.h??d.h, d: ov.d??d.d, arcDeg: ov.arcDeg??(d.arcDeg||140), scale: ov.scale??1.0, flipNormals: ov.flipNormals??false, rawObj: ov.rawObj||null, visible: true };
       }
 
@@ -3358,6 +3417,8 @@
         env: { gain: 1.0, ambientLux: 30 },
         surfaces: [], trusses: [], projectors: [], leds: [], observers: [],
         combinedMesh: { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), tris: [] },
+        propMesh: { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), tris: [] },
+        mirrorOccMesh: { positions: new Float32Array(0), tris: [] },
         specialMesh: { tris: [] },
         overlay: 'id', patternKind: 'testcard', customPatternImg: null,
         focusMode: 0, showBeams: true, clipBeamToSurface: true, showShadows: true, wireframe: false, aimPick: false,
@@ -3607,14 +3668,21 @@
       };
 
       function rebuildCombinedMesh() {
-        const mb = createMeshBuilder(), sp = createMeshBuilder();
+        const mb = createMeshBuilder(), pr = createMeshBuilder(), sp = createMeshBuilder(), mo = createMeshBuilder();
         state.surfaces.filter(s => s.visible).forEach(sf => {
-          if (!sf.optMode || sf.optMode === 'normal') appendSurfaceToBuilder(mb, sf);
+          const om = sf.optMode || 'normal';
+          if (om === 'normal') appendSurfaceToBuilder(mb, sf);
+          else if (om === 'prop') appendSurfaceToBuilder(pr, sf);
+          else if (om === 'mirror') { appendSurfaceToBuilder(sp, sf); appendSurfaceToBuilder(mo, sf); }
           else appendSurfaceToBuilder(sp, sf);
         });
         state.combinedMesh = mb.build();
+        state.propMesh = pr.build();
+        state.mirrorOccMesh = mo.build();
         state.specialMesh = sp.build();
         stageVertCount = state.combinedMesh.positions.length / 3;
+        propVertCount = state.propMesh.positions.length / 3;
+        mirrorOccVertCount = state.mirrorOccMesh.positions.length / 3;
         if (gl && stageVertCount > 0) {
           gl.bindVertexArray(stageVAO);
           gl.bindBuffer(gl.ARRAY_BUFFER, stagePosBuf); gl.bufferData(gl.ARRAY_BUFFER, state.combinedMesh.positions, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
@@ -3622,13 +3690,26 @@
           gl.bindBuffer(gl.ARRAY_BUFFER, stageUvBuf); gl.bufferData(gl.ARRAY_BUFFER, state.combinedMesh.uvs, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,0,0);
           gl.bindVertexArray(null);
         }
+        if (gl && propVertCount > 0) {
+          gl.bindVertexArray(propVAO);
+          gl.bindBuffer(gl.ARRAY_BUFFER, propPosBuf); gl.bufferData(gl.ARRAY_BUFFER, state.propMesh.positions, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, propNormBuf); gl.bufferData(gl.ARRAY_BUFFER, state.propMesh.normals, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, propUvBuf); gl.bufferData(gl.ARRAY_BUFFER, state.propMesh.uvs, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,0,0);
+          gl.bindVertexArray(null);
+        }
+        if (gl && mirrorOccVertCount > 0) {
+          gl.bindVertexArray(mirrorOccVAO);
+          gl.bindBuffer(gl.ARRAY_BUFFER, mirrorOccPosBuf); gl.bufferData(gl.ARRAY_BUFFER, state.mirrorOccMesh.positions, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+          gl.bindVertexArray(null);
+        }
       }
 
-      function raycastAll(orig, dir, maxT = 100, includeSpecial = false) {
+      function raycastAll(orig, dir, maxT = 100, includeSpecial = false, blockByMirrors = false, ignoreUid = null) {
         let bestT = maxT, bestN = null, bestTag = null;
         const test = (tris) => {
           for (let i=0; i<tris.length; i++) {
             const [a,b,c,n,tag] = tris[i];
+            if (ignoreUid != null && tag && tag.uid === ignoreUid) continue;
             const e1=v3.sub(b,a), e2=v3.sub(c,a), h=v3.cross(dir,e2), det=v3.dot(e1,h);
             if (Math.abs(det)<1e-6) continue;
             const invD=1/det, s=v3.sub(orig,a), u=invD*v3.dot(s,h); if (u<0||u>1) continue;
@@ -3637,7 +3718,9 @@
           }
         };
         test(state.combinedMesh.tris);
+        if (state.propMesh && state.propMesh.tris.length) test(state.propMesh.tris);
         if (includeSpecial && state.specialMesh) test(state.specialMesh.tris);
+        else if (blockByMirrors && state.mirrorOccMesh && state.mirrorOccMesh.tris.length) test(state.mirrorOccMesh.tris);
         state.lastLedMeshes.forEach(lm => test(lm.tris));
         return bestN ? { t: bestT, pos: v3.add(orig, v3.scale(dir, bestT)), norm: bestN, tag: bestTag } : null;
       }
@@ -3660,7 +3743,18 @@
           }
           const toP=v3.sub(s.pos,pt), dRay=v3.len(toP), rDir=v3.scale(toP,1/Math.max(0.001,dRay));
           const ndotl=v3.dot(norm,rDir); if (ndotl<=0.02) continue;
-          if (checkShadow && state.showShadows && !s.mirrorInfo && raycastAll(v3.add(pt,v3.scale(norm,0.02)), rDir, dRay-0.06)) { occ++; continue; }
+          if (checkShadow && state.showShadows) {
+            let maxShDist = dRay - 0.06;
+            if (s.mirrorInfo) {
+              const mi = s.mirrorInfo;
+              const den2 = v3.dot(rDir, mi.norm);
+              if (den2 < -0.001) {
+                const tToMir = v3.dot(v3.sub(mi.center, pt), mi.norm) / den2;
+                if (tToMir > 0.04) maxShDist = Math.min(maxShDist, tToMir - 0.03);
+              }
+            }
+            if (maxShDist > 0.04 && raycastAll(v3.add(pt,v3.scale(norm,0.02)), rDir, maxShDist, false, !s.isMirrorBounce, s.mirrorInfo ? s.mirrorInfo.mirrorUid : null)) { occ++; continue; }
+          }
           const dAxis = Math.max(0.2, v3.dot(v3.sub(pt,s.pos), s.fwd));
           const cosA = Math.max(0.2, dAxis/Math.max(0.001,dRay));
           const perpArea = (dAxis*dAxis)/Math.max(0.001, s.p.tr*s.p.tr*s.aspect);
@@ -3752,13 +3846,26 @@
         if (canvas.width!==pixW || canvas.height!==pixH) { canvas.width=pixW; canvas.height=pixH; hud.width=pixW; hud.height=pixH; }
         const count = Math.min(MAX_PROJ, solvedList.length);
 
-        if (state.showShadows && count > 0 && (stageVertCount > 0 || ledMeshes.length > 0)) {
+        if (state.showShadows && count > 0 && (stageVertCount > 0 || propVertCount > 0 || mirrorOccVertCount > 0 || ledMeshes.length > 0)) {
           gl.useProgram(progShadow); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0,0,SHADOW_RES,SHADOW_RES);
           const uVP = gl.getUniformLocation(progShadow,'uVP');
+          const uHasClip = gl.getUniformLocation(progShadow,'uHasClip');
+          const uClipPlane = gl.getUniformLocation(progShadow,'uClipPlane');
           for (let i=0; i<count; i++) {
+            const sl = solvedList[i];
             gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBOs[i]); gl.clearColor(1,1,1,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-            gl.uniformMatrix4fv(uVP, false, solvedList[i].vp);
+            gl.uniformMatrix4fv(uVP, false, sl.vp);
+            if (sl.isMirrorBounce && sl.mirrorInfo) {
+              const mi = sl.mirrorInfo;
+              gl.uniform1i(uHasClip, 1);
+              gl.uniform4f(uClipPlane, mi.norm[0], mi.norm[1], mi.norm[2], -v3.dot(mi.center, mi.norm));
+            } else {
+              gl.uniform1i(uHasClip, 0);
+              gl.uniform4f(uClipPlane, 0, 0, 0, 0);
+            }
             if (stageVertCount > 0) { gl.bindVertexArray(stageVAO); gl.drawArrays(gl.TRIANGLES, 0, stageVertCount); }
+            if (propVertCount > 0) { gl.bindVertexArray(propVAO); gl.drawArrays(gl.TRIANGLES, 0, propVertCount); }
+            if (!sl.isMirrorBounce && mirrorOccVertCount > 0) { gl.bindVertexArray(mirrorOccVAO); gl.drawArrays(gl.TRIANGLES, 0, mirrorOccVertCount); }
             ledMeshes.forEach(lm => {
               gl.bindVertexArray(ledVAO); gl.bindBuffer(gl.ARRAY_BUFFER, ledPosBuf); gl.bufferData(gl.ARRAY_BUFFER, lm.positions, gl.DYNAMIC_DRAW);
               gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); gl.drawArrays(gl.TRIANGLES, 0, lm.positions.length/3);
@@ -3778,8 +3885,8 @@
         gl.viewport(0,0,pixW,pixH); gl.clearColor(clearC[0],clearC[1],clearC[2],1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
 
-        // PASS 3: Surfaces + LED Walls
-        if (stageVertCount > 0 || ledMeshes.length > 0) {
+        // PASS 3: Surfaces + Unprojected Props + LED Walls
+        if (stageVertCount > 0 || propVertCount > 0 || ledMeshes.length > 0) {
           gl.useProgram(progMain);
           const modeMap = { id:0, grid:1, nits:2, lux:3, pixels:4, acuity:5, focus:6, overlap:7, pattern:8 };
           const selIdx = (state.selectedType==='projector'||state.selectedType==='target') ? solvedList.findIndex(s => !s.isMirrorBounce && s.p.uid===state.selectedUid) : -1;
@@ -3829,6 +3936,10 @@
           if (stageVertCount > 0) {
             gl.uniform1i(gl.getUniformLocation(progMain,'uSurfaceType'), 0);
             gl.bindVertexArray(stageVAO); gl.drawArrays(gl.TRIANGLES, 0, stageVertCount);
+          }
+          if (propVertCount > 0) {
+            gl.uniform1i(gl.getUniformLocation(progMain,'uSurfaceType'), 2);
+            gl.bindVertexArray(propVAO); gl.drawArrays(gl.TRIANGLES, 0, propVertCount);
           }
           gl.uniform1i(gl.getUniformLocation(progMain,'uSurfaceType'), 1);
           ledMeshes.forEach(lm => {
@@ -3923,13 +4034,13 @@
           if (s.isMirrorBounce && s.mirrorInfo) {
             if (state.showBeams) {
               const mi = s.mirrorInfo;
-              // Highlight reflected center ray & bounced beam cone off mirror aperture
-              pL(mi.srcPos, mi.hitPt, [cr, cg, cb, 0.92]);
-              pL(mi.hitPt, v3.add(mi.hitPt, v3.scale(s.fwd, Math.max(2.0, s.p.focusDist - mi.tHit + 1.0))), [0.98, 0.85, 0.25, 0.92]);
+              const alphaF = Math.max(0.15, Math.min(1, (s.p.beamAlpha ?? 45) / 100));
+              // Reflected center ray & clipped bounced beam cone in distinct reflected color!
+              pL(mi.hitPt, mi.centerEnd || v3.add(mi.hitPt, v3.scale(s.fwd, Math.max(2.0, s.p.focusDist - mi.tHit + 1.0))), [cr, cg, cb, 0.96]);
               for (let k=0; k<4; k++) {
-                pL(mi.mirrorCorners[k], mi.bounceEnds[k], [cr, cg, cb, 0.65]);
-                pL(mi.bounceEnds[k], mi.bounceEnds[(k+1)%4], [cr, cg, cb, 0.30]);
-                pT(mi.mirrorCorners[k], mi.bounceEnds[k], mi.bounceEnds[(k+1)%4], [cr, cg, cb, 0.06]);
+                pL(mi.mirrorCorners[k], mi.bounceEnds[k], [cr, cg, cb, Math.min(0.95, 0.40 + alphaF * 0.55)]);
+                pL(mi.bounceEnds[k], mi.bounceEnds[(k+1)%4], [cr, cg, cb, Math.min(0.92, 0.35 + alphaF * 0.50)]);
+                pT(mi.mirrorCorners[k], mi.bounceEnds[k], mi.bounceEnds[(k+1)%4], [cr, cg, cb, alphaF * 0.22]);
               }
             }
             return;
@@ -4013,9 +4124,9 @@
           }
         });
 
-        // Wireframe Overlay & Selected Surface Outline
+        // Wireframe Overlay & Selected Surface / Prop Outline
         if (state.wireframe || state.selectedType === 'surface') {
-          const tris = state.combinedMesh.tris;
+          const tris = state.propMesh && state.propMesh.tris.length ? [...state.combinedMesh.tris, ...state.propMesh.tris] : state.combinedMesh.tris;
           const step = tris.length > 1500 ? Math.ceil(tris.length / 1200) : 1;
           for (let i = 0; i < tris.length; i += step) {
             const [a, b, c, n, tag] = tris[i];
@@ -4132,8 +4243,8 @@
           const isSel = state.selectedType==='surface' && state.selectedUid===sf.uid;
           const isSpecial = sf.optMode && sf.optMode !== 'normal';
           if (isSpecial || isSel || sf.locked) {
-            const pfx = sf.optMode==='mirror' ? '🪞 ' : (sf.optMode==='transparent' ? '🪟 ' : '');
-            const col = sf.optMode==='mirror' ? '#38bdf8' : (sf.optMode==='transparent' ? '#22d3ee' : (sf.locked ? '#f59e0b' : '#94a3b8'));
+            const pfx = sf.optMode==='mirror' ? '🪞 ' : (sf.optMode==='transparent' ? '🪟 ' : (sf.optMode==='prop' ? '🚧 ' : ''));
+            const col = sf.optMode==='mirror' ? '#38bdf8' : (sf.optMode==='transparent' ? '#22d3ee' : (sf.optMode==='prop' ? '#f59e0b' : (sf.locked ? '#f59e0b' : '#94a3b8')));
             drawTag([sf.x, sf.y, sf.z + sf.h + 0.22], `${pfx}${sf.name}${sf.locked?' 🔒':''}`, col, isSel, { type:'surface', uid:sf.uid });
           }
         });
@@ -4831,7 +4942,7 @@
 
         $('cnt-surf').textContent = state.surfaces.length;
         fillTree('tree-surfaces', state.surfaces, 'surface',
-          sf => { const ic = sf.optMode==='mirror'?'🪞 ':(sf.optMode==='transparent'?'🪟 ':''); return `<div class="font-medium truncate">${ic}${sf.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m${sf.optMode==='mirror'?' · Mirror':(sf.optMode==='transparent'?' · Glass':'')}</div>`; },
+          sf => { const ic = sf.optMode==='mirror'?'🪞 ':(sf.optMode==='transparent'?'🪟 ':(sf.optMode==='prop'?'🚧 ':'')); const tag = sf.optMode==='mirror'?' · Mirror':(sf.optMode==='transparent'?' · Glass':(sf.optMode==='prop'?' · Prop':'')); return `<div class="font-medium truncate">${ic}${sf.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m${tag}</div>`; },
           sf => { state.surfaces=state.surfaces.filter(x=>x.uid!==sf.uid); if(state.selectedUid===sf.uid) state.selectedType='env'; rebuildCombinedMesh(); updateScene(true); pushHistory(); },
           sf => { sf.visible=!sf.visible; rebuildCombinedMesh(); updateScene(true); pushHistory(); }
         );
@@ -4924,7 +5035,7 @@
         if (state.selectedType==='surface' && state.surfaces.some(s=>s.uid===state.selectedUid)) {
           $('insp-surface').classList.remove('hidden');
           const sf = state.surfaces.find(x=>x.uid===state.selectedUid);
-          $('inspector-title').textContent='3D 表面屬性'; $('inspector-badge').textContent=sf.optMode==='mirror'?'MIRROR':(sf.optMode==='transparent'?'GLASS':(SURFACE_LABELS[sf.kind]||sf.kind));
+          $('inspector-title').textContent='3D 表面屬性'; $('inspector-badge').textContent=sf.optMode==='mirror'?'MIRROR':(sf.optMode==='transparent'?'GLASS':(sf.optMode==='prop'?'PROP 障礙物':(SURFACE_LABELS[sf.kind]||sf.kind)));
           $('surf-insp-name').textContent=sf.name; $('surf-insp-kind').textContent=`${sf.kind.toUpperCase()} · ${(sf.optMode||'normal').toUpperCase()}`;
           document.querySelectorAll('.surf-opt-btn').forEach(b => b.dataset.active = String(b.dataset.opt === (sf.optMode||'normal')));
           $('wrap-surf-dims').classList.toggle('hidden', sf.kind==='obj');
@@ -6379,24 +6490,199 @@
         });
       }
 
-      function openReport() {
+      let lastReportCache = null;
+
+      function computeSceneBoundsForReport() {
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 0, maxZ = 2.0;
+        const addPt = (x, y, z) => {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+          if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+        };
+        state.surfaces.filter(s => s.visible).forEach(sf => {
+          const r = Math.max(sf.w, sf.d, 1) * 0.5;
+          addPt(sf.x - r, sf.y - r, sf.z); addPt(sf.x + r, sf.y + r, sf.z + sf.h);
+        });
+        state.projectors.filter(p => p.visible).forEach(p => { addPt(p.x - 0.5, p.y - 0.5, 0); addPt(p.x + 0.5, p.y + 0.5, p.z + 0.5); });
+        state.trusses.filter(t => t.visible).forEach(t => { const hs = t.span * 0.5; addPt(t.x - 0.5, t.y - hs, 0); addPt(t.x + 0.5, t.y + hs, t.z + 0.5); });
+        state.leds.filter(l => l.visible).forEach(l => { const sp = getLedSpecs(l); addPt(l.x - 0.3, l.y - sp.w * 0.5, l.z); addPt(l.x + 0.3, l.y + sp.w * 0.5, l.z + sp.h); });
+        if (minX > maxX) return { center: [2.0, 0, 1.5], dist: 12.0 };
+        const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5, cz = (minZ + maxZ) * 0.5;
+        const span = Math.max(3.5, maxX - minX, maxY - minY, maxZ - minZ);
+        return { center: [cx, cy, cz], dist: Math.max(6.0, Math.min(48.0, span * 1.48)) };
+      }
+
+      function captureReportViews() {
+        const glC = $('gl-canvas'), hudC = $('hud-canvas');
+        if (!glC || !hudC || !gl) return [];
+        const savedCam = { yaw: state.cam.yaw, pitch: state.cam.pitch, dist: state.cam.dist, target: [...state.cam.target] };
+        const savedGizmo = state.gizmoMode;
+        const bounds = computeSceneBoundsForReport();
+        const views = [
+          { id: 'persp', title: '透視圖 Perspective (目前視角)', cam: savedCam },
+          { id: 'top',   title: '俯視平面圖 Top / Plan View',   cam: { yaw: 0, pitch: 1.50, dist: bounds.dist * 1.15, target: bounds.center } },
+          { id: 'front', title: '正視立面圖 Front Elevation',   cam: { yaw: 0, pitch: 0.04, dist: bounds.dist * 1.05, target: bounds.center } },
+          { id: 'side',  title: '側視立面圖 Side Elevation',    cam: { yaw: -Math.PI / 2, pitch: 0.04, dist: bounds.dist * 1.05, target: bounds.center } }
+        ];
+        const off = document.createElement('canvas');
+        const outW = Math.min(960, Math.max(480, glC.width));
+        const outH = Math.round(outW * (glC.height / Math.max(1, glC.width)));
+        off.width = outW; off.height = outH;
+        const ctx = off.getContext('2d');
+        state.gizmoMode = 'off';
+        const shots = [];
+        try {
+          views.forEach(vw => {
+            state.cam.yaw = vw.cam.yaw; state.cam.pitch = vw.cam.pitch;
+            state.cam.dist = vw.cam.dist; state.cam.target = [...vw.cam.target];
+            renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
+            ctx.clearRect(0, 0, outW, outH);
+            ctx.drawImage(glC, 0, 0, outW, outH);
+            ctx.drawImage(hudC, 0, 0, outW, outH);
+            shots.push({ id: vw.id, title: vw.title, dataUrl: off.toDataURL('image/png') });
+          });
+        } finally {
+          state.cam = savedCam;
+          state.gizmoMode = savedGizmo;
+          renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
+        }
+        return shots;
+      }
+
+      function buildReportData() {
         const st = state.stats;
+        const obsPos = getPrimaryObsPos();
+        const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
+        const projRows = state.projectors.map(p => {
+          const s = state.lastSolved.find(x => !x.isMirrorBounce && x.p.uid === p.uid) || solveProjector(p);
+          const m = s.model, l = s.lens, dim = getProjDimM(m);
+          const cHit = raycastAll(s.pos, s.fwd, 45, false, true);
+          const throwD = cHit ? cHit.t : Math.max(1.0, p.focusDist || 5.0);
+          const imgW = throwD / Math.max(0.15, p.tr), imgH = imgW / Math.max(0.5, s.aspect);
+          const diagIn = Math.round(Math.hypot(imgW, imgH) * 39.3701);
+          const estLux = s.effLumens / Math.max(0.1, imgW * imgH);
+          const estNits = (estLux * state.env.gain) / Math.PI;
+          const pxCm = (Math.sqrt((s.resW * s.resH) / Math.max(0.05, imgW * imgH)) / 100);
+          const dObs = cHit ? Math.max(0.5, v3.len(v3.sub(obsPos, cHit.pos))) : Math.max(1.0, v3.len(v3.sub(obsPos, s.targetPos)));
+          const ppd = pxCm * (1.7453 * dObs);
+          const bCtr = s.bodyPos || [p.x, p.y, p.z];
+          const botZ = Math.max(0, bCtr[2] - (s.spec ? s.spec.halfZ : 0.13));
+          const lensZ = Math.max(0, s.pos[2]);
+          const trObj = p.trussUid ? state.trusses.find(t => t.uid === p.trussUid) : null;
+          const hm = trObj ? ({ inv: '反吊', upright: '正吊', top: '桁架頂', floor: '直吊打地' }[getTrussHangMode(p)] || '吊掛') : (p.mount === 'ceiling' ? '倒吊' : '正放');
+          const rotInfo = isRotatableLens(l) ? ` · 扭鏡 伸${p.lensArmDeg ?? 90}°/頭${p.lensHeadDeg ?? 0}°` : '';
+          return {
+            name: p.name, brandModel: `${m.brand} ${m.model}`, res: `${s.resW}×${s.resH}`,
+            dimMm: `${dim.wMm}×${dim.hMm}×${dim.dMm} mm`,
+            lens: `${l.id} (Zoom ${p.tr.toFixed(2)}:1 · f/${s.fNum.toFixed(1)})${rotInfo}`,
+            shift: `V ${p.vShiftPct >= 0 ? '+' : ''}${p.vShiftPct}% / H ${p.hShiftPct >= 0 ? '+' : ''}${p.hShiftPct}%`,
+            throwD: fmtLen(throwD), imgSize: `${fmtLen(imgW)} × ${fmtLen(imgH)} (${diagIn}")`,
+            floorClr: `底 ${fmtLen(botZ)} / 鏡 ${fmtLen(lensZ)}`,
+            photometry: `${Math.round(estNits)} nits · ${Math.round(estLux)} lx`,
+            density: `${pxCm.toFixed(1)} px/cm · ${ppd.toFixed(0)} PPD`,
+            dof: `${fmtLen(s.dof.nearD)}–${isFinite(s.dof.farD) ? fmtLen(s.dof.farD) : '∞'} (焦 ${fmtLen(p.focusDist)})`,
+            posRot: `X${p.y.toFixed(2)} Y${p.z.toFixed(2)} Z${p.x.toFixed(2)}m · P${p.yawDeg}° T${p.pitchDeg}° R${p.rollDeg}°`,
+            rig: trObj ? `${trObj.name} (${hm} · 滑移 ${fmtLen(p.clampPos)})` : hm,
+            wtPwr: `${m.weightKg || 18} kg / ${Math.round((m.watts || 600) * p.dimming / 100)} W`
+          };
+        });
+        const surfRows = state.surfaces.map(sf => {
+          const omMap = { normal: '🧱 投影面', prop: '🚧 障礙物 Prop', mirror: '🪞 光學反射鏡', transparent: '🪟 透光玻璃' };
+          return {
+            name: sf.name, kind: SURFACE_LABELS[sf.kind] || sf.kind, mode: omMap[sf.optMode || 'normal'] || '🧱 投影面',
+            size: sf.kind === 'obj' ? `Scale ${(sf.scale || 1).toFixed(2)}×` : `${fmtLen(sf.w)} × ${fmtLen(sf.h)}${['wall','dome','facade','curved'].includes(sf.kind) ? '' : ` × ${fmtLen(sf.d)}`}`,
+            posRot: `X${sf.y.toFixed(2)} Y${sf.z.toFixed(2)} Z${sf.x.toFixed(2)}m · P${sf.yawDeg || 0}° T${sf.pitchDeg || 0}° R${sf.rollDeg || 0}°`
+          };
+        });
+        const ledRows = state.leds.map(l => {
+          const sp = getLedSpecs(l), m = sp.model;
+          return {
+            name: l.name, model: sp.isGeneric ? `Generic P${sp.pitchMm}` : `${m.brand} ${m.model}`,
+            pitch: `P${sp.pitchMm} (${(10 / sp.pitchMm).toFixed(1)} px/cm)`,
+            sizeRes: `${fmtLen(sp.w)} × ${fmtLen(sp.h)} · ${sp.resW}×${sp.resH} px`,
+            bright: `${Math.round(sp.maxNits * l.dimming / 100)} nits (${l.dimming}%) · MVD ${(sp.pitchMm * 3.438).toFixed(1)}m`,
+            pos: `X${l.y.toFixed(2)} Y${l.z.toFixed(2)} Z${l.x.toFixed(2)}m · Pan ${l.yawDeg || 0}°`,
+            wtPwr: `${sp.weightKg.toFixed(0)} kg / ${(sp.wattsMax * l.dimming / 100000).toFixed(2)} kW`
+          };
+        });
+        const trussRows = state.trusses.map(t => {
+          const pf = getTrussProfile(t.profile), ld = st.trussLoads.get(t.uid) || 0, selfKg = calcTrussSelfWeightKg(t);
+          const pct = Math.round((ld / Math.max(1, t.swlKg)) * 100);
+          return {
+            name: t.name, spec: `${pf.label} (${pf.spec})`, style: t.style,
+            dim: t.style === 'tower' ? `單柱高 ${fmtLen(t.z)}` : `長 ${fmtLen(t.span)} · 高度 ${fmtLen(t.z)}`,
+            load: `${ld.toFixed(1)} / ${t.swlKg} kg (${pct}%) · 自重 ~${selfKg}kg`
+          };
+        });
+        const measureRows = state.measures.map((m, idx) => {
+          const d = v3.len(v3.sub(m.b, m.a));
+          return {
+            idx: idx + 1,
+            a: `(X${m.a[1].toFixed(2)}, Y${m.a[2].toFixed(2)}, Z${m.a[0].toFixed(2)})`,
+            b: `(X${m.b[1].toFixed(2)}, Y${m.b[2].toFixed(2)}, Z${m.b[0].toFixed(2)})`,
+            dist: `${fmtLen(d)} (${Math.round(d * 39.3701)}")`
+          };
+        });
+        return { nowStr, st, projRows, surfRows, ledRows, trussRows, measureRows };
+      }
+
+      function buildStandaloneReportHTML(data, shots) {
+        const { nowStr, st, projRows, surfRows, ledRows, trussRows, measureRows } = data;
+        return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>3D AV Pre-Vis Report · ${nowStr}</title>
+<style>
+  *{box-sizing:border-box} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;margin:0;padding:24px;background:#f8fafc;color:#0f172a;font-size:12px;line-height:1.45}
+  .wrap{max-width:1120px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.06)}
+  h1{margin:0 0 4px;font-size:20px} .sub{color:#64748b;font-size:12px;margin-bottom:16px}
+  h2{font-size:14px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;color:#1e293b}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px}
+  .kpi .k{color:#64748b;font-size:11px} .kpi .v{font-family:ui-monospace,monospace;font-size:15px;font-weight:700;margin-top:2px}
+  .views{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+  .vcard{border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#0f172a}
+  .vcard img{width:100%;display:block} .vcard .cap{padding:6px 10px;background:#1e293b;color:#f1f5f9;font-size:11px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px}
+  th,td{border:1px solid #e2e8f0;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9;color:#334155;font-weight:600} td.mono{font-family:ui-monospace,monospace}
+  .noprint{margin-bottom:14px;display:flex;justify-content:flex-end;gap:8px}
+  .btn{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:12px}
+  @media print{body{padding:0;background:#fff}.wrap{border:0;box-shadow:none;padding:8px}.noprint{display:none}.vcard,.kpi,tr{break-inside:avoid}}
+</style></head><body><div class="wrap">
+<div class="noprint"><button class="btn" onclick="window.print()">🖨 列印 / 儲存為 PDF</button></div>
+<h1>3D AV Pre-Vis Studio · 前期技術評估報告</h1>
+<div class="sub">產生時間：${nowStr} · 增益 Gain ${state.env.gain.toFixed(2)}× · 環境光 ${state.env.ambientLux} lux · 單位 ${state.unit === 'imperial' ? 'Imperial (ft)' : 'Metric (m)'}</div>
+<div class="kpis">
+  <div class="kpi"><div class="k">平均光度 / 對比</div><div class="v">${Math.round(st.avgNits)} nits · ${Math.round(st.avgLux)} lx (CR ${Math.round(st.contrast)}:1)</div></div>
+  <div class="kpi"><div class="k">像素密度 / 視覺敏銳度</div><div class="v">${st.avgPx.toFixed(1)} px/cm · ${st.avgPPD.toFixed(0)} PPD</div></div>
+  <div class="kpi"><div class="k">覆蓋率 / 重疊 / 合焦率</div><div class="v">覆蓋 ${st.covPct.toFixed(0)}% · 重疊 ${st.ovlPct.toFixed(0)}% · 合焦 ${st.inFocusPct.toFixed(0)}%</div></div>
+  <div class="kpi"><div class="k">總吊掛荷載 / 總功耗</div><div class="v">${st.totalRigKg.toFixed(0)} kg · ${(st.totalPowerW / 1000).toFixed(2)} kW</div></div>
+</div>
+${shots.length ? `<h2>1. 多視角 3D 模擬圖 Multi-View Renders</h2><div class="views">${shots.map(s => `<div class="vcard"><img src="${s.dataUrl}" alt="${s.title}" /><div class="cap">${s.title}</div></div>`).join('')}</div>` : ''}
+${projRows.length ? `<h2>2. 投影機光學、尺寸、距離與光度表 (${projRows.length} 台)</h2><table><thead><tr><th>機號 / 型號</th><th>機身尺寸</th><th>鏡頭 / Zoom / Shift</th><th>投距 &amp; 畫面尺寸</th><th>離地高度</th><th>光度 &amp; 像素</th><th>對焦景深 DoF</th><th>座標 / 吊掛 / 功耗</th></tr></thead><tbody>${projRows.map(r => `<tr><td><b>${r.name}</b><br>${r.brandModel}<br><span style="color:#64748b">${r.res}</span></td><td class="mono">${r.dimMm}</td><td class="mono">${r.lens}<br>${r.shift}</td><td class="mono">投距 ${r.throwD}<br>${r.imgSize}</td><td class="mono">${r.floorClr}</td><td class="mono">${r.photometry}<br>${r.density}</td><td class="mono">${r.dof}</td><td class="mono">${r.posRot}<br>${r.rig} · ${r.wtPwr}</td></tr>`).join('')}</tbody></table>` : ''}
+${surfRows.length ? `<h2>3. 3D 投影面、反射鏡與障礙物 (${surfRows.length} 個)</h2><table><thead><tr><th>名稱</th><th>類型</th><th>光學屬性</th><th>尺寸 (W×H×D)</th><th>位置與旋轉 (X左右/Y上下/Z前後)</th></tr></thead><tbody>${surfRows.map(r => `<tr><td><b>${r.name}</b></td><td>${r.kind}</td><td>${r.mode}</td><td class="mono">${r.size}</td><td class="mono">${r.posRot}</td></tr>`).join('')}</tbody></table>` : ''}
+${ledRows.length ? `<h2>4. LED 幕牆規格 (${ledRows.length} 面)</h2><table><thead><tr><th>名稱 / 型號</th><th>點間距 / 像素密度</th><th>物理尺寸 &amp; 解像度</th><th>亮度 &amp; Retina MVD</th><th>位置</th><th>重量 / 功耗</th></tr></thead><tbody>${ledRows.map(r => `<tr><td><b>${r.name}</b><br>${r.model}</td><td class="mono">${r.pitch}</td><td class="mono">${r.sizeRes}</td><td class="mono">${r.bright}</td><td class="mono">${r.pos}</td><td class="mono">${r.wtPwr}</td></tr>`).join('')}</tbody></table>` : ''}
+${trussRows.length ? `<h2>5. 吊掛桁架與承重 (${trussRows.length} 條)</h2><table><thead><tr><th>名稱</th><th>規格</th><th>形式</th><th>長度 / 高度</th><th>荷載 / SWL / 自重</th></tr></thead><tbody>${trussRows.map(r => `<tr><td><b>${r.name}</b></td><td class="mono">${r.spec}</td><td>${r.style}</td><td class="mono">${r.dim}</td><td class="mono">${r.load}</td></tr>`).join('')}</tbody></table>` : ''}
+${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)</h2><table><thead><tr><th>#</th><th>起點 A</th><th>終點 B</th><th>距離</th></tr></thead><tbody>${measureRows.map(r => `<tr><td>${r.idx}</td><td class="mono">${r.a}</td><td class="mono">${r.b}</td><td class="mono"><b>${r.dist}</b></td></tr>`).join('')}</tbody></table>` : ''}
+</div></body></html>`;
+      }
+
+      function openReport() {
+        const shots = captureReportViews();
+        const data = buildReportData();
+        lastReportCache = { data, shots };
+        const { st, projRows, surfRows, ledRows, trussRows, measureRows } = data;
         $('report-body').innerHTML = `
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">光度 / 對比</div><div class="text-sm font-mono font-semibold mt-0.5">${Math.round(st.avgNits)} nits · ${Math.round(st.contrast)}:1</div></div>
-            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">景深合焦率</div><div class="text-sm font-mono font-semibold mt-0.5">${st.inFocusPct.toFixed(0)}% (≤1.5px)</div></div>
-            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">視覺敏銳度</div><div class="text-sm font-mono font-semibold mt-0.5">${st.avgPPD.toFixed(0)} PPD</div></div>
-            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">吊掛總重 / 功耗</div><div class="text-sm font-mono font-semibold mt-0.5">${st.totalRigKg.toFixed(0)}kg · ${(st.totalPowerW/1000).toFixed(2)}kW</div></div>
+            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">光度 / 照度 / 對比</div><div class="text-sm font-mono font-semibold mt-0.5">${Math.round(st.avgNits)} nits · ${Math.round(st.avgLux)} lx (${Math.round(st.contrast)}:1)</div></div>
+            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">像素密度 / 敏銳度</div><div class="text-sm font-mono font-semibold mt-0.5">${st.avgPx.toFixed(1)} px/cm · ${st.avgPPD.toFixed(0)} PPD</div></div>
+            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">覆蓋 / 重疊 / 合焦率</div><div class="text-sm font-mono font-semibold mt-0.5">${st.covPct.toFixed(0)}% / ${st.ovlPct.toFixed(0)}% / ${st.inFocusPct.toFixed(0)}%</div></div>
+            <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5"><div class="text-[var(--muted-foreground)]">吊掛總重 / 總功耗</div><div class="text-sm font-mono font-semibold mt-0.5">${st.totalRigKg.toFixed(0)} kg · ${(st.totalPowerW/1000).toFixed(2)} kW</div></div>
           </div>
-          <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
-            <table class="w-full text-left font-mono text-xs">
-              <thead class="bg-[var(--background)] text-[var(--muted-foreground)]"><tr><th class="p-2">類型</th><th class="p-2">名稱 / 型號</th><th class="p-2">規格 / 鏡頭</th><th class="p-2">座標 (m)</th><th class="p-2">重量 / 功耗</th></tr></thead>
-              <tbody class="divide-y divide-[var(--border)]">
-                ${state.projectors.map(p=>{const s=solveProjector(p),m=s.model; return `<tr><td class="p-2">Projector</td><td class="p-2">${p.name} · ${m.brand} ${m.model}</td><td class="p-2">${p.lensId} TR ${p.tr.toFixed(2)} f/${s.fNum.toFixed(1)}</td><td class="p-2">(${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)})</td><td class="p-2">${m.weightKg||18}kg / ${Math.round((m.watts||600)*p.dimming/100)}W</td></tr>`;}).join('')}
-                ${state.leds.map(l=>{const sp=getLedSpecs(l),m=sp.model; return `<tr><td class="p-2">LED Wall</td><td class="p-2">${l.name} · ${m.brand} ${m.model}</td><td class="p-2">P${sp.pitchMm} ${sp.w.toFixed(2)}×${sp.h.toFixed(2)}m (${sp.resW}×${sp.resH} · ${Math.round(sp.maxNits*l.dimming/100)} nits)</td><td class="p-2">(${l.x.toFixed(1)},${l.y.toFixed(1)},${l.z.toFixed(1)})</td><td class="p-2">${sp.weightKg.toFixed(0)}kg / ${(sp.wattsMax*l.dimming/100000).toFixed(2)}kW</td></tr>`;}).join('')}
-              </tbody>
-            </table>
-          </div>`;
+          ${shots.length ? `<div class="space-y-1.5"><div class="font-semibold text-[var(--muted-foreground)]">多視角 3D 模擬圖 (透視 / 俯視 / 正視 / 側視)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${shots.map(s => `<div class="rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)]"><img src="${s.dataUrl}" alt="${s.title}" class="w-full block" /><div class="px-2.5 py-1 text-[11px] font-medium border-t border-[var(--border)]">${s.title}</div></div>`).join('')}</div></div>` : ''}
+          ${projRows.length ? `<div class="overflow-x-auto rounded-lg border border-[var(--border)]"><table class="w-full text-left font-mono text-[11px]"><thead class="bg-[var(--background)] text-[var(--muted-foreground)]"><tr><th class="p-2">投影機 / 機身</th><th class="p-2">鏡頭 / Zoom / Shift</th><th class="p-2">投距 &amp; 畫面尺寸</th><th class="p-2">離地高度</th><th class="p-2">光度 / 像素</th><th class="p-2">吊掛 / 功耗</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${projRows.map(r => `<tr><td class="p-2"><b>${r.name}</b> · ${r.brandModel}<div class="text-[10px] text-[var(--muted-foreground)]">${r.res} · ${r.dimMm}</div></td><td class="p-2">${r.lens}<div class="text-[10px] text-[var(--muted-foreground)]">${r.shift}</div></td><td class="p-2">投距 ${r.throwD}<div class="text-[10px] text-[var(--primary)]">${r.imgSize}</div></td><td class="p-2">${r.floorClr}</td><td class="p-2">${r.photometry}<div class="text-[10px] text-[var(--muted-foreground)]">${r.density}</div></td><td class="p-2">${r.rig}<div class="text-[10px] text-[var(--muted-foreground)]">${r.wtPwr}</div></td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${surfRows.length ? `<div class="overflow-x-auto rounded-lg border border-[var(--border)]"><table class="w-full text-left font-mono text-[11px]"><thead class="bg-[var(--background)] text-[var(--muted-foreground)]"><tr><th class="p-2">表面 / 鏡 / 障礙物</th><th class="p-2">光學屬性</th><th class="p-2">尺寸</th><th class="p-2">位置與旋轉</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${surfRows.map(r => `<tr><td class="p-2"><b>${r.name}</b> (${r.kind})</td><td class="p-2">${r.mode}</td><td class="p-2">${r.size}</td><td class="p-2">${r.posRot}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${ledRows.length ? `<div class="overflow-x-auto rounded-lg border border-[var(--border)]"><table class="w-full text-left font-mono text-[11px]"><thead class="bg-[var(--background)] text-[var(--muted-foreground)]"><tr><th class="p-2">LED 幕牆</th><th class="p-2">點間距</th><th class="p-2">尺寸 &amp; 解像度</th><th class="p-2">亮度 &amp; MVD</th><th class="p-2">重量 / 功耗</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${ledRows.map(r => `<tr><td class="p-2"><b>${r.name}</b> · ${r.model}</td><td class="p-2">${r.pitch}</td><td class="p-2">${r.sizeRes}</td><td class="p-2">${r.bright}</td><td class="p-2">${r.wtPwr}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${trussRows.length ? `<div class="overflow-x-auto rounded-lg border border-[var(--border)]"><table class="w-full text-left font-mono text-[11px]"><thead class="bg-[var(--background)] text-[var(--muted-foreground)]"><tr><th class="p-2">桁架 Truss</th><th class="p-2">規格</th><th class="p-2">長度 / 高度</th><th class="p-2">承重 SWL</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${trussRows.map(r => `<tr><td class="p-2"><b>${r.name}</b></td><td class="p-2">${r.spec}</td><td class="p-2">${r.dim}</td><td class="p-2">${r.load}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${measureRows.length ? `<div class="overflow-x-auto rounded-lg border border-[var(--border)]"><table class="w-full text-left font-mono text-[11px]"><thead class="bg-[var(--background)] text-[var(--muted-foreground)]"><tr><th class="p-2">拉尺 #</th><th class="p-2">起點 A</th><th class="p-2">終點 B</th><th class="p-2">距離</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${measureRows.map(r => `<tr><td class="p-2">${r.idx}</td><td class="p-2">${r.a}</td><td class="p-2">${r.b}</td><td class="p-2 font-semibold">${r.dist}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
         $('modal-report').classList.remove('hidden'); $('modal-report').classList.add('flex');
       }
 
@@ -6405,22 +6691,20 @@
         if (!sf) return;
         sf.optMode = optMode;
         rebuildCombinedMesh(); updateScene(true); pushHistory();
-        const lbl = optMode === 'mirror' ? '🪞 光學反射鏡 (折射光束)' : (optMode === 'transparent' ? '🪟 透光玻璃 (光線穿透)' : '🧱 一般投影面');
+        const lbl = optMode === 'mirror' ? '🪞 光學反射鏡 (折射光束)' : (optMode === 'transparent' ? '🪟 透光玻璃 (光線穿透)' : (optMode === 'prop' ? '🚧 障礙物 Prop (遮擋不投影)' : '🧱 一般投影面'));
         showToast(`${sf.name} 已設為 ${lbl}`);
       }
 
       // Context Menu Actions
       document.querySelectorAll('#ctx-menu button[data-ctx]').forEach(btn => btn.addEventListener('click', () => {
         const a = btn.dataset.ctx; closeCtxMenu();
-        if (a==='add-wall') addSurfaceKind('wall');
-        else if (a==='add-mirror') addSurfaceKind('mirror');
-        else if (a==='add-curved') addSurfaceKind('curved');
-        else if (a==='add-surf-more') openSurfaceModal();
+        if (a==='add-surf-more') openSurfaceModal();
         else if (a==='add-truss') addNewTruss();
         else if (a==='add-proj') { openProjLib('add'); }
         else if (a==='add-led') { state.ledLibMode='add'; renderLedLib(); $('modal-led-lib').classList.remove('hidden'); $('modal-led-lib').classList.add('flex'); }
         else if (a==='add-obs') addNewObserver();
         else if (a==='opt-normal') setSelectedSurfaceOptMode('normal');
+        else if (a==='opt-prop') setSelectedSurfaceOptMode('prop');
         else if (a==='opt-glass') setSelectedSurfaceOptMode('transparent');
         else if (a==='opt-mirror') setSelectedSurfaceOptMode('mirror');
         else if (a==='rename') focusRenameInput();
@@ -6832,9 +7116,35 @@
       $('btn-clear-all').addEventListener('click', () => { $('sel-template').value='empty'; loadTemplate('empty'); showToast('已清空場景'); });
       $('btn-open-report').addEventListener('click', openReport);
       $('btn-close-report').addEventListener('click', () => { $('modal-report').classList.add('hidden'); $('modal-report').classList.remove('flex'); });
+      $('btn-print-report').addEventListener('click', () => {
+        const rep = lastReportCache || { data: buildReportData(), shots: captureReportViews() };
+        const html = buildStandaloneReportHTML(rep.data, rep.shots);
+        const w = window.open('', '_blank');
+        if (!w) { showToast('瀏覽器阻擋咗彈出視窗，請改用「⬇ 匯出 HTML 報告」再列印'); return; }
+        w.document.open(); w.document.write(html); w.document.close();
+        setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 350);
+      });
+      $('btn-export-html-report').addEventListener('click', () => {
+        const rep = lastReportCache || { data: buildReportData(), shots: captureReportViews() };
+        const html = buildStandaloneReportHTML(rep.data, rep.shots);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+        a.download = `AV_PreVis_Report_${new Date().toISOString().slice(0, 10)}.html`;
+        a.click();
+        showToast('📋 已匯出完整多視角 HTML 報告（打開可直接列印成 PDF）');
+      });
       $('btn-copy-report').addEventListener('click', () => {
-        const md = `# 3D AV Pre-Vis Report\n- Coverage: ${state.stats.covPct.toFixed(1)}% | In-Focus: ${state.stats.inFocusPct.toFixed(0)}% | Avg: ${Math.round(state.stats.avgNits)} nits | PPD: ${state.stats.avgPPD.toFixed(0)}\n- Rigging: ${state.stats.totalRigKg.toFixed(0)} kg | Power: ${(state.stats.totalPowerW/1000).toFixed(2)} kW`;
-        if (navigator.clipboard) navigator.clipboard.writeText(md).then(()=>showToast('已複製報告摘要！'));
+        const rep = lastReportCache || { data: buildReportData(), shots: [] };
+        const d = rep.data, st = d.st;
+        const lines = [
+          `# 3D AV Pre-Vis Report (${d.nowStr})`,
+          `- 光度 / 對比: ${Math.round(st.avgNits)} nits · ${Math.round(st.avgLux)} lx (CR ${Math.round(st.contrast)}:1)`,
+          `- 像素密度 / 敏銳度: ${st.avgPx.toFixed(1)} px/cm · ${st.avgPPD.toFixed(0)} PPD`,
+          `- 覆蓋 / 重疊 / 合焦率: ${st.covPct.toFixed(0)}% / ${st.ovlPct.toFixed(0)}% / ${st.inFocusPct.toFixed(0)}%`,
+          `- 吊掛總重 / 功耗: ${st.totalRigKg.toFixed(0)} kg · ${(st.totalPowerW / 1000).toFixed(2)} kW`,
+          ...d.projRows.map(r => `- **${r.name}** (${r.brandModel}, ${r.dimMm}): ${r.lens}, 投距 ${r.throwD}, 畫面 ${r.imgSize}, 離地 ${r.floorClr}, ${r.photometry}, ${r.density}`)
+        ];
+        if (navigator.clipboard) navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已複製完整 Markdown 報告！'));
       });
 
       // Space (World/Local), Snap, Wireframe Toggles
@@ -7617,6 +7927,30 @@
       $('btn-fit-surf').addEventListener('click', () => runFitToSurface('fit'));
       $('btn-fill-surf').addEventListener('click', () => runFitToSurface('fill'));
       $('btn-insp-fit-surf').addEventListener('click', runAimInPlace);
+      $('btn-add-lens-mirror').addEventListener('click', () => {
+        const p = selP(); if (!p) { showToast('請先選取投影機'); return; }
+        const s = solveProjector(p);
+        const mDist = 0.45;
+        const mCtr = v3.add(s.pos, v3.scale(s.fwd, mDist));
+        const back = v3.scale(s.fwd, -1);
+        const faceYaw = Math.atan2(back[1], back[0]) * 180 / Math.PI;
+        let yawDeg = Math.round(faceYaw + 45);
+        while (yawDeg > 180) yawDeg -= 360;
+        while (yawDeg < -180) yawDeg += 360;
+        const sf = makeSurface('mirror', {
+          name: `${p.name} 反射鏡`,
+          w: 0.5, h: 0.5, d: 0.05,
+          x: Number(mCtr[0].toFixed(2)),
+          y: Number(mCtr[1].toFixed(2)),
+          z: Number(Math.max(0, mCtr[2] - 0.25).toFixed(2)),
+          yawDeg, pitchDeg: 0, rollDeg: 0
+        });
+        state.surfaces.push(sf);
+        state.selectedType = 'surface';
+        state.selectedUid = sf.uid;
+        rebuildCombinedMesh(); updateScene(true); pushHistory();
+        showToast(`🪞 已於 ${p.name} 鏡頭前加入 500×500mm 反射鏡（可直接改 Size 或轉動角度）`);
+      });
 
       ['inp-beam-color', 'inp-insp-beam-color'].forEach(id => {
         $(id).addEventListener('input', e => {
