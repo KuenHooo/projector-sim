@@ -586,7 +586,26 @@
           點擊 3D 表面任意一點，將當前投影機對準並自動對焦（ESC 取消）
         </div>
         <div id="measure-banner" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-500/95 text-slate-950 text-[11px] font-semibold shadow z-20 whitespace-nowrap">
-          📏 拉尺：點兩點量度 · 磁吸已開 (S) · Shift 鎖水平/垂直 · ESC 退出
+          拉尺：點兩點量度 · 磁吸已開 (S) · Shift 鎖水平/垂直 · ESC 退出
+        </div>
+        <div id="scale-calib-pop" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-30 w-72 rounded-xl bg-[var(--card)]/96 border border-[var(--primary)] backdrop-blur-md shadow-2xl p-3 text-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="lbl-calib-title" class="font-semibold text-[var(--primary)] truncate">兩點定比例校準</span>
+            <button id="btn-calib-cancel" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+          </div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">目前量度距離：<span id="val-calib-meas" class="font-mono font-semibold text-[var(--foreground)]">--</span></div>
+          <div class="flex items-center gap-1.5">
+            <label for="inp-calib-len" class="shrink-0 text-[var(--muted-foreground)]">實際長度</label>
+            <input id="inp-calib-len" type="number" step="0.01" min="0.05" class="flex-1 min-w-0 bg-[var(--background)] border border-[var(--border)] focus:border-[var(--primary)] rounded-lg px-2 py-1 font-mono text-right outline-none" />
+            <span class="font-mono text-[var(--muted-foreground)]">m</span>
+          </div>
+          <label id="wrap-calib-keep-h" class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer select-none">
+            <input id="chk-calib-keep-h" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>保持高度不變</span>
+          </label>
+          <div class="flex items-center justify-end gap-1.5 pt-1">
+            <button id="btn-calib-apply" type="button" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">套用比例</button>
+          </div>
         </div>
       </div>
     </main>
@@ -770,7 +789,8 @@
                     <label class="flex-1 text-center px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-medium text-[11px]">
                       ⬆ 載入 JPG/PNG<input id="inp-surf-tex" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
                     </label>
-                    <button id="btn-surf-tex-ratio" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="跟圖片原比例自動調整尺寸">📐 跟圖比例</button>
+                    <button id="btn-surf-tex-calib" type="button" class="hidden px-2 py-1 rounded bg-[var(--primary)]/15 border border-[var(--primary)]/60 text-[var(--primary)] hover:bg-[var(--primary)]/25 font-medium text-[10.5px]" title="喺貼圖上點選兩點並輸入實際距離，自動按 Mark on Scale 校準成 1:1 真實尺寸">兩點定比例</button>
+                    <button id="btn-surf-tex-ratio" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="跟圖片原比例自動調整尺寸">跟圖比例</button>
                     <button id="btn-surf-tex-flip" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="一鍵切換直立牆面 / 地面平面圖">鋪平地面</button>
                     <button id="btn-surf-tex-clear" type="button" class="hidden px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:text-[var(--error)] text-[10.5px]" title="移除貼圖">✕</button>
                   </div>
@@ -5549,6 +5569,7 @@
           $('rng-sf-roll').value=sf.rollDeg||0; $('val-sf-roll').textContent=`${sf.rollDeg||0}°`;
           const hasTex = surfTextures.has(sf.uid);
           $('val-sf-tex').textContent = hasTex ? (sf.texName || '已載入貼圖') : '無貼圖';
+          $('btn-surf-tex-calib').classList.toggle('hidden', !hasTex);
           $('btn-surf-tex-ratio').classList.toggle('hidden', !hasTex);
           $('btn-surf-tex-flip').classList.toggle('hidden', !hasTex || !['wall','floor'].includes(sf.kind));
           $('btn-surf-tex-flip').textContent = sf.kind === 'floor' ? '立做牆面' : '鋪平貼地';
@@ -6086,14 +6107,37 @@
       function snapVal(v, step, on) { return on ? Math.round(v / step) * step : v; }
 
       let nextMeasureId = 1;
+      let scaleCalibUid = null, scaleCalibMeas = 0;
+      function closeScaleCalibPop() {
+        $('scale-calib-pop').classList.add('hidden');
+        scaleCalibUid = null; scaleCalibMeas = 0;
+      }
+      function openScaleCalibPop(sfUid, measDist) {
+        const sf = state.surfaces.find(x => x.uid === sfUid);
+        if (!sf) return;
+        scaleCalibUid = sfUid; scaleCalibMeas = measDist;
+        $('lbl-calib-title').textContent = `兩點定比例：${sf.name}`;
+        $('val-calib-meas').textContent = `${measDist.toFixed(2)} m`;
+        $('inp-calib-len').value = Number(measDist.toFixed(2));
+        $('chk-calib-keep-h').checked = true;
+        $('wrap-calib-keep-h').classList.toggle('hidden', sf.kind === 'floor');
+        $('scale-calib-pop').classList.remove('hidden');
+        setTimeout(() => { const inp = $('inp-calib-len'); inp.focus(); inp.select(); }, 20);
+      }
       function syncMeasureBanner() {
         const b = $('measure-banner'); if (!b) return;
         b.classList.toggle('hidden', !state.measureMode);
         const snTxt = state.measureSnap ? '磁吸ON (S)' : '磁吸OFF (S)';
         if (state.measureMode) {
-          b.textContent = state.measureStart
-            ? `📏 點第二點固定 · ${snTxt} · Shift 水平/垂直 · 右鍵重設`
-            : `📏 拉尺：點兩點量度 · ${snTxt} · Shift 水平/垂直 · ESC 退出`;
+          if (scaleCalibUid) {
+            b.textContent = state.measureStart
+              ? `兩點定比例：點選貼圖第 2 點完成量度 · Shift 水平/垂直 · ESC 取消`
+              : `兩點定比例：點選貼圖上已知長度嘅第 1 點 · ESC 取消`;
+          } else {
+            b.textContent = state.measureStart
+              ? `拉尺：點第二點固定 · ${snTxt} · Shift 水平/垂直 · 右鍵重設`
+              : `拉尺：點兩點量度 · ${snTxt} · Shift 水平/垂直 · ESC 退出`;
+          }
         }
         const btnSnap = $('btn-measure-snap');
         if (btnSnap) {
@@ -6103,16 +6147,16 @@
         const btnClr = $('btn-clear-measures');
         if (btnClr) {
           btnClr.classList.toggle('hidden', state.measures.length === 0);
-          btnClr.textContent = state.measures.length > 1 ? `✕ 清尺 (${state.measures.length})` : '✕ 清尺';
+          btnClr.textContent = state.measures.length > 1 ? `清尺 (${state.measures.length})` : '清尺';
         }
       }
       function toggleMeasureSnap() {
         state.measureSnap = !state.measureSnap;
         syncMeasureBanner();
         renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
-        showToast(state.measureSnap ? '🧲 拉尺磁吸已開啟（自動吸附投影角/邊、牆角、中點）' : '拉尺磁吸已關閉（自由量度）');
+        showToast(state.measureSnap ? '拉尺磁吸已開啟（自動吸附投影角/邊、牆角、中點）' : '拉尺磁吸已關閉（自由量度）');
       }
-      function setMeasureMode(on) {
+      function setMeasureMode(on, keepCalib = false) {
         state.measureMode = !!on;
         if (state.measureMode && state.aimPick) {
           state.aimPick = false;
@@ -6122,6 +6166,7 @@
         if (!state.measureMode) {
           state.measureStart = null;
           state.measurePreview = null;
+          if (!keepCalib) scaleCalibUid = null;
         }
         if ($('btn-measure')) $('btn-measure').dataset.active = String(state.measureMode);
         syncMeasureBanner();
@@ -6381,11 +6426,18 @@
               } else {
                 const a = state.measureStart.pos, b = pt.pos;
                 const dVec = v3.sub(b, a), dist = v3.len(dVec);
+                if (scaleCalibUid) {
+                  const targetUid = scaleCalibUid;
+                  setMeasureMode(false, true);
+                  if (dist >= 0.02) openScaleCalibPop(targetUid, dist);
+                  else { closeScaleCalibPop(); showToast('兩點距離太短，請重新點選'); }
+                  return;
+                }
                 if (dist >= 0.02) {
                   state.measures.push({ id: nextMeasureId++, a: [...a], b: [...b] });
                   const dH = Math.hypot(dVec[0], dVec[1]), dV = Math.abs(dVec[2]);
                   const diagIn = Math.round(dist / 0.0254);
-                  showToast(`📏 拉尺：${fmtLen(dist)} (${diagIn}") · 水平 ${fmtLen(dH)} × 垂直 ${fmtLen(dV)}`);
+                  showToast(`拉尺：${fmtLen(dist)} (${diagIn}") · 水平 ${fmtLen(dH)} × 垂直 ${fmtLen(dV)}`);
                 }
                 state.measureStart = null;
                 state.measurePreview = pt;
@@ -8187,6 +8239,43 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       $('rng-sf-tex-sc').addEventListener('change', e => applySurfaceTexScale(parseFloat(e.target.value), true));
       $('num-sf-tex-sc').addEventListener('change', e => applySurfaceTexScale(parseFloat(e.target.value), true));
       $('btn-sf-tex-sc-reset').addEventListener('click', () => { applySurfaceTexScale(1.0, true); showToast('貼圖縮放已重設為 1.00×'); });
+      $('btn-surf-tex-calib').addEventListener('click', () => {
+        const sf = selSf(); if (!sf || !surfTextures.has(sf.uid)) return;
+        if (sf.locked) { showToast(`「${sf.name}」已鎖定，請先解鎖`); return; }
+        closeScaleCalibPop();
+        scaleCalibUid = sf.uid;
+        setMeasureMode(true, true);
+        showToast('請喺貼圖上點選兩點（例如已知尺寸嘅牆或比例尺）');
+      });
+      function applyScaleCalibration() {
+        const sf = state.surfaces.find(x => x.uid === scaleCalibUid);
+        const realLen = parseFloat($('inp-calib-len').value);
+        if (!sf || !scaleCalibMeas || isNaN(realLen) || realLen <= 0.01) { closeScaleCalibPop(); return; }
+        const fac = realLen / scaleCalibMeas;
+        const keepH = sf.kind === 'floor' || $('chk-calib-keep-h').checked;
+        if (sf.kind === 'floor') {
+          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(2));
+          sf.d = Number(Math.max(0.2, sf.d * fac).toFixed(2));
+          sf.texBaseW = sf.w; sf.texBaseD = sf.d; sf.texScale = 1.0;
+        } else if (keepH) {
+          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(2));
+          sf.texScale = Number(Math.max(0.1, Math.min(10, (sf.texScale || 1.0) * fac)).toFixed(2));
+        } else {
+          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(2));
+          sf.h = Number(Math.max(0.2, sf.h * fac).toFixed(2));
+          sf.d = Number(Math.max(0.2, sf.d * fac).toFixed(2));
+        }
+        closeScaleCalibPop();
+        rebuildCombinedMesh(); updateScene(true); pushHistory();
+        const dimTxt = sf.kind === 'floor' ? `${sf.w.toFixed(2)} × ${sf.d.toFixed(2)} m · 高度不變` : `${sf.w.toFixed(2)} × ${sf.h.toFixed(2)} m`;
+        showToast(`已按兩點定比例校準 ${fac.toFixed(2)}×（${dimTxt}）`);
+      }
+      $('btn-calib-apply').addEventListener('click', applyScaleCalibration);
+      $('btn-calib-cancel').addEventListener('click', closeScaleCalibPop);
+      $('inp-calib-len').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); applyScaleCalibration(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeScaleCalibPop(); }
+      });
       $('btn-surf-tex-ratio').addEventListener('click', () => {
         const sf = selSf(); if (!sf || !sf.texAspect) return;
         if (sf.kind === 'floor') {
