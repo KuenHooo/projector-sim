@@ -5407,7 +5407,7 @@
 
       (function bindGL() {
         const c = $('gl-canvas');
-        let mode = null, downBtn = 0, lx = 0, ly = 0, downX = 0, downY = 0, moved = false;
+        let mode = null, downBtn = 0, lx = 0, ly = 0, downX = 0, downY = 0, moved = false, downActive = false;
         function distSeg(px,py,ax,ay,bx,by) { const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy; const t=Math.max(0,Math.min(1,l2>1e-6?((px-ax)*dx+(py-ay)*dy)/l2:0)); return Math.hypot(px-(ax+t*dx),py-(ay+t*dy)); }
         function pointInPoly(px, py, poly) {
           let inside = false;
@@ -5600,7 +5600,7 @@
           $('shortcuts-pop').classList.add('hidden');
           const rect=c.getBoundingClientRect(), mx=e.clientX-rect.left, my=e.clientY-rect.top;
           lastMouseInCanvas = { x: mx, y: my };
-          downX=e.clientX; downY=e.clientY; lx=e.clientX; ly=e.clientY; moved=false; downBtn=e.button;
+          downX=e.clientX; downY=e.clientY; lx=e.clientX; ly=e.clientY; moved=false; downBtn=e.button; downActive=true;
 
           // Cancel any running camera animation when user grabs viewport
           if (state.camAnim) { cancelAnimationFrame(state.camAnim); state.camAnim = null; }
@@ -5945,6 +5945,8 @@
         });
 
         c.addEventListener('pointerup', e => {
+          if (!downActive) return;
+          downActive = false;
           const rect=c.getBoundingClientRect(), mx=e.clientX-rect.left, my=e.clientY-rect.top;
           if (mode==='viewcube') {
             const vid = state.viewCubeDown; mode=null; state.viewCubeDown=null;
@@ -5978,6 +5980,7 @@
             } else { state.selectedType='env'; state.selectedUid=0; updateScene(false); }
           }
         });
+        c.addEventListener('pointercancel', () => { downActive = false; mode = null; state.gizmoDrag = null; state.viewCubeDown = null; });
         c.addEventListener('contextmenu', e => e.preventDefault());
         c.addEventListener('wheel', e => {
           e.preventDefault();
@@ -6818,6 +6821,9 @@
           if (fromInput && document.activeElement === inp) return; // already typing
           const it = getSelectedItem(); if (!it) return;
           ev.preventDefault();
+          const capEl = ev.currentTarget;
+          const pid = ev.pointerId;
+          try { if (capEl && capEl.setPointerCapture) capEl.setPointerCapture(pid); } catch (_) {}
           const startX = ev.clientX; let lastX = ev.clientX;
           let val = parseFloat(inp.value) || 0, moved = false;
           const decimals = perPx < 0.1 ? 3 : 1;
@@ -6833,15 +6839,22 @@
             const live = getSelectedItem();
             if (live && live[k] != null && k !== 'x' && k !== 'y' && k !== 'z') { /* angles may wrap */ val = Number(live[k]); }
           };
-          const onUp = () => {
+          const onUp = (ue) => {
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            try { if (capEl && capEl.releasePointerCapture && capEl.hasPointerCapture(pid)) capEl.releasePointerCapture(pid); } catch (_) {}
             document.body.classList.remove('scrubbing');
-            if (moved) pushHistory();
-            else { inp.focus(); inp.select(); }
+            if (moved) {
+              if (ue && ue.stopPropagation) ue.stopPropagation();
+              pushHistory();
+            } else if (ue && ue.type === 'pointerup') {
+              inp.focus(); inp.select();
+            }
           };
           window.addEventListener('pointermove', onMove);
           window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
         };
         if (lbl) lbl.addEventListener('pointerdown', ev => startScrub(ev, false));
         inp.addEventListener('pointerdown', ev => startScrub(ev, true));
