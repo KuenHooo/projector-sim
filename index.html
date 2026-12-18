@@ -6708,7 +6708,16 @@
             const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
             if (Math.hypot(e.clientX-downX,e.clientY-downY)>4) moved=true;
             if (mode==='orbit') { state.cam.yaw-=dx*0.007; state.cam.pitch=Math.max(-0.25,Math.min(1.48,state.cam.pitch+dy*0.006)); }
-            else { const s=state.cam.dist*0.0014; state.cam.target[0]+=dx*s*Math.sin(state.cam.yaw); state.cam.target[1]-=dx*s*Math.cos(state.cam.yaw); state.cam.target[2]+=dy*s; }
+            else {
+              const { yaw, pitch, dist } = state.cam;
+              const s = (2 * dist * Math.tan(22.5 * Math.PI / 180)) / Math.max(1, c.clientHeight);
+              const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+              // Screen-plane basis from m4LookAt: right = [-sy, cy, 0], up = [-sp*cy, -sp*sy, cp]
+              // Drag right (dx>0) moves camera left (-right); drag down (dy>0) moves camera up (+up)
+              state.cam.target[0] += (dx * sy - dy * sp * cy) * s;
+              state.cam.target[1] += (-dx * cy - dy * sp * sy) * s;
+              state.cam.target[2] += (dy * cp) * s;
+            }
             renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats); return;
           }
 
