@@ -619,57 +619,60 @@
         </button>
       </div>
 
-      <!-- ZONE 1: SCENE OUTLINER (場景物件分區) -->
-      <div id="dock-pane-scene" class="flex-1 overflow-y-auto p-2.5 space-y-2.5 text-xs">
-        <div class="flex items-center justify-between px-1">
-          <span class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">大綱 Outliner <span class="font-normal opacity-75">(雙擊聚焦)</span></span>
-          <button id="node-env" class="font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="環境光與幕布增益">⚙ 環境</button>
+      <!-- ZONE 1: SCENE OUTLINER (場景物件分區 — 可收合分類) -->
+      <div id="dock-pane-scene" class="flex-1 overflow-y-auto p-2.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-1 px-1">
+          <span class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)] truncate">大綱 Outliner <span class="font-normal opacity-75">(Shift 多選)</span></span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-scene-fold-all" type="button" class="font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px] text-[var(--muted-foreground)]" title="一鍵收合 / 展開全部場景分類">▾ 收合</button>
+            <button id="node-env" class="font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="環境光與幕布增益">⚙ 環境</button>
+          </div>
         </div>
 
         <!-- Surfaces -->
-        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5">
-          <div class="flex justify-between items-center px-1 text-[var(--muted-foreground)] font-semibold">
-            <span>🏛 3D 表面 Surfaces (<span id="cnt-surf">0</span>)</span>
-            <button id="qadd-surf" class="hover:text-[var(--primary)] font-mono">+加</button>
-          </div>
-          <div id="tree-surfaces" class="space-y-1"></div>
-        </div>
+        <details class="insp-acc scene-acc" open>
+          <summary>
+            <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span class="truncate">🏛 3D 表面 (<span id="cnt-surf">0</span>)</span></span>
+            <button id="qadd-surf" type="button" class="px-1.5 py-0.5 rounded hover:text-[var(--primary)] font-mono shrink-0" onclick="event.stopPropagation()">+加</button>
+          </summary>
+          <div id="tree-surfaces" class="acc-body space-y-1"></div>
+        </details>
 
         <!-- Trusses -->
-        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5">
-          <div class="flex justify-between items-center px-1 text-[var(--muted-foreground)] font-semibold">
-            <span>🏗 吊掛桁架 Trusses (<span id="cnt-truss">0</span>)</span>
-            <button id="qadd-truss" class="hover:text-[var(--primary)] font-mono">+加</button>
-          </div>
-          <div id="tree-trusses" class="space-y-1"></div>
-        </div>
+        <details class="insp-acc scene-acc" open>
+          <summary>
+            <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span class="truncate">🏗 吊掛桁架 (<span id="cnt-truss">0</span>)</span></span>
+            <button id="qadd-truss" type="button" class="px-1.5 py-0.5 rounded hover:text-[var(--primary)] font-mono shrink-0" onclick="event.stopPropagation()">+加</button>
+          </summary>
+          <div id="tree-trusses" class="acc-body space-y-1"></div>
+        </details>
 
         <!-- Projectors -->
-        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5">
-          <div class="flex justify-between items-center px-1 text-[var(--muted-foreground)] font-semibold">
-            <span>📽 投影機 Projectors (<span id="cnt-proj">0</span>)</span>
-            <button id="qadd-proj" class="hover:text-[var(--primary)] font-mono">+加</button>
-          </div>
-          <div id="tree-projectors" class="space-y-1"></div>
-        </div>
+        <details class="insp-acc scene-acc" open>
+          <summary>
+            <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span class="truncate">📽 投影機 (<span id="cnt-proj">0</span>)</span></span>
+            <button id="qadd-proj" type="button" class="px-1.5 py-0.5 rounded hover:text-[var(--primary)] font-mono shrink-0" onclick="event.stopPropagation()">+加</button>
+          </summary>
+          <div id="tree-projectors" class="acc-body space-y-1"></div>
+        </details>
 
         <!-- LED Walls -->
-        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5">
-          <div class="flex justify-between items-center px-1 text-[var(--muted-foreground)] font-semibold">
-            <span>🟦 LED 幕牆 LEDs (<span id="cnt-led">0</span>)</span>
-            <button id="qadd-led" class="hover:text-[var(--primary)] font-mono">+加</button>
-          </div>
-          <div id="tree-leds" class="space-y-1"></div>
-        </div>
+        <details class="insp-acc scene-acc" open>
+          <summary>
+            <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span class="truncate">🟦 LED 幕牆 (<span id="cnt-led">0</span>)</span></span>
+            <button id="qadd-led" type="button" class="px-1.5 py-0.5 rounded hover:text-[var(--primary)] font-mono shrink-0" onclick="event.stopPropagation()">+加</button>
+          </summary>
+          <div id="tree-leds" class="acc-body space-y-1"></div>
+        </details>
 
         <!-- Observers -->
-        <div class="rounded-xl bg-[var(--background)]/60 border border-[var(--border)] p-2 space-y-1.5">
-          <div class="flex justify-between items-center px-1 text-[var(--muted-foreground)] font-semibold">
-            <span>👁 觀眾視點 Observers (<span id="cnt-obs">0</span>)</span>
-            <button id="qadd-obs" class="hover:text-[var(--primary)] font-mono">+加</button>
-          </div>
-          <div id="tree-observers" class="space-y-1"></div>
-        </div>
+        <details class="insp-acc scene-acc" open>
+          <summary>
+            <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span class="truncate">👁 觀眾視點 (<span id="cnt-obs">0</span>)</span></span>
+            <button id="qadd-obs" type="button" class="px-1.5 py-0.5 rounded hover:text-[var(--primary)] font-mono shrink-0" onclick="event.stopPropagation()">+加</button>
+          </summary>
+          <div id="tree-observers" class="acc-body space-y-1"></div>
+        </details>
       </div>
 
       <!-- ZONE 2: CONTEXT INSPECTOR (物件屬性分區 — 摺疊分類＋投影機子分頁) -->
@@ -770,6 +773,20 @@
                 <div id="wrap-sf-obj" class="hidden space-y-2">
                   <div><div class="flex justify-between"><span>OBJ 縮放 Scale</span><span id="val-sf-sc" class="font-mono">1.00×</span></div><input id="rng-sf-sc" type="range" min="0.1" max="20.0" step="0.05" /></div>
                   <label class="flex items-center gap-2 cursor-pointer"><input id="chk-sf-flip" type="checkbox" class="accent-[var(--primary)]" /><span>反轉法線 (Flip Normals)</span></label>
+                </div>
+                <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] font-medium text-[var(--muted-foreground)]">🖼 貼圖 / 平面底圖 (JPG/PNG)</span>
+                    <span id="val-sf-tex" class="font-mono text-[10px] text-[var(--primary)] truncate">無貼圖</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1">
+                    <label class="flex-1 text-center px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-medium text-[11px]">
+                      ⬆ 載入 JPG/PNG<input id="inp-surf-tex" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                    </label>
+                    <button id="btn-surf-tex-ratio" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="跟圖片原比例自動調整尺寸">📐 跟圖比例</button>
+                    <button id="btn-surf-tex-flip" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="一鍵切換直立牆面 / 地面平面圖">🗺 鋪地/立牆</button>
+                    <button id="btn-surf-tex-clear" type="button" class="hidden px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:text-[var(--error)] text-[10.5px]" title="移除貼圖">✕</button>
+                  </div>
                 </div>
               </div>
             </details>
@@ -1227,6 +1244,11 @@
         <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="prop">
           <div class="text-sm font-semibold text-amber-400">🚧 障礙物 Prop (遮擋不投影)</div><div class="text-[var(--muted-foreground)]">唔受投影，但會擋住投影光柱同喺牆面投出真實陰影</div>
         </button>
+        <label class="rounded-xl bg-[var(--background)] border border-dashed border-emerald-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
+          <div class="text-sm font-semibold text-emerald-400">🖼 匯入 JPG / PNG 貼圖表面</div>
+          <div class="text-[var(--muted-foreground)]">按圖片原比例自動畫出 3D 牆面或平面圖底圖</div>
+          <input id="inp-surf-img-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </label>
         <label class="rounded-xl bg-[var(--background)] border border-dashed border-[var(--primary)] hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
           <div class="text-sm font-semibold text-[var(--primary)]">⬆ 匯入自訂 .OBJ 模型</div>
           <div class="text-[var(--muted-foreground)]">載入 Blender / Rhino / SketchUp 模型</div>
@@ -2468,11 +2490,12 @@
       // Clip & conform 3D projector light cone perimeter onto scene surfaces seamlessly (no jagged breaks when pitching over wall edges)
       function computeClippedBeamLoop(s) {
         const isFloorAim = (s.fwd && s.fwd[2] <= -0.70) || (s.p && (s.p.hangSide === 'floor' || s.p.pitchDeg <= -65));
-        const hasBlockers = state.combinedMesh.tris.length || (state.propMesh && state.propMesh.tris.length) || (state.mirrorOccMesh && state.mirrorOccMesh.tris.length);
+        const hasBlockers = state.combinedMesh.tris.length || (state.propMesh && state.propMesh.tris.length) || (state.mirrorOccMesh && state.mirrorOccMesh.tris.length) || (state.projBodyTris && state.projBodyTris.length > 12);
         if (!state.clipBeamToSurface || (!hasBlockers && !isFloorAim)) {
           return { pts: s.coneCorners, hits: [false, false, false, false], breaks: [false, false, false, false], cornerIdxs: [0, 1, 2, 3], segsPerEdge: 1 };
         }
         const blockMirrors = !s.isMirrorBounce;
+        const selfUid = s.p ? s.p.uid : null;
         const segs = 20;
         const corners2D = [[s.left, s.top], [s.rightF, s.top], [s.rightF, s.bottom], [s.left, s.bottom]];
         const dirAt = (fx, fy) => v3.norm(v3.add(v3.scale(s.fwd, s.near), v3.add(v3.scale(s.right, fx), v3.scale(s.up, fy))));
@@ -2487,7 +2510,7 @@
             const fx = a[0] + (b[0] - a[0]) * u;
             const fy = a[1] + (b[1] - a[1]) * u;
             const dir = dirAt(fx, fy);
-            const hit = raycastAll(s.pos, dir, 45, false, blockMirrors);
+            const hit = raycastAll(s.pos, dir, 45, false, blockMirrors, null, selfUid);
             if (hit) {
               const proj = hit.t * Math.max(0.25, v3.dot(dir, s.fwd));
               if (proj > maxHitProj) maxHitProj = proj;
@@ -2496,7 +2519,7 @@
           }
         }
 
-        const cHit = raycastAll(s.pos, s.fwd, 45, false, blockMirrors);
+        const cHit = raycastAll(s.pos, s.fwd, 45, false, blockMirrors, null, selfUid);
         const cProj = cHit ? cHit.t : 0;
         const airPlaneD = Math.min(18.0, Math.max(2.2, (s.p.focusDist || 5) + 0.8, Math.max(maxHitProj, cProj) + 0.65));
         const airPt = (dir) => {
@@ -2532,7 +2555,7 @@
               const mid = (lo + hi) * 0.5;
               const mfx = A.fx + (B.fx - A.fx) * mid;
               const mfy = A.fy + (B.fy - A.fy) * mid;
-              const mHit = raycastAll(s.pos, dirAt(mfx, mfy), 45, false, blockMirrors);
+              const mHit = raycastAll(s.pos, dirAt(mfx, mfy), 45, false, blockMirrors, null, selfUid);
               if (sideOf(mHit) === sideA) { lo = mid; loHit = mHit; }
               else { hi = mid; hiHit = mHit; }
             }
@@ -2552,12 +2575,14 @@
       // =========================================================================
       // 5. WEBGL 2 ENGINE (+ PATTERN TEXTURE & OPTICAL MIRROR CLIPPING)
       // =========================================================================
-      const SHADOW_RES = 512;
+      const SHADOW_RES = 1024;
       let gl=null, progShadow=null, progMain=null, progLine=null, progSolid=null;
       let shadowFBOs=[], shadowTexs=[], patternTex=null;
-      let stageVAO=null, stagePosBuf=null, stageNormBuf=null, stageUvBuf=null, stageVertCount=0;
-      let propVAO=null, propPosBuf=null, propNormBuf=null, propUvBuf=null, propVertCount=0;
+      let stageVAO=null, stagePosBuf=null, stageNormBuf=null, stageUvBuf=null, stageVertCount=0, stageSlices=[];
+      let propVAO=null, propPosBuf=null, propNormBuf=null, propUvBuf=null, propVertCount=0, propSlices=[];
       let mirrorOccVAO=null, mirrorOccPosBuf=null, mirrorOccVertCount=0;
+      let projBodyVAO=null, projBodyPosBuf=null, projBodySlices=[];
+      const surfTextures = new Map();
       let ledVAO=null, ledPosBuf=null, ledNormBuf=null, ledUvBuf=null;
       let dynVAO=null, dynPosBuf=null, dynColBuf=null;
       let solidVAO=null, solidPosBuf=null, solidNormBuf=null, solidColBuf=null, solidVertCount=0, lastRigSig='', trussPickBoxes=[];
@@ -2585,7 +2610,7 @@
         in vec3 vPos; in vec3 vNorm; in vec2 vUV;
         out vec4 fragColor;
 
-        uniform int uSurfaceType, uProjCount, uSelectedIdx, uMode, uFocusMode, uUseShadows;
+        uniform int uSurfaceType, uProjCount, uSelectedIdx, uMode, uFocusMode, uUseShadows, uHasSurfTex;
         uniform vec4 uLedInfo;
         uniform float uGain, uMaxNits, uMaxLux, uMaxPx;
         uniform vec3 uBaseColor, uObsPos;
@@ -2595,7 +2620,7 @@
         uniform vec4 uProjParams[6];
         uniform vec3 uMirrorCenter[6], uMirrorNorm[6];
         uniform vec4 uMirrorRight[6], uMirrorUp[6];
-        uniform sampler2D uShadow0, uShadow1, uShadow2, uShadow3, uShadow4, uShadow5, uPatternTex;
+        uniform sampler2D uShadow0, uShadow1, uShadow2, uShadow3, uShadow4, uShadow5, uPatternTex, uSurfTex;
 
         float unpackD(vec4 c){ return dot(c, vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0)); }
         float sShadow(int i, vec2 uv){
@@ -2646,16 +2671,23 @@
           }
 
           if (uSurfaceType == 2) {
-            // Unprojected Prop / Obstacle surface: matte architectural charcoal/warm-grey with subtle hatch
+            // Unprojected Prop / Obstacle surface: optional imported JPG/PNG texture, or matte charcoal hatch
             vec3 pL1 = normalize(vec3(0.65, 0.35, 0.85)), pL2 = normalize(vec3(-0.4, -0.6, 0.5));
-            float sh = 0.58 + 0.30 * max(dot(N, pL1), 0.0) + 0.14 * max(dot(N, pL2), 0.0);
+            float sh = 0.62 + 0.28 * max(dot(N, pL1), 0.0) + 0.12 * max(dot(N, pL2), 0.0);
+            if (uHasSurfTex == 1) {
+              vec3 tc = texture(uSurfTex, vec2(vUV.x, 1.0 - vUV.y)).rgb;
+              fragColor = vec4(tc * (0.78 + 0.22 * sh), 1.0); return;
+            }
             float stripe = step(0.86, fract((vPos.x + vPos.y + vPos.z) * 2.5)) * 0.05;
             vec3 pBase = vec3(0.30, 0.32, 0.36) * sh + vec3(0.22, 0.16, 0.06) * stripe;
             fragColor = vec4(pBase, 1.0); return;
           }
 
           vec3 L1=normalize(vec3(0.65,0.35,0.85)), L2=normalize(vec3(-0.4,-0.6,0.5));
-          vec3 baseSurf = uBaseColor * (0.68 + 0.24*max(dot(N,L1),0.0) + 0.12*max(dot(N,L2),0.0));
+          float baseLit = 0.68 + 0.24*max(dot(N,L1),0.0) + 0.12*max(dot(N,L2),0.0);
+          vec3 baseSurf = (uHasSurfTex == 1)
+            ? texture(uSurfTex, vec2(vUV.x, 1.0 - vUV.y)).rgb * (0.82 + 0.18 * baseLit)
+            : (uBaseColor * baseLit);
           float totalLux=0.0, maxPxCm=0.0, bestBlurPx=999.0, selBlurPx=-1.0;
           int hitCount=0, shadowCount=0; vec3 accumColor=vec3(0.0);
 
@@ -2683,7 +2715,7 @@
             vec3 toP = uProjPos[i]-vPos; float dRay = length(toP), ndotl = dot(N, toP/max(dRay,0.001));
             if (ndotl <= 0.02) continue;
             if (uUseShadows == 1) {
-              float bias = max(0.0018, 0.0065*(1.0-ndotl));
+              float bias = max(0.0008, 0.0032*(1.0-ndotl));
               if (depth - bias > sShadow(i, uv)) { shadowCount++; continue; }
             }
             hitCount++;
@@ -3326,6 +3358,7 @@
         stageVAO=gl.createVertexArray(); stagePosBuf=gl.createBuffer(); stageNormBuf=gl.createBuffer(); stageUvBuf=gl.createBuffer();
         propVAO=gl.createVertexArray(); propPosBuf=gl.createBuffer(); propNormBuf=gl.createBuffer(); propUvBuf=gl.createBuffer();
         mirrorOccVAO=gl.createVertexArray(); mirrorOccPosBuf=gl.createBuffer();
+        projBodyVAO=gl.createVertexArray(); projBodyPosBuf=gl.createBuffer();
         ledVAO=gl.createVertexArray(); ledPosBuf=gl.createBuffer(); ledNormBuf=gl.createBuffer(); ledUvBuf=gl.createBuffer();
         dynVAO=gl.createVertexArray(); dynPosBuf=gl.createBuffer(); dynColBuf=gl.createBuffer();
         solidVAO=gl.createVertexArray(); solidPosBuf=gl.createBuffer(); solidNormBuf=gl.createBuffer(); solidColBuf=gl.createBuffer();
@@ -3419,6 +3452,7 @@
         combinedMesh: { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), tris: [] },
         propMesh: { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), tris: [] },
         mirrorOccMesh: { positions: new Float32Array(0), tris: [] },
+        projBodyTris: [],
         specialMesh: { tris: [] },
         overlay: 'id', patternKind: 'testcard', customPatternImg: null,
         focusMode: 0, showBeams: true, clipBeamToSurface: true, showShadows: true, wireframe: false, aimPick: false,
@@ -3426,7 +3460,7 @@
         gizmoMode: 'translate', gizmoSpace: 'world', snap: false,
         gizmoHover: null, gizmoDrag: null, gizmoGeom: null, pickTargets: [],
         viewCubeGeom: null, viewCubeHover: null,
-        selectedType: 'env', selectedUid: 0, libMode: 'add', libBrand: null, ledLibMode: 'add',
+        selectedType: 'env', selectedUid: 0, multiSel: [], libMode: 'add', libBrand: null, ledLibMode: 'add',
         dockTab: 'scene', dockOpen: true, projSubTab: 'optics', opticsPopOpen: false, opticsPopAuto: false, lastOpticsProjUid: null,
         cam: { yaw: -0.58, pitch: 0.36, dist: 12.8, target: [1.5, 0, 1.4] },
         camAnim: null,
@@ -3578,44 +3612,116 @@
         showToast(`已聚焦：${it.name}`);
       }
 
-      function duplicateSelected() {
-        const it = getSelectedItem();
-        if (!it) { showToast('請先選取要複製嘅物件'); return; }
-        const stype = state.selectedType === 'target' ? 'projector' : state.selectedType;
-        if (stype === 'projector' && state.projectors.length >= MAX_PROJ) { showToast(`最多同時模擬 ${MAX_PROJ} 台投影機`); return; }
-        const uid = nextUid++;
-        const copy = { ...it, uid, name: `${it.name} Copy`, locked: false };
-        if (stype === 'projector') {
-          copy.colorIdx = state.projectors.length % MAX_PROJ;
-          copy.solo = false; copy.lockTarget = false; copy.target = null;
-          if (copy.trussUid) copy.clampPos = Number((copy.clampPos + 1.2).toFixed(2));
-          else copy.y = Number((copy.y + 1.2).toFixed(2));
-          state.projectors.push(copy);
-        } else if (stype === 'surface') {
-          copy.y = Number((copy.y + 1.5).toFixed(2));
-          if (it.rawObj) { copy.rawObj = it.rawObj; rawObjCache.set(uid, it.rawObj); }
-          state.surfaces.push(copy); rebuildCombinedMesh();
-        } else if (stype === 'truss') {
-          copy.x = Number((copy.x + 1.5).toFixed(2)); state.trusses.push(copy);
-        } else if (stype === 'led') {
-          copy.y = Number((copy.y + 2.0).toFixed(2)); state.leds.push(copy);
-        } else if (stype === 'observer') {
-          copy.y = Number((copy.y + 1.2).toFixed(2)); state.observers.push(copy);
+      function getItemByRef(type, uid) {
+        if (type === 'surface') return state.surfaces.find(x => x.uid === uid) || null;
+        if (type === 'truss') return state.trusses.find(x => x.uid === uid) || null;
+        if (type === 'projector' || type === 'target') return state.projectors.find(x => x.uid === uid) || null;
+        if (type === 'led') return state.leds.find(x => x.uid === uid) || null;
+        if (type === 'observer') return state.observers.find(x => x.uid === uid) || null;
+        return null;
+      }
+      function isItemSelected(type, uid) {
+        const normT = type === 'target' ? 'projector' : type;
+        const priT = state.selectedType === 'target' ? 'projector' : state.selectedType;
+        if (priT === normT && state.selectedUid === uid) return true;
+        return state.multiSel.some(r => (r.type === 'target' ? 'projector' : r.type) === normT && r.uid === uid);
+      }
+      function getSelectedRefs() {
+        const out = [], seen = new Set();
+        const add = (t, u) => {
+          if (!t || t === 'env' || !u) return;
+          const nt = t === 'target' ? 'projector' : t;
+          const key = `${nt}:${u}`;
+          if (seen.has(key)) return;
+          const item = getItemByRef(nt, u);
+          if (item) { seen.add(key); out.push({ type: nt, uid: u, item }); }
+        };
+        add(state.selectedType, state.selectedUid);
+        state.multiSel.forEach(r => add(r.type, r.uid));
+        return out;
+      }
+      function selectSingle(type, uid) {
+        state.selectedType = type; state.selectedUid = uid;
+        const nt = type === 'target' ? 'projector' : type;
+        state.multiSel = (nt && nt !== 'env' && uid) ? [{ type: nt, uid }] : [];
+      }
+      function toggleMultiSelect(type, uid) {
+        const nt = type === 'target' ? 'projector' : type;
+        const refs = getSelectedRefs().map(r => ({ type: r.type, uid: r.uid }));
+        const idx = refs.findIndex(r => r.type === nt && r.uid === uid);
+        if (idx >= 0) {
+          refs.splice(idx, 1);
+          state.multiSel = refs;
+          if (state.selectedType === nt && state.selectedUid === uid) {
+            const next = refs[refs.length - 1];
+            state.selectedType = next ? next.type : 'env';
+            state.selectedUid = next ? next.uid : 0;
+          }
+        } else {
+          refs.push({ type: nt, uid });
+          state.multiSel = refs;
+          state.selectedType = nt;
+          state.selectedUid = uid;
         }
-        state.selectedType = stype; state.selectedUid = uid;
-        updateScene(true); pushHistory(); showToast(`已複製：${copy.name}`);
+      }
+
+      function duplicateSelected() {
+        const refs = getSelectedRefs();
+        if (!refs.length) { showToast('請先選取要複製嘅物件'); return; }
+        const newRefs = [];
+        let surfDirty = false;
+        refs.forEach(({ type: stype, item: it }) => {
+          if (stype === 'projector' && state.projectors.length >= MAX_PROJ) return;
+          const uid = nextUid++;
+          const copy = { ...it, uid, name: `${it.name} Copy`, locked: false };
+          if (stype === 'projector') {
+            copy.colorIdx = state.projectors.length % MAX_PROJ;
+            copy.solo = false; copy.lockTarget = false; copy.target = null;
+            if (copy.trussUid) copy.clampPos = Number((copy.clampPos + 1.2).toFixed(2));
+            else copy.y = Number((copy.y + 1.2).toFixed(2));
+            state.projectors.push(copy);
+          } else if (stype === 'surface') {
+            copy.y = Number((copy.y + 1.5).toFixed(2));
+            if (it.rawObj) { copy.rawObj = it.rawObj; rawObjCache.set(uid, it.rawObj); }
+            if (surfTextures.has(it.uid)) surfTextures.set(uid, surfTextures.get(it.uid));
+            state.surfaces.push(copy); surfDirty = true;
+          } else if (stype === 'truss') {
+            copy.x = Number((copy.x + 1.5).toFixed(2)); state.trusses.push(copy);
+          } else if (stype === 'led') {
+            copy.y = Number((copy.y + 2.0).toFixed(2)); state.leds.push(copy);
+          } else if (stype === 'observer') {
+            copy.y = Number((copy.y + 1.2).toFixed(2)); state.observers.push(copy);
+          }
+          newRefs.push({ type: stype, uid, name: copy.name });
+        });
+        if (!newRefs.length) { showToast(`最多同時模擬 ${MAX_PROJ} 台投影機`); return; }
+        if (surfDirty) rebuildCombinedMesh();
+        const last = newRefs[newRefs.length - 1];
+        state.selectedType = last.type; state.selectedUid = last.uid;
+        state.multiSel = newRefs.map(r => ({ type: r.type, uid: r.uid }));
+        updateScene(true); pushHistory();
+        showToast(newRefs.length > 1 ? `已複製 ${newRefs.length} 個物件` : `已複製：${last.name}`);
       }
 
       function toggleItemLock(it = null) {
-        const target = it || getSelectedItem();
-        if (!target) { showToast('請先選取物件'); return; }
-        target.locked = !target.locked;
+        if (it) {
+          it.locked = !it.locked;
+          updateScene(false); pushHistory();
+          showToast(it.locked ? `🔒 已鎖定「${it.name}」位置與旋轉` : `🔓 已解鎖「${it.name}」位置與旋轉`);
+          return;
+        }
+        const refs = getSelectedRefs();
+        if (!refs.length) { showToast('請先選取物件'); return; }
+        const nextLock = !refs[0].item.locked;
+        refs.forEach(r => { r.item.locked = nextLock; });
         updateScene(false); pushHistory();
-        showToast(target.locked ? `🔒 已鎖定「${target.name}」位置與旋轉（防止誤移／誤轉／誤刪）` : `🔓 已解鎖「${target.name}」位置與旋轉`);
+        showToast(refs.length > 1
+          ? (nextLock ? `🔒 已鎖定 ${refs.length} 個選取物件` : `🔓 已解鎖 ${refs.length} 個選取物件`)
+          : (nextLock ? `🔒 已鎖定「${refs[0].item.name}」位置與旋轉` : `🔓 已解鎖「${refs[0].item.name}」位置與旋轉`));
       }
 
       function focusRenameInput(type = null, it = null) {
-        if (type && it) { state.selectedType = type; state.selectedUid = it.uid; }
+        if (type && it) selectSingle(type, it.uid);
         const target = it || getSelectedItem();
         if (!target) { showToast('請先選取要改名嘅物件'); return; }
         if (!state.dockOpen) toggleDock();
@@ -3626,37 +3732,50 @@
       }
 
       function deleteSelected() {
-        const it = getSelectedItem();
-        if (!it) return;
-        if (it.locked) { showToast(`🔒「${it.name}」已鎖定，請先解鎖再刪除`); return; }
-        const nm = it.name, stype = state.selectedType === 'target' ? 'projector' : state.selectedType;
-        if (stype === 'surface') { state.surfaces = state.surfaces.filter(x => x.uid !== it.uid); rebuildCombinedMesh(); }
-        else if (stype === 'truss') { state.trusses = state.trusses.filter(x => x.uid !== it.uid); state.projectors.forEach(p => { if (p.trussUid === it.uid) p.trussUid = null; }); }
-        else if (stype === 'projector') { state.projectors = state.projectors.filter(x => x.uid !== it.uid); }
-        else if (stype === 'led') { state.leds = state.leds.filter(x => x.uid !== it.uid); }
-        else if (stype === 'observer') { state.observers = state.observers.filter(x => x.uid !== it.uid); }
-        state.selectedType = 'env'; state.selectedUid = 0;
-        updateScene(true); pushHistory(); showToast(`已刪除：${nm}`);
+        const refs = getSelectedRefs();
+        if (!refs.length) return;
+        const delList = refs.filter(r => !r.item.locked);
+        if (!delList.length) { showToast('🔒 選取物件已鎖定，請先解鎖再刪除'); return; }
+        let surfDirty = false;
+        delList.forEach(({ type: stype, item: it }) => {
+          if (stype === 'surface') { state.surfaces = state.surfaces.filter(x => x.uid !== it.uid); surfDirty = true; }
+          else if (stype === 'truss') { state.trusses = state.trusses.filter(x => x.uid !== it.uid); state.projectors.forEach(p => { if (p.trussUid === it.uid) p.trussUid = null; }); }
+          else if (stype === 'projector') { state.projectors = state.projectors.filter(x => x.uid !== it.uid); }
+          else if (stype === 'led') { state.leds = state.leds.filter(x => x.uid !== it.uid); }
+          else if (stype === 'observer') { state.observers = state.observers.filter(x => x.uid !== it.uid); }
+        });
+        if (surfDirty) rebuildCombinedMesh();
+        selectSingle('env', 0);
+        updateScene(true); pushHistory();
+        showToast(delList.length > 1 ? `已刪除 ${delList.length} 個物件` : `已刪除：${delList[0].item.name}`);
       }
 
       function snapSelectedToFloor() {
-        const it = getSelectedItem();
-        if (!it) { showToast('請先選取物件'); return; }
-        if (it.locked) { showToast(`🔒「${it.name}」已鎖定位置與旋轉，請先解鎖再移動`); return; }
         if (state.selectedType === 'target') {
+          const it = getSelectedItem();
+          if (!it || it.locked) return;
           const s = solveProjector(it);
           it.target = [s.targetPos[0], s.targetPos[1], 0]; it.lockTarget = true; aimProjectorAt(it, it.target);
-        } else if (state.selectedType === 'projector') {
-          it.trussUid = null;
-          it.mount = 'table';
-          const m = getProjModel(it.modelId), l = getLens(m, it.lensId);
-          const sp = getProjChassisSpec(it, l, m);
-          it.z = Number(Math.max(0.02, sp.halfZ - sp.ctrOffset[2]).toFixed(3));
+          updateScene(true); pushHistory(); showToast(`${it.name} 目標點已貼齊地面`); return;
         }
-        else if (state.selectedType === 'truss') { it.z = 2.0; }
-        else if (state.selectedType === 'observer') { it.z = 1.35; }
-        else { it.z = 0; if (state.selectedType === 'surface') rebuildCombinedMesh(); }
-        updateScene(true); pushHistory(); showToast(`${it.name} 已貼齊基準面`);
+        const refs = getSelectedRefs();
+        if (!refs.length) { showToast('請先選取物件'); return; }
+        const list = refs.filter(r => !r.item.locked);
+        if (!list.length) { showToast('🔒 選取物件已鎖定，請先解鎖再移動'); return; }
+        let surfDirty = false;
+        list.forEach(({ type: stype, item: it }) => {
+          if (stype === 'projector') {
+            it.trussUid = null; it.mount = 'table';
+            const m = getProjModel(it.modelId), l = getLens(m, it.lensId);
+            const sp = getProjChassisSpec(it, l, m);
+            it.z = Number(Math.max(0.02, sp.halfZ - sp.ctrOffset[2]).toFixed(3));
+          } else if (stype === 'truss') { it.z = 2.0; }
+          else if (stype === 'observer') { it.z = 1.35; }
+          else { it.z = 0; if (stype === 'surface') surfDirty = true; }
+        });
+        if (surfDirty) rebuildCombinedMesh();
+        updateScene(true); pushHistory();
+        showToast(list.length > 1 ? `已將 ${list.length} 個物件貼齊地面` : `${list[0].item.name} 已貼齊基準面`);
       }
 
       const fmtLen = (m) => state.unit === 'imperial' ? `${(m*3.28084).toFixed(2)} ft` : `${m.toFixed(2)} m`;
@@ -3667,13 +3786,34 @@
         return first ? [first.x, first.y, first.z] : [6.0, 0, 1.35];
       };
 
+      function uploadSurfaceTexture(sf, img) {
+        if (!gl || !sf || !img) return;
+        let tex = surfTextures.get(sf.uid);
+        if (!tex) { tex = gl.createTexture(); surfTextures.set(sf.uid, tex); }
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      }
+
       function rebuildCombinedMesh() {
         const mb = createMeshBuilder(), pr = createMeshBuilder(), sp = createMeshBuilder(), mo = createMeshBuilder();
+        stageSlices = []; propSlices = [];
         state.surfaces.filter(s => s.visible).forEach(sf => {
           const om = sf.optMode || 'normal';
-          if (om === 'normal') appendSurfaceToBuilder(mb, sf);
-          else if (om === 'prop') appendSurfaceToBuilder(pr, sf);
-          else if (om === 'mirror') { appendSurfaceToBuilder(sp, sf); appendSurfaceToBuilder(mo, sf); }
+          if (om === 'normal') {
+            const start = mb.build().positions.length / 3;
+            appendSurfaceToBuilder(mb, sf);
+            const end = mb.build().positions.length / 3;
+            if (end > start) stageSlices.push({ uid: sf.uid, start, count: end - start });
+          } else if (om === 'prop') {
+            const start = pr.build().positions.length / 3;
+            appendSurfaceToBuilder(pr, sf);
+            const end = pr.build().positions.length / 3;
+            if (end > start) propSlices.push({ uid: sf.uid, start, count: end - start });
+          } else if (om === 'mirror') { appendSurfaceToBuilder(sp, sf); appendSurfaceToBuilder(mo, sf); }
           else appendSurfaceToBuilder(sp, sf);
         });
         state.combinedMesh = mb.build();
@@ -3704,12 +3844,60 @@
         }
       }
 
-      function raycastAll(orig, dir, maxT = 100, includeSpecial = false, blockByMirrors = false, ignoreUid = null) {
+      function buildProjBodyOccluders(baseSolved) {
+        const tris = [], posArr = [];
+        projBodySlices = [];
+        const pushQuad = (a, b, c, d, tag) => {
+          const n = v3.norm(v3.cross(v3.sub(b, a), v3.sub(c, a)));
+          tris.push([a, b, c, n, tag], [a, c, d, n, tag]);
+          posArr.push(...a, ...b, ...c, ...a, ...c, ...d);
+        };
+        for (const s of baseSolved) {
+          if (s.isMirrorBounce) continue;
+          const cs = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+          const bw = cs.bw, bh = cs.bh, bd = cs.bd, isRev = isReverseLens(s.lens), zDir = s.p.mount === 'ceiling' ? 1 : -1;
+          const rgB = s.rotLensGeom;
+          const pl = rgB
+            ? (fx, ry, uz) => v3.add(rgB.bodyCtr, v3.add(v3.scale(rgB.bodyFwd, fx), v3.add(v3.scale(rgB.bodyRight, ry), v3.scale(rgB.bodyUp, uz))))
+            : (fx, ry, uz) => v3.add(s.pos, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
+          let b0, b1, b2, b3, k0, k1, k2, k3;
+          if (rgB) {
+            b0 = pl(bd, -bw, -bh); b1 = pl(bd, bw, -bh); b2 = pl(bd, bw, bh); b3 = pl(bd, -bw, bh);
+            k0 = pl(-bd, -bw, -bh); k1 = pl(-bd, bw, -bh); k2 = pl(-bd, bw, bh); k3 = pl(-bd, -bw, bh);
+          } else if (isRev) {
+            const oz = zDir * (bh + 0.09);
+            b0 = pl(0.04, -bw, oz - bh); b1 = pl(0.04, bw, oz - bh); b2 = pl(0.04, bw, oz + bh); b3 = pl(0.04, -bw, oz + bh);
+            k0 = pl(0.04 + bd * 2, -bw, oz - bh); k1 = pl(0.04 + bd * 2, bw, oz - bh); k2 = pl(0.04 + bd * 2, bw, oz + bh); k3 = pl(0.04 + bd * 2, -bw, oz + bh);
+          } else {
+            b0 = pl(0, -bw, -bh); b1 = pl(0, bw, -bh); b2 = pl(0, bw, bh); b3 = pl(0, -bw, bh);
+            k0 = pl(-bd * 2, -bw, -bh); k1 = pl(-bd * 2, bw, -bh); k2 = pl(-bd * 2, bw, bh); k3 = pl(-bd * 2, -bw, bh);
+          }
+          const offset = posArr.length / 3;
+          const tag = { type: 'proj-body', uid: s.p.uid };
+          pushQuad(b0, b1, b2, b3, tag); // front
+          pushQuad(k1, k0, k3, k2, tag); // back
+          pushQuad(b3, b2, k2, k3, tag); // top
+          pushQuad(k0, k1, b1, b0, tag); // bottom
+          pushQuad(b1, k1, k2, b2, tag); // right
+          pushQuad(k0, b0, b3, k3, tag); // left
+          projBodySlices.push({ uid: s.p.uid, offset, count: 36 });
+        }
+        state.projBodyTris = tris;
+        if (gl && posArr.length > 0) {
+          gl.bindVertexArray(projBodyVAO);
+          gl.bindBuffer(gl.ARRAY_BUFFER, projBodyPosBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArr), gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+          gl.bindVertexArray(null);
+        }
+      }
+
+      function raycastAll(orig, dir, maxT = 100, includeSpecial = false, blockByMirrors = false, ignoreUid = null, ignoreProjUid = null) {
         let bestT = maxT, bestN = null, bestTag = null;
-        const test = (tris) => {
+        const test = (tris, skipUid) => {
           for (let i=0; i<tris.length; i++) {
             const [a,b,c,n,tag] = tris[i];
-            if (ignoreUid != null && tag && tag.uid === ignoreUid) continue;
+            if (skipUid != null && tag && tag.uid === skipUid) continue;
             const e1=v3.sub(b,a), e2=v3.sub(c,a), h=v3.cross(dir,e2), det=v3.dot(e1,h);
             if (Math.abs(det)<1e-6) continue;
             const invD=1/det, s=v3.sub(orig,a), u=invD*v3.dot(s,h); if (u<0||u>1) continue;
@@ -3717,11 +3905,12 @@
             const t=invD*v3.dot(e2,q); if (t>0.02 && t<bestT) { bestT=t; bestN=n; bestTag=tag; }
           }
         };
-        test(state.combinedMesh.tris);
-        if (state.propMesh && state.propMesh.tris.length) test(state.propMesh.tris);
-        if (includeSpecial && state.specialMesh) test(state.specialMesh.tris);
-        else if (blockByMirrors && state.mirrorOccMesh && state.mirrorOccMesh.tris.length) test(state.mirrorOccMesh.tris);
-        state.lastLedMeshes.forEach(lm => test(lm.tris));
+        test(state.combinedMesh.tris, ignoreUid);
+        if (state.propMesh && state.propMesh.tris.length) test(state.propMesh.tris, ignoreUid);
+        if (ignoreProjUid !== false && state.projBodyTris && state.projBodyTris.length) test(state.projBodyTris, ignoreProjUid);
+        if (includeSpecial && state.specialMesh) test(state.specialMesh.tris, ignoreUid);
+        else if (blockByMirrors && state.mirrorOccMesh && state.mirrorOccMesh.tris.length) test(state.mirrorOccMesh.tris, ignoreUid);
+        state.lastLedMeshes.forEach(lm => test(lm.tris, ignoreUid));
         return bestN ? { t: bestT, pos: v3.add(orig, v3.scale(dir, bestT)), norm: bestN, tag: bestTag } : null;
       }
 
@@ -3753,7 +3942,7 @@
                 if (tToMir > 0.04) maxShDist = Math.min(maxShDist, tToMir - 0.03);
               }
             }
-            if (maxShDist > 0.04 && raycastAll(v3.add(pt,v3.scale(norm,0.02)), rDir, maxShDist, false, !s.isMirrorBounce, s.mirrorInfo ? s.mirrorInfo.mirrorUid : null)) { occ++; continue; }
+            if (maxShDist > 0.04 && raycastAll(v3.add(pt,v3.scale(norm,0.02)), rDir, maxShDist, false, !s.isMirrorBounce, s.mirrorInfo ? s.mirrorInfo.mirrorUid : null, s.p ? s.p.uid : null)) { occ++; continue; }
           }
           const dAxis = Math.max(0.2, v3.dot(v3.sub(pt,s.pos), s.fwd));
           const cosA = Math.max(0.2, dAxis/Math.max(0.001,dRay));
@@ -3846,7 +4035,7 @@
         if (canvas.width!==pixW || canvas.height!==pixH) { canvas.width=pixW; canvas.height=pixH; hud.width=pixW; hud.height=pixH; }
         const count = Math.min(MAX_PROJ, solvedList.length);
 
-        if (state.showShadows && count > 0 && (stageVertCount > 0 || propVertCount > 0 || mirrorOccVertCount > 0 || ledMeshes.length > 0)) {
+        if (state.showShadows && count > 0 && (stageVertCount > 0 || propVertCount > 0 || mirrorOccVertCount > 0 || projBodySlices.length > 0 || ledMeshes.length > 0)) {
           gl.useProgram(progShadow); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0,0,SHADOW_RES,SHADOW_RES);
           const uVP = gl.getUniformLocation(progShadow,'uVP');
           const uHasClip = gl.getUniformLocation(progShadow,'uHasClip');
@@ -3866,6 +4055,13 @@
             if (stageVertCount > 0) { gl.bindVertexArray(stageVAO); gl.drawArrays(gl.TRIANGLES, 0, stageVertCount); }
             if (propVertCount > 0) { gl.bindVertexArray(propVAO); gl.drawArrays(gl.TRIANGLES, 0, propVertCount); }
             if (!sl.isMirrorBounce && mirrorOccVertCount > 0) { gl.bindVertexArray(mirrorOccVAO); gl.drawArrays(gl.TRIANGLES, 0, mirrorOccVertCount); }
+            if (projBodySlices.length > 0) {
+              gl.bindVertexArray(projBodyVAO);
+              for (const slc of projBodySlices) {
+                if (slc.uid === sl.p.uid) continue; // never self-shadow!
+                gl.drawArrays(gl.TRIANGLES, slc.offset, slc.count);
+              }
+            }
             ledMeshes.forEach(lm => {
               gl.bindVertexArray(ledVAO); gl.bindBuffer(gl.ARRAY_BUFFER, ledPosBuf); gl.bufferData(gl.ARRAY_BUFFER, lm.positions, gl.DYNAMIC_DRAW);
               gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); gl.drawArrays(gl.TRIANGLES, 0, lm.positions.length/3);
@@ -3933,14 +4129,32 @@
           gl.uniform4fv(gl.getUniformLocation(progMain,'uMirrorRight[0]'), mRightArr);
           gl.uniform4fv(gl.getUniformLocation(progMain,'uMirrorUp[0]'), mUpArr);
 
-          if (stageVertCount > 0) {
-            gl.uniform1i(gl.getUniformLocation(progMain,'uSurfaceType'), 0);
-            gl.bindVertexArray(stageVAO); gl.drawArrays(gl.TRIANGLES, 0, stageVertCount);
-          }
-          if (propVertCount > 0) {
-            gl.uniform1i(gl.getUniformLocation(progMain,'uSurfaceType'), 2);
-            gl.bindVertexArray(propVAO); gl.drawArrays(gl.TRIANGLES, 0, propVertCount);
-          }
+          const uHasTexLoc = gl.getUniformLocation(progMain, 'uHasSurfTex');
+          gl.uniform1i(gl.getUniformLocation(progMain, 'uSurfTex'), 7);
+          const drawSliced = (vao, slices, totalVerts, surfType) => {
+            if (totalVerts <= 0) return;
+            gl.uniform1i(gl.getUniformLocation(progMain, 'uSurfaceType'), surfType);
+            gl.bindVertexArray(vao);
+            const anyTex = slices.some(sl => surfTextures.has(sl.uid));
+            if (!anyTex) {
+              gl.uniform1i(uHasTexLoc, 0);
+              gl.drawArrays(gl.TRIANGLES, 0, totalVerts);
+            } else {
+              for (const sl of slices) {
+                const tex = surfTextures.get(sl.uid);
+                if (tex) {
+                  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tex);
+                  gl.uniform1i(uHasTexLoc, 1);
+                } else {
+                  gl.uniform1i(uHasTexLoc, 0);
+                }
+                gl.drawArrays(gl.TRIANGLES, sl.start, sl.count);
+              }
+              gl.uniform1i(uHasTexLoc, 0);
+            }
+          };
+          drawSliced(stageVAO, stageSlices, stageVertCount, 0);
+          drawSliced(propVAO, propSlices, propVertCount, 2);
           gl.uniform1i(gl.getUniformLocation(progMain,'uSurfaceType'), 1);
           ledMeshes.forEach(lm => {
             const led = lm.tris[0][4].led, sp = lm.specs || getLedSpecs(led);
@@ -4125,12 +4339,12 @@
         });
 
         // Wireframe Overlay & Selected Surface / Prop Outline
-        if (state.wireframe || state.selectedType === 'surface') {
+        if (state.wireframe || state.selectedType === 'surface' || state.multiSel.some(r => r.type === 'surface')) {
           const tris = state.propMesh && state.propMesh.tris.length ? [...state.combinedMesh.tris, ...state.propMesh.tris] : state.combinedMesh.tris;
           const step = tris.length > 1500 ? Math.ceil(tris.length / 1200) : 1;
           for (let i = 0; i < tris.length; i += step) {
             const [a, b, c, n, tag] = tris[i];
-            const isSelSurf = state.selectedType === 'surface' && tag && tag.type === 'surface' && tag.uid === state.selectedUid;
+            const isSelSurf = tag && tag.type === 'surface' && isItemSelected('surface', tag.uid);
             if (!state.wireframe && !isSelSurf) continue;
             const col = isSelSurf ? [0.98, 0.82, 0.22, 0.72] : (isLight ? [0.15, 0.22, 0.35, 0.30] : [0.75, 0.85, 0.98, 0.25]);
             const off = v3.scale(n, 0.006);
@@ -4168,7 +4382,7 @@
         };
 
         solvedList.filter(s => !s.isMirrorBounce).forEach(s => {
-          const isSel = state.selectedType==='projector' && state.selectedUid===s.p.uid;
+          const isSel = isItemSelected('projector', s.p.uid);
           const isTgtSel = state.selectedType==='target' && state.selectedUid===s.p.uid;
           const hex = getProjHex(s.p);
           const isRev = isReverseLens(s.lens);
@@ -4240,7 +4454,7 @@
           }
         });
         state.surfaces.filter(s => s.visible).forEach(sf => {
-          const isSel = state.selectedType==='surface' && state.selectedUid===sf.uid;
+          const isSel = isItemSelected('surface', sf.uid);
           const isSpecial = sf.optMode && sf.optMode !== 'normal';
           if (isSpecial || isSel || sf.locked) {
             const pfx = sf.optMode==='mirror' ? '🪞 ' : (sf.optMode==='transparent' ? '🪟 ' : (sf.optMode==='prop' ? '🚧 ' : ''));
@@ -4250,15 +4464,15 @@
         });
         ledMeshes.forEach(lm => {
           const l=lm.tris[0][4].led, sp=lm.specs||getLedSpecs(l);
-          drawTag([l.x,l.y,l.z+lm.h+0.24], `${l.name} ${sp.w.toFixed(1)}×${sp.h.toFixed(1)}m P${sp.pitchMm}${l.locked?' 🔒':''}`, '#06b6d4', state.selectedType==='led'&&state.selectedUid===l.uid, { type:'led', uid:l.uid });
+          drawTag([l.x,l.y,l.z+lm.h+0.24], `${l.name} ${sp.w.toFixed(1)}×${sp.h.toFixed(1)}m P${sp.pitchMm}${l.locked?' 🔒':''}`, '#06b6d4', isItemSelected('led', l.uid), { type:'led', uid:l.uid });
         });
         state.trusses.filter(t=>t.visible).forEach(tr => {
           const pf = getTrussProfile(tr.profile);
           const tagTxt = (tr.style === 'tower' ? `${tr.name} [${pf.short}·H${tr.z}m]` : `${tr.name} [${pf.short}·${tr.span}m]`) + (tr.locked ? ' 🔒' : '');
-          drawTag([tr.x, tr.y, tr.z + pf.sizeM + 0.35], tagTxt, '#64748b', state.selectedType==='truss'&&state.selectedUid===tr.uid, { type:'truss', uid:tr.uid });
+          drawTag([tr.x, tr.y, tr.z + pf.sizeM + 0.35], tagTxt, '#64748b', isItemSelected('truss', tr.uid), { type:'truss', uid:tr.uid });
         });
         state.observers.filter(o=>o.visible).forEach(o => {
-          drawTag([o.x,o.y,o.z+0.28], `${o.name}${o.locked?' 🔒':''}`, '#10b981', state.selectedType==='observer'&&state.selectedUid===o.uid, { type:'observer', uid:o.uid });
+          drawTag([o.x,o.y,o.z+0.28], `${o.name}${o.locked?' 🔒':''}`, '#10b981', isItemSelected('observer', o.uid), { type:'observer', uid:o.uid });
         });
 
         // ---- Wall Edge Scale Rulers + Auto Projected Image Size + 3D Snap Cache + Compact Tape Measures ----
@@ -4911,7 +5125,7 @@
           const el = $(containerId); el.innerHTML = '';
           if (!items.length) { el.innerHTML = `<div class="px-2 py-1 text-[var(--muted-foreground)] italic">尚未加入</div>`; return; }
           items.forEach(it => {
-            const isSel = state.selectedType===type && state.selectedUid===it.uid;
+            const isSel = isItemSelected(type, it.uid);
             const row = document.createElement('div');
             row.className = 'tree-row rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 flex items-center justify-between gap-1 cursor-pointer';
             row.dataset.selected = String(isSel);
@@ -4925,16 +5139,18 @@
                 else if(b.dataset.act==='solo') onSolo(it);
                 else if(b.dataset.act==='lock') toggleItemLock(it);
                 else if(b.dataset.act==='rename') focusRenameInput(type, it);
-                else if(b.dataset.act==='opt') { state.selectedType='projector'; state.selectedUid=it.uid; state.opticsPopOpen=true; state.lastOpticsProjUid=it.uid; updateScene(false); }
-                else if(b.dataset.act==='insp') { state.selectedType=type; state.selectedUid=it.uid; setDockTab('insp'); updateScene(false); }
+                else if(b.dataset.act==='opt') { selectSingle('projector', it.uid); state.opticsPopOpen=true; state.lastOpticsProjUid=it.uid; updateScene(false); }
+                else if(b.dataset.act==='insp') { selectSingle(type, it.uid); setDockTab('insp'); updateScene(false); }
                 else { if (it.locked) { showToast(`🔒「${it.name}」已鎖定位置，請先解鎖再刪除`); return; } onDel(it); }
                 return;
               }
-              state.selectedType = type; state.selectedUid = it.uid; updateScene(false);
+              if (e.shiftKey || e.ctrlKey || e.metaKey) toggleMultiSelect(type, it.uid);
+              else selectSingle(type, it.uid);
+              updateScene(false);
             });
             row.addEventListener('dblclick', e => {
               if (e.target.closest('button[data-act]')) return;
-              state.selectedType = type; state.selectedUid = it.uid; updateScene(false); frameSelected();
+              selectSingle(type, it.uid); updateScene(false); frameSelected();
             });
             el.appendChild(row);
           });
@@ -5058,6 +5274,12 @@
           $('rng-sf-yaw').value=sf.yawDeg||0; $('val-sf-yaw').textContent=`${sf.yawDeg||0}°`;
           $('rng-sf-pitch').value=sf.pitchDeg||0; $('val-sf-pitch').textContent=`${sf.pitchDeg||0}°`;
           $('rng-sf-roll').value=sf.rollDeg||0; $('val-sf-roll').textContent=`${sf.rollDeg||0}°`;
+          const hasTex = surfTextures.has(sf.uid);
+          $('val-sf-tex').textContent = hasTex ? (sf.texName || '已載入貼圖') : '無貼圖';
+          $('btn-surf-tex-ratio').classList.toggle('hidden', !hasTex);
+          $('btn-surf-tex-flip').classList.toggle('hidden', !hasTex || !['wall','floor'].includes(sf.kind));
+          $('btn-surf-tex-flip').textContent = sf.kind === 'floor' ? '🧱 立做牆面' : '🗺 鋪平地面';
+          $('btn-surf-tex-clear').classList.toggle('hidden', !hasTex);
         } else if (state.selectedType==='truss' && state.trusses.some(t=>t.uid===state.selectedUid)) {
           $('insp-truss').classList.remove('hidden');
           const tr = state.trusses.find(x=>x.uid===state.selectedUid), pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, selfKg = calcTrussSelfWeightKg(tr);
@@ -5359,9 +5581,10 @@
           lockBtn.className = locked
             ? 'shrink-0 px-2 py-1 rounded-lg border border-amber-500/70 bg-amber-500/20 text-amber-400 font-semibold transition-colors'
             : 'shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors';
+          const mCnt = getSelectedRefs().length;
           $('lbl-npanel-tf').textContent = locked
             ? '🔒 位置與旋轉已鎖定'
-            : '📍 位置 / 旋轉 Transform';
+            : (mCnt > 1 ? `✦ 已多選 ${mCnt} 個物件 (一齊移動/旋轉)` : '📍 位置 / 旋轉 Transform');
 
           const setNum = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = Number(val).toFixed(2).replace(/\.00$/, ''); };
           $('num-tf-x').disabled = locked;
@@ -5432,6 +5655,7 @@
 
       function updateScene(recompute = true) {
         const baseSolved = getActiveProjs().map(solveProjector);
+        buildProjBodyOccluders(baseSolved);
         const solved = computeMirrorBounces(baseSolved);
         solved.forEach(s => { if (!s.isMirrorBounce) s.beamLoop = computeClippedBeamLoop(s); });
         const ledMeshes = state.leds.filter(l => l.visible).map(buildLedQuadMesh);
@@ -5692,6 +5916,7 @@
           if (hit && hit.tag) {
             if (hit.tag.type==='led') return { type:'led', uid:hit.tag.led.uid };
             if (hit.tag.type==='surface') return { type:'surface', uid:hit.tag.uid };
+            if (hit.tag.type==='proj-body') return { type:'projector', uid:hit.tag.uid };
           }
           return null;
         }
@@ -5888,8 +6113,11 @@
                   startPlanePt = ray ? rayPlane(ray, gh.origin, gh.data.normal) : null;
                 }
                 const s0 = gh.s0 || (state.gizmoGeom ? state.gizmoGeom.s0 : { x: mx, y: my });
+                const multiSnaps = getSelectedRefs()
+                  .filter(r => !(r.type === (state.selectedType === 'target' ? 'projector' : state.selectedType) && r.uid === state.selectedUid) && !r.item.locked)
+                  .map(r => ({ type: r.type, uid: r.uid, item: r.item, x: r.item.x, y: r.item.y, z: r.item.z, yawDeg: r.item.yawDeg || 0, pitchDeg: r.item.pitchDeg || 0, rollDeg: r.item.rollDeg || 0 }));
                 state.gizmoDrag = {
-                  kind: gh.kind, axis: gh.axis, startMx: mx, startMy: my, snap,
+                  kind: gh.kind, axis: gh.axis, startMx: mx, startMy: my, snap, multiSnaps,
                   uHat: (gh.kind==='translate' || gh.kind==='scale') ? gh.data.uHat : (gh.tHat || {x:1,y:0}),
                   dir: (gh.kind==='translate' || gh.kind==='scale') ? gh.data.dir : null,
                   pxPerM: (gh.kind==='translate' || gh.kind==='scale') ? gh.data.pxPerM : 1,
@@ -6071,6 +6299,38 @@
                 gd.liveText = `Pan: ${it.yawDeg}°${snapBadge}`;
               }
             }
+            if (gd.multiSnaps && gd.multiSnaps.length && state.selectedType !== 'target') {
+              let surfDirty = false;
+              if (gd.kind === 'plane' || gd.kind === 'translate') {
+                const dx = (it.x || 0) - (gd.snap.x || 0), dy = (it.y || 0) - (gd.snap.y || 0), dz = (it.z || 0) - (gd.snap.z || 0);
+                gd.multiSnaps.forEach(ms => {
+                  if (ms.type === 'projector' && ms.item.trussUid) ms.item.trussUid = null;
+                  const minZ = ms.type==='truss'?1.5:(ms.type==='observer'?0.8:(ms.type==='projector'?0.02:0));
+                  ms.item.x = Number((ms.x + dx).toFixed(2));
+                  ms.item.y = Number((ms.y + dy).toFixed(2));
+                  ms.item.z = Number(Math.max(minZ, ms.z + dz).toFixed(2));
+                  if (ms.type === 'surface') surfDirty = true;
+                });
+              } else if (gd.kind === 'rotate') {
+                const dYaw = (it.yawDeg || 0) - (gd.snap.yawDeg || 0);
+                const dPitch = (it.pitchDeg || 0) - (gd.snap.pitchDeg || 0);
+                const dRoll = (it.rollDeg || 0) - (gd.snap.rollDeg || 0);
+                gd.multiSnaps.forEach(ms => {
+                  if (ms.type !== 'observer' && ax === 'yaw') {
+                    let v = Math.round(ms.yawDeg + dYaw); while (v > 180) v -= 360; while (v < -180) v += 360;
+                    ms.item.yawDeg = v;
+                  }
+                  if ((ms.type === 'projector' || ms.type === 'surface') && ax === 'pitch') {
+                    ms.item.pitchDeg = Math.max(-90, Math.min(90, Number((ms.pitchDeg + dPitch).toFixed(1))));
+                  }
+                  if ((ms.type === 'projector' || ms.type === 'surface') && ax === 'roll') {
+                    ms.item.rollDeg = Math.max(-180, Math.min(180, Math.round(ms.rollDeg + dRoll)));
+                  }
+                  if (ms.type === 'surface') surfDirty = true;
+                });
+              }
+              if (surfDirty) rebuildCombinedMesh();
+            }
             updateScene(false); return;
           }
 
@@ -6176,10 +6436,14 @@
           if (wasLeftClean) {
             const pk = pickAt(mx, my, e.clientX, e.clientY);
             if (pk) {
-              state.selectedType=pk.type; state.selectedUid=pk.uid;
-              if ((!state.opticsPopOpen || (pk.type!=='projector' && pk.type!=='target')) && state.dockOpen && state.dockTab==='scene') setDockTab('insp');
+              if (e.shiftKey) {
+                toggleMultiSelect(pk.type, pk.uid);
+              } else {
+                selectSingle(pk.type, pk.uid);
+                if ((!state.opticsPopOpen || (pk.type!=='projector' && pk.type!=='target')) && state.dockOpen && state.dockTab==='scene') setDockTab('insp');
+              }
               updateScene(false);
-            } else { state.selectedType='env'; state.selectedUid=0; updateScene(false); }
+            } else if (!e.shiftKey) { selectSingle('env', 0); updateScene(false); }
           }
         });
         c.addEventListener('pointercancel', () => { downActive = false; mode = null; state.gizmoDrag = null; state.viewCubeDown = null; });
@@ -6986,6 +7250,12 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         syncFoldAllBtn();
       }
       document.querySelectorAll('.proj-subtab').forEach(b => b.addEventListener('click', () => setProjSubTab(b.dataset.ptab)));
+      if ($('btn-scene-fold-all')) $('btn-scene-fold-all').addEventListener('click', () => {
+        const list = Array.from(document.querySelectorAll('#dock-pane-scene details.scene-acc'));
+        const anyOpen = list.some(d => d.open);
+        list.forEach(d => { d.open = !anyOpen; });
+        $('btn-scene-fold-all').textContent = anyOpen ? '▸ 展開' : '▾ 收合';
+      });
       if ($('btn-insp-fold-all')) $('btn-insp-fold-all').addEventListener('click', () => {
         const accs = getVisibleInspectorAccordions();
         if (!accs.length) return;
@@ -7205,8 +7475,24 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (k === 'pitchDeg') v = Math.max(-90, Math.min(90, v));
         if (k === 'rollDeg' && state.selectedType === 'projector') v = Math.max(-90, Math.min(90, v));
         if (k === 'z') v = Math.max(state.selectedType==='truss' ? 1.5 : 0, v);
+        const delta = v - (it[k] || 0);
         it[k] = v;
-        if (state.selectedType==='surface') rebuildCombinedMesh();
+        let surfDirty = state.selectedType === 'surface';
+        const others = getSelectedRefs().filter(r => !(r.type === state.selectedType && r.uid === state.selectedUid) && !r.item.locked);
+        others.forEach(r => {
+          if (['x','y','z'].includes(k)) {
+            if (r.type === 'projector' && r.item.trussUid) r.item.trussUid = null;
+            const minZ = r.type==='truss'?1.5:(r.type==='observer'?0.8:(r.type==='projector'?0.02:0));
+            r.item[k] = Number((k === 'z' ? Math.max(minZ, (r.item[k] || 0) + delta) : ((r.item[k] || 0) + delta)).toFixed(3));
+          } else if (k === 'yawDeg' && r.type !== 'observer') {
+            let nv = (r.item.yawDeg || 0) + delta; while (nv > 180) nv -= 360; while (nv < -180) nv += 360;
+            r.item.yawDeg = Number(nv.toFixed(1));
+          } else if ((k === 'pitchDeg' || k === 'rollDeg') && (r.type === 'projector' || r.type === 'surface')) {
+            r.item[k] = Number(Math.max(-90, Math.min(90, (r.item[k] || 0) + delta)).toFixed(1));
+          }
+          if (r.type === 'surface') surfDirty = true;
+        });
+        if (surfDirty) rebuildCombinedMesh();
         updateScene(true); if (commit) pushHistory();
         return true;
       }
@@ -7490,6 +7776,78 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         $(id).addEventListener('change', () => { const s=selSf(); if(s && s.locked && LOCKED_SF_KEYS.has(k)) return; updateScene(true); pushHistory(); });
       });
       $('chk-sf-flip').addEventListener('change', e => { const s=selSf(); if(s){ s.flipNormals=e.target.checked; rebuildCombinedMesh(); updateScene(true); pushHistory(); } });
+
+      function loadImageFileToSurface(file, targetSf = null) {
+        if (!file) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const asp = Math.max(0.15, Math.min(8.0, (img.naturalWidth || 1600) / Math.max(1, img.naturalHeight || 900)));
+            let sf = targetSf;
+            if (!sf) {
+              const defH = 3.8;
+              const defW = Number(Math.max(0.5, defH * asp).toFixed(2));
+              const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || '貼圖牆面';
+              sf = makeSurface('wall', { name: `🖼 ${cleanName}`, w: defW, h: defH, d: 0.1, x: 0, y: 0, z: 0 });
+              state.surfaces.push(sf);
+              state.selectedType = 'surface'; state.selectedUid = sf.uid;
+              closeSurfaceModal();
+            }
+            sf.texAspect = asp;
+            sf.texName = `${img.naturalWidth}×${img.naturalHeight}`;
+            sf.texDataUrl = fr.result;
+            uploadSurfaceTexture(sf, img);
+            rebuildCombinedMesh(); updateScene(true); pushHistory();
+            showToast(`🖼 已載入貼圖「${file.name}」(${img.naturalWidth}×${img.naturalHeight} · ${sf.w.toFixed(2)}×${sf.h.toFixed(2)}m)`);
+          };
+          img.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      }
+      $('inp-surf-img-new').addEventListener('change', e => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (f) loadImageFileToSurface(f, null);
+      });
+      $('inp-surf-tex').addEventListener('change', e => {
+        const f = e.target.files[0]; e.target.value = '';
+        const sf = selSf();
+        if (f && sf) loadImageFileToSurface(f, sf);
+      });
+      $('btn-surf-tex-ratio').addEventListener('click', () => {
+        const sf = selSf(); if (!sf || !sf.texAspect) return;
+        if (sf.kind === 'floor') {
+          sf.w = Number(Math.max(0.2, sf.d * sf.texAspect).toFixed(2));
+        } else {
+          sf.w = Number(Math.max(0.2, sf.h * sf.texAspect).toFixed(2));
+        }
+        rebuildCombinedMesh(); updateScene(true); pushHistory();
+        showToast(`📐 已依貼圖原比例調整為 ${sf.w.toFixed(2)} × ${(sf.kind === 'floor' ? sf.d : sf.h).toFixed(2)} m`);
+      });
+      $('btn-surf-tex-flip').addEventListener('click', () => {
+        const sf = selSf(); if (!sf) return;
+        if (sf.kind === 'floor') {
+          sf.kind = 'wall';
+          sf.h = Number(Math.max(0.5, sf.d || 3.8).toFixed(2));
+          sf.d = 0.1; sf.x = 0; sf.z = 0;
+          showToast(`🧱 已切換為直立牆面 (${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m)`);
+        } else {
+          sf.kind = 'floor';
+          sf.d = Number(Math.max(0.5, sf.h || 4.0).toFixed(2));
+          sf.h = 0.05; sf.x = Number((sf.d * 0.5).toFixed(2)); sf.z = 0.01;
+          showToast(`🗺 已鋪平作地面平面圖 (${sf.w.toFixed(1)}×${sf.d.toFixed(1)}m)`);
+        }
+        rebuildCombinedMesh(); updateScene(true); pushHistory();
+      });
+      $('btn-surf-tex-clear').addEventListener('click', () => {
+        const sf = selSf(); if (!sf) return;
+        const tex = surfTextures.get(sf.uid);
+        if (tex && gl) gl.deleteTexture(tex);
+        surfTextures.delete(sf.uid);
+        sf.texDataUrl = null; sf.texName = null; sf.texAspect = null;
+        rebuildCombinedMesh(); updateScene(true); pushHistory();
+        showToast(`已移除「${sf.name}」的貼圖`);
+      });
 
       const selTr = () => state.trusses.find(x=>x.uid===state.selectedUid);
       $('btn-del-truss').addEventListener('click', deleteSelected);
