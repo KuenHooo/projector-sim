@@ -2085,7 +2085,7 @@
       const isReverseLens = (l) => !!(l && !isRotatableLens(l) && !isLShapeLens(l) && (l.reverseThrow === true || (l.reverseThrow !== false && l.trMax <= 0.42 && /反打|DLE03|ELPLX|NP44/i.test(`${l.id} ${l.name}`))));
       const isUstLens = (l) => !!(l && (l.trMax <= 0.45 || isReverseLens(l) || isRotatableLens(l) || isLShapeLens(l)));
       function getLensDims(lens, model) {
-        const d = getProjDims(model);
+        const d = getProjDimM(model);
         const maxDia = Math.max(0.05, Math.min(d.w, d.h) * 0.76);
         const rawDia = (lens && lens.diaM) ? lens.diaM : (model && model.interchangeable ? 0.13 : Math.min(0.085, maxDia));
         const rawLen = (lens && lens.lenM) ? lens.lenM : (model && model.interchangeable ? 0.19 : 0.045);
