@@ -388,6 +388,23 @@
                         <input id="rng-lens-head" type="range" min="0" max="360" step="5" value="0" />
                       </div>
                     </div>
+                    <div id="wrap-lshape-lens" class="hidden rounded-lg bg-amber-500/10 border border-amber-500/40 p-2 space-y-1.5 text-[11px]">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="text-amber-400 font-semibold">L型鏡頭方向 (機身不動)</span>
+                        <span id="val-lshape-dir" class="font-mono text-[10px] text-amber-300">向上 · 0°</span>
+                      </div>
+                      <div class="grid grid-cols-4 gap-1 text-[10px]">
+                        <button type="button" class="lshape-dir-btn py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 font-medium" data-ldeg="0" title="鏡頭向上打天花／高處 (0°)">向上</button>
+                        <button type="button" class="lshape-dir-btn py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 font-medium" data-ldeg="180" title="鏡頭向下打地面 (180°)">向下</button>
+                        <button type="button" class="lshape-dir-btn py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 font-medium" data-ldeg="270" title="鏡頭向左打側牆 (270°)">向左</button>
+                        <button type="button" class="lshape-dir-btn py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 font-medium" data-ldeg="90" title="鏡頭向右打側牆 (90°)">向右</button>
+                      </div>
+                      <div class="flex items-center gap-2 pt-0.5">
+                        <span class="text-[10px] text-[var(--muted-foreground)] shrink-0">自由角度</span>
+                        <input id="rng-lshape-deg" type="range" min="0" max="360" step="5" value="0" class="flex-1" />
+                        <span id="val-lshape-deg" class="font-mono text-[10px] w-8 text-right">0°</span>
+                      </div>
+                    </div>
                     <div class="flex justify-between items-center gap-2">
                       <span class="font-medium shrink-0 text-[11px]" title="鏡頭變焦 Zoom (投射比 Throw Ratio)">Zoom</span>
                       <input id="rng-insp-tr" type="range" min="0.5" max="2.0" step="0.005" class="flex-1" />
@@ -2364,18 +2381,19 @@
         const bw = dim.w * 0.5, bh = dim.h * 0.5, bd = dim.d * 0.5;
         const axes = getProjAxes(p);
         const isRot = isRotatableLens(lens);
+        const isLShape = isLShapeLens(lens);
         const isRev = isReverseLens(lens);
         const zDir = p.mount === 'ceiling' ? 1 : -1;
-        // Rotatable 2-axis lens (Fujifilm Z-series): p.x/y/z IS the stationary chassis center!
+        // Rotatable 2-axis & 90° L-shape lenses: p.x/y/z IS the stationary chassis center!
         // Normal lens: front lens is at p.x/y/z, chassis extends backward by dim.d (center at -bd*fwd).
         // Fixed reverse UST snorkel: chassis tucked forward (+bd+0.04) and offset vertically by bh+0.09.
-        const ctrOffset = isRot
+        const ctrOffset = (isRot || isLShape)
           ? [0, 0, 0]
           : (isRev
             ? v3.add(v3.scale(axes.fwd, bd + 0.04), v3.scale(axes.up, zDir * (bh + 0.09)))
             : v3.scale(axes.fwd, -bd));
         const halfZ = bd * Math.abs(axes.fwd[2]) + bw * Math.abs(axes.right[2]) + bh * Math.abs(axes.up[2]);
-        return { ...axes, dim, bw, bh, bd, isRot, isRev, zDir, ctrOffset, halfZ };
+        return { ...axes, dim, bw, bh, bd, isRot, isLShape, isRev, zDir, ctrOffset, halfZ };
       }
 
       function syncProjectorToTruss(p) {
@@ -2572,6 +2590,32 @@
           const exitPos = v3.add(elbowPos, v3.scale(optFwd, 0.075));
           pos = exitPos; fwd = optFwd; right = optRight; up = optUp;
           rotLensGeom = { bodyCtr: bodyPos, bodyFwd: spec.fwd, bodyRight: spec.right, bodyUp: spec.up, jointPos, elbowPos, exitPos, armAxis, armDeg, headDeg };
+        } else if (spec.isLShape) {
+          // 90° L-Shaped UST Lens (Panasonic ET-D3LEU101/LEW200, Barco TLD+ 90°, Christie ILS 0.37, DP 0.38):
+          // Chassis stays fixed at bodyPos=[p.x,p.y,p.z]; lens protrudes forward then bends 90° toward lShapeDeg (0=Up, 90=Right, 180=Down, 270=Left).
+          bodyPos = [p.x, p.y, p.z];
+          const defaultLDeg = p.mount === 'ceiling' ? 180 : 0;
+          const lDeg = (((p.lShapeDeg ?? defaultLDeg) % 360) + 360) % 360;
+          const lR = lDeg * Math.PI / 180;
+          const optFwd = v3.norm(v3.add(v3.scale(spec.up, Math.cos(lR)), v3.scale(spec.right, Math.sin(lR))));
+          let optRight, optUp;
+          if (Math.abs(Math.sin(lR)) > 0.707) {
+            // Left / Right side-wall throw: keep projected image upright
+            optUp = spec.up;
+            optRight = v3.norm(v3.cross(optFwd, optUp));
+          } else {
+            // Up / Down ceiling/floor throw: align projected width with chassis width
+            optRight = spec.right;
+            optUp = v3.norm(v3.cross(optRight, optFwd));
+          }
+          const ld = getLensDims(lens, model);
+          const armLen = Math.max(0.16, ld.protrudeM * 0.80);
+          const headLen = Math.max(0.14, ld.protrudeM * 0.65);
+          const jointPos = v3.add(bodyPos, v3.scale(spec.fwd, spec.bd - 0.015));
+          const elbowPos = v3.add(jointPos, v3.scale(spec.fwd, armLen));
+          const exitPos = v3.add(elbowPos, v3.scale(optFwd, headLen));
+          pos = exitPos; fwd = optFwd; right = optRight; up = optUp;
+          rotLensGeom = { isLShape: true, bodyCtr: bodyPos, bodyFwd: spec.fwd, bodyRight: spec.right, bodyUp: spec.up, jointPos, elbowPos, exitPos, lDeg, rB: Math.max(0.035, ld.diaM * 0.44) };
         }
 
         const zCam = v3.scale(fwd, -1);
@@ -3370,7 +3414,7 @@
           const ringCol   = [0.95, 0.78, 0.22, 0.94];
           const mirrorCol = [0.35, 0.85, 0.98, 0.96];
           const spec = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
-          if (s.rotLensGeom) {
+          if (s.rotLensGeom && !s.rotLensGeom.isLShape) {
             // Fujifilm Z-Series Articulated Two-Axial Rotatable Folded Lens!
             const rg = s.rotLensGeom;
             const pAxis1End = v3.add(rg.jointPos, v3.scale(rg.armAxis, 0.04));
@@ -3389,6 +3433,24 @@
             // Rotating Projection Head Cylinder + Cyan Optical Exit Pupil
             addTube(pHeadBack, rg.exitPos, 0.056, 10, barrelCol, true);
             addTube(pExitRing0, pExitRing1, 0.062, 10, mirrorCol, true);
+          } else if (s.rotLensGeom && s.rotLensGeom.isLShape) {
+            // 90° L-Shaped UST Lens: straight mount -> 90° swivel elbow -> exit head (exact beam origin!)
+            const rg = s.rotLensGeom;
+            const rB = rg.rB || 0.06;
+            const pMount0 = v3.add(rg.jointPos, v3.scale(rg.bodyFwd, -0.02));
+            const pElbowBack = v3.add(rg.elbowPos, v3.scale(rg.bodyFwd, 0.02));
+            const pHeadStart = v3.add(rg.elbowPos, v3.scale(s.fwd, -0.025));
+            const pSwivel0 = v3.add(rg.elbowPos, v3.scale(rg.bodyFwd, -0.055));
+            const pSwivel1 = v3.add(rg.elbowPos, v3.scale(rg.bodyFwd, -0.022));
+            const pExit0 = v3.add(rg.exitPos, v3.scale(s.fwd, -0.024));
+            const pExit1 = v3.add(rg.exitPos, v3.scale(s.fwd, 0.008));
+            // Bayonet collar + forward barrel
+            addTube(pMount0, pElbowBack, rB, 10, barrelCol, true);
+            // Gold 360° orientation collar near elbow
+            addTube(pSwivel0, pSwivel1, rB * 1.12, 10, ringCol, true);
+            // 90° turned projection head barrel + cyan exit glass right at rg.exitPos (= s.pos)
+            addTube(pHeadStart, rg.exitPos, rB * 1.04, 10, barrelCol, true);
+            addTube(pExit0, pExit1, rB * 1.14, 10, mirrorCol, true);
           } else if (isReverseLens(s.lens)) {
             const ld = getLensDims(s.lens, s.model);
             const rB = Math.max(0.032, ld.diaM * 0.42);
@@ -3406,24 +3468,6 @@
             addTube(pHeadBack, pHeadExit, rB * 1.04, 10, barrelCol, true);
             addTube(pl(-fwdLen, 0, oz * 0.36), pl(-fwdLen, 0, oz * 0.64), rB * 1.08, 10, ringCol, true);
             addTube(pl(-0.01, 0, 0), pl(0.03, 0, 0), rB * 1.12, 10, mirrorCol, true);
-          } else if (isLShapeLens(s.lens)) {
-            const ld = getLensDims(s.lens, s.model);
-            const rB = Math.max(0.035, ld.diaM * 0.42);
-            const zDir = s.p.mount === 'ceiling' ? -1 : 1;
-            const oz = zDir * (spec.bh * 0.72 + rB + 0.02);
-            const armLen = Math.max(0.16, ld.protrudeM * 0.85);
-            const headLen = Math.max(0.08, ld.protrudeM * 0.42);
-            const orig = s.pos;
-            const pl = (fx, ry, uz) => v3.add(orig, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
-            const pMount = pl(-0.02, 0, 0);
-            const pElbow = pl(armLen, 0, 0);
-            const pRise  = pl(armLen, 0, oz);
-            const pExit  = pl(armLen + headLen, 0, oz);
-            addTube(pMount, pElbow, rB, 10, barrelCol, true);
-            addTube(pElbow, pRise, rB * 0.92, 10, barrelCol, true);
-            addTube(pRise, pExit, rB * 1.04, 10, barrelCol, true);
-            addTube(pl(armLen, 0, oz * 0.42), pl(armLen, 0, oz * 0.68), rB * 1.08, 10, ringCol, true);
-            addTube(pl(armLen + headLen - 0.025, 0, oz), pl(armLen + headLen + 0.01, 0, oz), rB * 1.12, 10, mirrorCol, true);
           } else {
             // Standard Straight Lens Barrel scaled to real physical manufacturer diameter & protrusion!
             const ld = getLensDims(s.lens, s.model);
@@ -4505,7 +4549,7 @@
         {
           const visT = state.trusses.filter(t => t.visible);
           const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
-                       + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
+                       + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.lShapeDeg??''}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
                        + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
             lastRigSig = rigSig;
@@ -4623,8 +4667,8 @@
           const bf=[cr,cg,cb,isSel?0.85:0.65];
           pT(b0,b1,b2,bf); pT(b0,b2,b3,bf); pT(b3,b2,k2,bf); pT(b3,k2,k3,bf);
           if (rgB) {
-            // Optical path inside folded 2-axis lens: chassis -> Axis-1 hinge -> Axis-2 head -> exit pupil
-            pL(pl(bd*0.6, bw*0.56, 0), rgB.jointPos, [0.98, 0.85, 0.22, 0.95]);
+            // Optical path inside folded 2-axis / 90° L-shape lens: chassis -> mount/hinge -> elbow -> exit pupil
+            pL(rgB.isLShape ? pl(bd*0.5, 0, 0) : pl(bd*0.6, bw*0.56, 0), rgB.jointPos, [0.98, 0.85, 0.22, 0.95]);
             pL(rgB.jointPos, rgB.elbowPos, [0.98, 0.85, 0.22, 0.95]);
             pL(rgB.elbowPos, rgB.exitPos, [0.35, 0.92, 1.0, 0.98]);
           } else if (isRev) {
@@ -5766,6 +5810,21 @@
             document.querySelectorAll('.rot-lens-preset').forEach(b => { const on = b.dataset.rpreset === curPre; b.style.borderColor = on ? '#22d3ee' : ''; b.style.background = on ? 'rgba(34,211,238,0.18)' : ''; });
             document.querySelectorAll('.rot-arm-chip').forEach(b => { const on = parseInt(b.dataset.arm, 10) === aD; b.style.borderColor = on ? '#22d3ee' : ''; b.style.background = on ? 'rgba(34,211,238,0.18)' : ''; });
             document.querySelectorAll('.rot-head-chip').forEach(b => { const on = parseInt(b.dataset.head, 10) === hD; b.style.borderColor = on ? '#22d3ee' : ''; b.style.background = on ? 'rgba(34,211,238,0.18)' : ''; });
+          }
+          const isLShapeSel = isLShapeLens(l);
+          $('wrap-lshape-lens').classList.toggle('hidden', !isLShapeSel);
+          if (isLShapeSel) {
+            const defLD = p.mount === 'ceiling' ? 180 : 0;
+            const lD = Math.round((((p.lShapeDeg ?? defLD) % 360) + 360) % 360);
+            const lNames = { 0: '向上', 90: '向右', 180: '向下', 270: '向左' };
+            $('rng-lshape-deg').value = lD;
+            $('val-lshape-deg').textContent = `${lD}°`;
+            $('val-lshape-dir').textContent = `${lNames[lD] ? lNames[lD] + ' · ' : ''}${lD}°`;
+            document.querySelectorAll('.lshape-dir-btn').forEach(b => {
+              const on = parseInt(b.dataset.ldeg, 10) === lD;
+              b.style.borderColor = on ? '#f59e0b' : '';
+              b.style.background = on ? 'rgba(245,158,11,0.22)' : '';
+            });
           }
           const trR=$('rng-insp-tr'); trR.min=l.trMin; trR.max=l.trMax; trR.disabled=l.trMin===l.trMax; trR.value=p.tr;
           if (document.activeElement !== $('num-insp-tr')) $('num-insp-tr').value = p.tr.toFixed(3);
@@ -8833,6 +8892,26 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (key === 'floor') p.focusDist = Number(Math.max(0.5, Math.min(22, p.z)).toFixed(2));
         setRotLens(a.arm, a.head, true);
         showToast(`🔄 ${p.name} 鏡頭轉向「${ROT_LENS_LABELS[key]}」（機身唔郁 · 伸 ${a.arm}° · 頭 ${a.head}°）`);
+      }));
+
+      // 90° L-Shaped Lens Head Direction controls (Up / Down / Left / Right + 0-360°)
+      function setLShapeDeg(deg, commit) {
+        const p = selP(); if (!p) return;
+        const l = getLens(getProjModel(p.modelId), p.lensId);
+        if (!isLShapeLens(l)) return;
+        p.lShapeDeg = ((Math.round(deg) % 360) + 360) % 360;
+        p.lockTarget = false;
+        updateScene(true);
+        if (commit) pushHistory();
+      }
+      $('rng-lshape-deg').addEventListener('input', e => setLShapeDeg(parseFloat(e.target.value), false));
+      $('rng-lshape-deg').addEventListener('change', e => setLShapeDeg(parseFloat(e.target.value), true));
+      document.querySelectorAll('.lshape-dir-btn').forEach(b => b.addEventListener('click', () => {
+        const deg = parseInt(b.dataset.ldeg, 10);
+        const names = { 0: '向上', 90: '向右', 180: '向下', 270: '向左' };
+        setLShapeDeg(deg, true);
+        const p = selP();
+        if (p) showToast(`L型鏡頭轉向「${names[deg] || deg + '°'}」（機身不動）`);
       }));
 
       $('chk-beam-clip').addEventListener('change', e => {
