@@ -771,8 +771,19 @@
                       ⬆ 載入 JPG/PNG<input id="inp-surf-tex" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
                     </label>
                     <button id="btn-surf-tex-ratio" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="跟圖片原比例自動調整尺寸">📐 跟圖比例</button>
-                    <button id="btn-surf-tex-flip" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="一鍵切換直立牆面 / 地面平面圖">🗺 鋪地/立牆</button>
+                    <button id="btn-surf-tex-flip" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="一鍵切換直立牆面 / 地面平面圖">鋪平地面</button>
                     <button id="btn-surf-tex-clear" type="button" class="hidden px-1.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:text-[var(--error)] text-[10.5px]" title="移除貼圖">✕</button>
+                  </div>
+                  <div id="wrap-sf-tex-scale" class="hidden space-y-1 pt-1 border-t border-[var(--border)]/60">
+                    <div class="flex items-center justify-between gap-1 text-[10.5px]">
+                      <span class="text-[var(--muted-foreground)]">貼圖縮放 Scale (不影響高度)</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <input id="num-sf-tex-sc" type="number" step="0.05" min="0.1" max="10" value="1.00" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none text-[11px]" />
+                        <span class="text-[var(--muted-foreground)]">×</span>
+                        <button id="btn-sf-tex-sc-reset" type="button" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]" title="重設為 1.00×">1:1</button>
+                      </div>
+                    </div>
+                    <input id="rng-sf-tex-sc" type="range" min="0.2" max="4.0" step="0.05" value="1.0" />
                   </div>
                 </div>
               </div>
@@ -1261,8 +1272,17 @@
           <div class="text-sm font-semibold text-amber-400">🚧 障礙物 Prop (遮擋不投影)</div><div class="text-[var(--muted-foreground)]">唔受投影，但會擋住投影光柱同喺牆面投出真實陰影</div>
         </button>
         <label class="rounded-xl bg-[var(--background)] border border-dashed border-emerald-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
-          <div class="text-sm font-semibold text-emerald-400">🖼 匯入 JPG / PNG 貼圖表面</div>
-          <div class="text-[var(--muted-foreground)]">按圖片原比例自動畫出 3D 牆面或平面圖底圖</div>
+          <div class="text-sm font-semibold text-emerald-400">匯入地面平面圖 Floor Mark (貼地下)</div>
+          <div class="text-[var(--muted-foreground)]">JPG / PNG 直接鋪平貼地做 Floor Mark 畫野，可自由縮放不改高度</div>
+          <input id="inp-surf-floorplan-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </label>
+        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="floormark">
+          <div class="text-sm font-semibold text-amber-400">預設 Floor Mark 標記底圖 (貼地下)</div>
+          <div class="text-[var(--muted-foreground)]">內置 1m 標尺格線、中軸線與舞台標記貼地，方便即場擺位</div>
+        </button>
+        <label class="rounded-xl bg-[var(--background)] border border-dashed border-sky-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
+          <div class="text-sm font-semibold text-sky-400">匯入 JPG / PNG 貼圖牆面</div>
+          <div class="text-[var(--muted-foreground)]">按圖片原比例自動畫出直立 3D 牆面，亦可一鍵鋪地</div>
           <input id="inp-surf-img-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
         </label>
         <label class="rounded-xl bg-[var(--background)] border border-dashed border-[var(--primary)] hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
@@ -2764,7 +2784,7 @@
 
         uniform int uSurfaceType, uProjCount, uSelectedIdx, uMode, uFocusMode, uUseShadows, uHasSurfTex;
         uniform vec4 uLedInfo;
-        uniform float uGain, uMaxNits, uMaxLux, uMaxPx;
+        uniform float uGain, uMaxNits, uMaxLux, uMaxPx, uSurfTexScale;
         uniform vec3 uBaseColor, uObsPos;
 
         uniform mat4 uProjVP[6];
@@ -2823,12 +2843,15 @@
             fragColor = vec4(col, 1.0); return;
           }
 
+          vec2 sTexUV = (vec2(vUV.x, 1.0 - vUV.y) - 0.5) / max(0.05, uSurfTexScale) + 0.5;
+          bool inTexBounds = sTexUV.x >= 0.0 && sTexUV.x <= 1.0 && sTexUV.y >= 0.0 && sTexUV.y <= 1.0;
+
           if (uSurfaceType == 2) {
             // Unprojected Prop / Obstacle surface: optional imported JPG/PNG texture, or matte charcoal hatch
             vec3 pL1 = normalize(vec3(0.65, 0.35, 0.85)), pL2 = normalize(vec3(-0.4, -0.6, 0.5));
             float sh = 0.62 + 0.28 * max(dot(N, pL1), 0.0) + 0.12 * max(dot(N, pL2), 0.0);
-            if (uHasSurfTex == 1) {
-              vec3 tc = texture(uSurfTex, vec2(vUV.x, 1.0 - vUV.y)).rgb;
+            if (uHasSurfTex == 1 && inTexBounds) {
+              vec3 tc = texture(uSurfTex, sTexUV).rgb;
               fragColor = vec4(tc * (0.78 + 0.22 * sh), 1.0); return;
             }
             float stripe = step(0.86, fract((vPos.x + vPos.y + vPos.z) * 2.5)) * 0.05;
@@ -2838,8 +2861,8 @@
 
           vec3 L1=normalize(vec3(0.65,0.35,0.85)), L2=normalize(vec3(-0.4,-0.6,0.5));
           float baseLit = 0.68 + 0.24*max(dot(N,L1),0.0) + 0.12*max(dot(N,L2),0.0);
-          vec3 baseSurf = (uHasSurfTex == 1)
-            ? texture(uSurfTex, vec2(vUV.x, 1.0 - vUV.y)).rgb * (0.82 + 0.18 * baseLit)
+          vec3 baseSurf = (uHasSurfTex == 1 && inTexBounds)
+            ? texture(uSurfTex, sTexUV).rgb * (0.82 + 0.18 * baseLit)
             : (uBaseColor * baseLit);
           float totalLux=0.0, maxPxCm=0.0, bestBlurPx=999.0, selBlurPx=-1.0;
           int hitCount=0, shadowCount=0; vec3 accumColor=vec3(0.0);
@@ -4378,7 +4401,9 @@
           gl.uniform4fv(gl.getUniformLocation(progMain,'uMirrorUp[0]'), mUpArr);
 
           const uHasTexLoc = gl.getUniformLocation(progMain, 'uHasSurfTex');
+          const uTexScLoc = gl.getUniformLocation(progMain, 'uSurfTexScale');
           gl.uniform1i(gl.getUniformLocation(progMain, 'uSurfTex'), 7);
+          gl.uniform1f(uTexScLoc, 1.0);
           const drawSliced = (vao, slices, totalVerts, surfType) => {
             if (totalVerts <= 0) return;
             gl.uniform1i(gl.getUniformLocation(progMain, 'uSurfaceType'), surfType);
@@ -4391,14 +4416,17 @@
               for (const sl of slices) {
                 const tex = surfTextures.get(sl.uid);
                 if (tex) {
+                  const sfObj = state.surfaces.find(x => x.uid === sl.uid);
                   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tex);
                   gl.uniform1i(uHasTexLoc, 1);
+                  gl.uniform1f(uTexScLoc, (sfObj && sfObj.kind !== 'floor' && sfObj.texScale) ? sfObj.texScale : 1.0);
                 } else {
                   gl.uniform1i(uHasTexLoc, 0);
                 }
                 gl.drawArrays(gl.TRIANGLES, sl.start, sl.count);
               }
               gl.uniform1i(uHasTexLoc, 0);
+              gl.uniform1f(uTexScLoc, 1.0);
             }
           };
           drawSliced(stageVAO, stageSlices, stageVertCount, 0);
@@ -5523,8 +5551,14 @@
           $('val-sf-tex').textContent = hasTex ? (sf.texName || '已載入貼圖') : '無貼圖';
           $('btn-surf-tex-ratio').classList.toggle('hidden', !hasTex);
           $('btn-surf-tex-flip').classList.toggle('hidden', !hasTex || !['wall','floor'].includes(sf.kind));
-          $('btn-surf-tex-flip').textContent = sf.kind === 'floor' ? '🧱 立做牆面' : '🗺 鋪平地面';
+          $('btn-surf-tex-flip').textContent = sf.kind === 'floor' ? '立做牆面' : '鋪平貼地';
           $('btn-surf-tex-clear').classList.toggle('hidden', !hasTex);
+          $('wrap-sf-tex-scale').classList.toggle('hidden', !hasTex);
+          if (hasTex) {
+            const tsc = Number((sf.texScale || 1.0).toFixed(2));
+            $('rng-sf-tex-sc').value = Math.max(0.2, Math.min(4.0, tsc));
+            if (document.activeElement !== $('num-sf-tex-sc')) $('num-sf-tex-sc').value = tsc.toFixed(2);
+          }
           const selSfT = $('sel-sf-truss');
           selSfT.innerHTML = `<option value="">未掛載（自由擺放）</option>` + state.trusses.map(t => `<option value="${t.uid}">${t.name} (${getTrussProfile(t.profile).short} · ${t.span}m · Y${t.z.toFixed(1)}m)</option>`).join('');
           selSfT.value = sf.trussUid ? String(sf.trussUid) : '';
@@ -6737,7 +6771,46 @@
       function openSurfaceModal() { closeCtxMenu(); $('modal-surf-lib').classList.remove('hidden'); $('modal-surf-lib').classList.add('flex'); }
       function closeSurfaceModal() { $('modal-surf-lib').classList.add('hidden'); $('modal-surf-lib').classList.remove('flex'); }
 
+      function createFloorMarkCanvas(wM = 10, dM = 8) {
+        const c = document.createElement('canvas');
+        c.width = 1600; c.height = Math.round(1600 * (dM / wM));
+        const ctx = c.getContext('2d'), W = c.width, H = c.height;
+        ctx.fillStyle = '#1c222d'; ctx.fillRect(0, 0, W, H);
+        const pxX = W / wM, pxY = H / dM;
+        ctx.strokeStyle = 'rgba(148,163,184,0.14)'; ctx.lineWidth = 1;
+        for (let x = 0; x <= wM + 0.01; x += 0.5) { ctx.beginPath(); ctx.moveTo(x*pxX, 0); ctx.lineTo(x*pxX, H); ctx.stroke(); }
+        for (let y = 0; y <= dM + 0.01; y += 0.5) { ctx.beginPath(); ctx.moveTo(0, y*pxY); ctx.lineTo(W, y*pxY); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(148,163,184,0.34)'; ctx.lineWidth = 2;
+        for (let x = 0; x <= wM + 0.01; x += 1) { ctx.beginPath(); ctx.moveTo(x*pxX, 0); ctx.lineTo(x*pxX, H); ctx.stroke(); }
+        for (let y = 0; y <= dM + 0.01; y += 1) { ctx.beginPath(); ctx.moveTo(0, y*pxY); ctx.lineTo(W, y*pxY); ctx.stroke(); }
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W-6, H-6);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([16, 10]);
+        ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 26px ui-monospace, monospace'; ctx.textAlign = 'center';
+        for (let m = -Math.floor(wM/2); m <= Math.floor(wM/2); m++) {
+          const x = (m + wM/2) * pxX;
+          if (x > 30 && x < W - 30) ctx.fillText(`${m}m`, x, 36);
+        }
+        ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 34px system-ui, sans-serif';
+        ctx.fillText(`FLOOR MARK · ${wM}m × ${dM}m (CENTER LINE)`, W/2, H - 24);
+        return c;
+      }
       function addSurfaceKind(kind) {
+        if (kind === 'floormark') {
+          const wM = 10.0, dM = 8.0;
+          const sf = makeSurface('floor', { name: 'Floor Mark 底圖', w: wM, h: 0.05, d: dM, x: dM * 0.5, y: 0, z: 0.005 });
+          sf.texAspect = wM / dM; sf.texScale = 1.0; sf.texBaseW = wM; sf.texBaseD = dM;
+          sf.texName = 'Floor Mark 1m 格線';
+          const c = createFloorMarkCanvas(wM, dM);
+          sf.texDataUrl = c.toDataURL('image/png');
+          uploadSurfaceTexture(sf, c);
+          state.surfaces.push(sf); state.selectedType = 'surface'; state.selectedUid = sf.uid;
+          closeSurfaceModal(); closeCtxMenu(); rebuildCombinedMesh(); updateScene(true); pushHistory();
+          showToast('已加入預設 Floor Mark 貼地底圖 (10×8m，可自由縮放不改高度)');
+          return;
+        }
         const sf = makeSurface(kind);
         state.surfaces.push(sf); state.selectedType='surface'; state.selectedUid=sf.uid;
         closeSurfaceModal(); closeCtxMenu(); rebuildCombinedMesh(); updateScene(true); pushHistory();
@@ -7848,6 +7921,15 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
             const fac = Math.max(0.05, v);
             if (sf.kind === 'obj') {
               sf.scale = Number(fac.toFixed(3));
+            } else if (sf.kind === 'floor') {
+              const b = baseSnap || { w: sf.w, h: sf.h, d: sf.d };
+              sf.w = Number(Math.max(0.1, b.w * fac).toFixed(2));
+              sf.d = Number(Math.max(0.1, b.d * fac).toFixed(2));
+              if (sf.texBaseW) sf.texScale = Number((sf.w / sf.texBaseW).toFixed(2));
+              if (!baseSnap && commit) {
+                inp.value = '1';
+                showToast(`已縮放地面貼圖 ${fac.toFixed(2)}× (${sf.w.toFixed(1)}×${sf.d.toFixed(1)}m · 高度不變)`);
+              }
             } else {
               const b = baseSnap || { w: sf.w, h: sf.h, d: sf.d };
               sf.w = Number(Math.max(0.1, b.w * fac).toFixed(2));
@@ -7855,7 +7937,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
               sf.d = Number(Math.max(0.1, b.d * fac).toFixed(2));
               if (!baseSnap && commit) {
                 inp.value = '1';
-                showToast(`📐 已等比縮放 ${fac.toFixed(2)}× (${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m)`);
+                showToast(`已等比縮放 ${fac.toFixed(2)}× (${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m)`);
               }
             }
           } else {
@@ -8035,7 +8117,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       });
       $('chk-sf-flip').addEventListener('change', e => { const s=selSf(); if(s){ s.flipNormals=e.target.checked; rebuildCombinedMesh(); updateScene(true); pushHistory(); } });
 
-      function loadImageFileToSurface(file, targetSf = null) {
+      function loadImageFileToSurface(file, targetSf = null, asFloorPlan = false) {
         if (!file) return;
         const fr = new FileReader();
         fr.onload = () => {
@@ -8044,56 +8126,92 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
             const asp = Math.max(0.15, Math.min(8.0, (img.naturalWidth || 1600) / Math.max(1, img.naturalHeight || 900)));
             let sf = targetSf;
             if (!sf) {
-              const defH = 3.8;
-              const defW = Number(Math.max(0.5, defH * asp).toFixed(2));
-              const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || '貼圖牆面';
-              sf = makeSurface('wall', { name: `🖼 ${cleanName}`, w: defW, h: defH, d: 0.1, x: 0, y: 0, z: 0 });
+              const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || (asFloorPlan ? 'Floor Mark' : '貼圖牆面');
+              if (asFloorPlan) {
+                const defW = 10.0;
+                const defD = Number(Math.max(0.5, defW / asp).toFixed(2));
+                sf = makeSurface('floor', { name: `Floor: ${cleanName}`, w: defW, h: 0.05, d: defD, x: Number((defD * 0.5).toFixed(2)), y: 0, z: 0.005 });
+              } else {
+                const defH = 3.8;
+                const defW = Number(Math.max(0.5, defH * asp).toFixed(2));
+                sf = makeSurface('wall', { name: cleanName, w: defW, h: defH, d: 0.1, x: 0, y: 0, z: 0 });
+              }
               state.surfaces.push(sf);
               state.selectedType = 'surface'; state.selectedUid = sf.uid;
               closeSurfaceModal();
             }
             sf.texAspect = asp;
+            sf.texScale = 1.0;
+            sf.texBaseW = sf.w;
+            sf.texBaseD = sf.d;
             sf.texName = `${img.naturalWidth}×${img.naturalHeight}`;
             sf.texDataUrl = fr.result;
             uploadSurfaceTexture(sf, img);
             rebuildCombinedMesh(); updateScene(true); pushHistory();
-            showToast(`🖼 已載入貼圖「${file.name}」(${img.naturalWidth}×${img.naturalHeight} · ${sf.w.toFixed(2)}×${sf.h.toFixed(2)}m)`);
+            const dimTxt = sf.kind === 'floor' ? `${sf.w.toFixed(2)}×${sf.d.toFixed(2)}m 貼地` : `${sf.w.toFixed(2)}×${sf.h.toFixed(2)}m`;
+            showToast(`已載入貼圖「${file.name}」(${img.naturalWidth}×${img.naturalHeight} · ${dimTxt})`);
           };
           img.src = fr.result;
         };
         fr.readAsDataURL(file);
       }
+      $('inp-surf-floorplan-new').addEventListener('change', e => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (f) loadImageFileToSurface(f, null, true);
+      });
       $('inp-surf-img-new').addEventListener('change', e => {
         const f = e.target.files[0]; e.target.value = '';
-        if (f) loadImageFileToSurface(f, null);
+        if (f) loadImageFileToSurface(f, null, false);
       });
       $('inp-surf-tex').addEventListener('change', e => {
         const f = e.target.files[0]; e.target.value = '';
         const sf = selSf();
-        if (f && sf) loadImageFileToSurface(f, sf);
+        if (f && sf) loadImageFileToSurface(f, sf, sf.kind === 'floor');
       });
+      function applySurfaceTexScale(sc, commit = false) {
+        const sf = selSf(); if (!sf || !surfTextures.has(sf.uid) || isNaN(sc)) return;
+        if (sf.locked) { if (commit) showToast(`「${sf.name}」已鎖定，請先解鎖`); updateScene(false); return; }
+        const val = Number(Math.max(0.1, Math.min(10, sc)).toFixed(2));
+        sf.texScale = val;
+        if (sf.kind === 'floor') {
+          if (!sf.texBaseW) sf.texBaseW = sf.w;
+          if (!sf.texBaseD) sf.texBaseD = sf.d;
+          sf.w = Number(Math.max(0.2, sf.texBaseW * val).toFixed(2));
+          sf.d = Number(Math.max(0.2, sf.texBaseD * val).toFixed(2));
+          rebuildCombinedMesh();
+        }
+        updateScene(commit);
+        if (commit) pushHistory();
+      }
+      $('rng-sf-tex-sc').addEventListener('input', e => applySurfaceTexScale(parseFloat(e.target.value), false));
+      $('rng-sf-tex-sc').addEventListener('change', e => applySurfaceTexScale(parseFloat(e.target.value), true));
+      $('num-sf-tex-sc').addEventListener('change', e => applySurfaceTexScale(parseFloat(e.target.value), true));
+      $('btn-sf-tex-sc-reset').addEventListener('click', () => { applySurfaceTexScale(1.0, true); showToast('貼圖縮放已重設為 1.00×'); });
       $('btn-surf-tex-ratio').addEventListener('click', () => {
         const sf = selSf(); if (!sf || !sf.texAspect) return;
         if (sf.kind === 'floor') {
           sf.w = Number(Math.max(0.2, sf.d * sf.texAspect).toFixed(2));
+          sf.texBaseW = sf.w; sf.texBaseD = sf.d; sf.texScale = 1.0;
         } else {
           sf.w = Number(Math.max(0.2, sf.h * sf.texAspect).toFixed(2));
         }
         rebuildCombinedMesh(); updateScene(true); pushHistory();
-        showToast(`📐 已依貼圖原比例調整為 ${sf.w.toFixed(2)} × ${(sf.kind === 'floor' ? sf.d : sf.h).toFixed(2)} m`);
+        showToast(`已依貼圖原比例調整為 ${sf.w.toFixed(2)} × ${(sf.kind === 'floor' ? sf.d : sf.h).toFixed(2)} m`);
       });
       $('btn-surf-tex-flip').addEventListener('click', () => {
         const sf = selSf(); if (!sf) return;
         if (sf.kind === 'floor') {
           sf.kind = 'wall';
           sf.h = Number(Math.max(0.5, sf.d || 3.8).toFixed(2));
-          sf.d = 0.1; sf.x = 0; sf.z = 0;
-          showToast(`🧱 已切換為直立牆面 (${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m)`);
+          sf.d = 0.1; sf.x = 0; sf.z = 0; sf.pitchDeg = 0; sf.rollDeg = 0;
+          sf.texScale = 1.0;
+          showToast(`已切換為直立牆面 (${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m)`);
         } else {
           sf.kind = 'floor';
           sf.d = Number(Math.max(0.5, sf.h || 4.0).toFixed(2));
-          sf.h = 0.05; sf.x = Number((sf.d * 0.5).toFixed(2)); sf.z = 0.01;
-          showToast(`🗺 已鋪平作地面平面圖 (${sf.w.toFixed(1)}×${sf.d.toFixed(1)}m)`);
+          sf.h = 0.05; sf.x = Number((sf.d * 0.5).toFixed(2)); sf.z = 0.005; sf.pitchDeg = 0; sf.rollDeg = 0;
+          sf.texBaseW = sf.w; sf.texBaseD = sf.d; sf.texScale = 1.0;
+          showToast(`已鋪平貼地作 Floor Mark (${sf.w.toFixed(1)}×${sf.d.toFixed(1)}m)`);
         }
         rebuildCombinedMesh(); updateScene(true); pushHistory();
       });
@@ -8102,7 +8220,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const tex = surfTextures.get(sf.uid);
         if (tex && gl) gl.deleteTexture(tex);
         surfTextures.delete(sf.uid);
-        sf.texDataUrl = null; sf.texName = null; sf.texAspect = null;
+        sf.texDataUrl = null; sf.texName = null; sf.texAspect = null; sf.texScale = 1.0;
         rebuildCombinedMesh(); updateScene(true); pushHistory();
         showToast(`已移除「${sf.name}」的貼圖`);
       });
