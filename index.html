@@ -500,17 +500,7 @@
                       <div><div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">對焦距</span><span id="val-insp-focus" class="font-mono">5.0m</span></div><input id="rng-insp-focus" type="range" min="0.5" max="22" step="0.1" /></div>
                       <div><div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">光圈</span><span id="val-insp-fnum" class="font-mono">f/2.0</span></div><input id="rng-insp-fnum" type="range" min="1.6" max="3.2" step="0.1" /></div>
                     </div>
-                    <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/70">
-                      <div class="grid grid-cols-2 gap-1.5 items-center">
-                        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5" title="正投 Front / 背投 Rear（背投自動水平鏡像並穿透背投幕顯示）">
-                          <button id="btn-pmode-front" type="button" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">Front 正投</button>
-                          <button id="btn-pmode-rear" type="button" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">Rear 背投</button>
-                        </div>
-                        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5" title="地面/桌面正放 Floor / 天花吊頂 Ceiling">
-                          <button id="btn-mount-table" type="button" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">Floor 正放</button>
-                          <button id="btn-mount-ceil" type="button" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">Ceiling 吊裝</button>
-                        </div>
-                      </div>
+                    <div class="pt-1 border-t border-[var(--border)]/70">
                       <div class="inline-flex w-full rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
                         <button id="btn-ori-land" type="button" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">橫屏 Landscape</button>
                         <button id="btn-ori-port" type="button" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">豎屏 Portrait 90°</button>
@@ -717,6 +707,16 @@
                 <input id="inp-sel-name" type="text" maxlength="40" placeholder="物件名稱…" class="w-full min-w-0 bg-transparent outline-none font-medium text-[var(--foreground)]" title="直接改名 (按 Enter 套用，快捷鍵 F2)" />
               </label>
               <button id="btn-lock-pos" type="button" class="shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors" title="鎖定位置 (防止誤拖、誤移或誤刪)">🔓 自由</button>
+            </div>
+            <div id="npanel-proj-mode" class="hidden grid grid-cols-2 gap-1 text-[10px]">
+              <div class="inline-flex rounded bg-[var(--card)] border border-[var(--border)] p-0.5" title="正投 Front / 背投 Rear（背投自動水平鏡像並穿透背投幕顯示）">
+                <button id="btn-pmode-front" type="button" class="btn-active flex-1 py-0.5 px-1 rounded font-medium leading-tight" data-active="true">Front 正投</button>
+                <button id="btn-pmode-rear" type="button" class="btn-active flex-1 py-0.5 px-1 rounded font-medium leading-tight text-[var(--muted-foreground)]" data-active="false">Rear 背投</button>
+              </div>
+              <div class="inline-flex rounded bg-[var(--card)] border border-[var(--border)] p-0.5" title="地面/桌面正放 Floor / 天花吊頂 Ceiling">
+                <button id="btn-mount-table" type="button" class="btn-active flex-1 py-0.5 px-1 rounded font-medium leading-tight" data-active="true">Floor 正放</button>
+                <button id="btn-mount-ceil" type="button" class="btn-active flex-1 py-0.5 px-1 rounded font-medium leading-tight text-[var(--muted-foreground)]" data-active="false">Ceiling 吊裝</button>
+              </div>
             </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
@@ -3770,7 +3770,7 @@
           trussUid: defTruss, clampPos: ov.clampPos ?? 0, clampFwd: ov.clampFwd ?? 0, dropM: ov.dropM ?? 0.35, topRiserM: ov.topRiserM ?? 0, useCradle: ov.useCradle ?? false, hangSide: ov.hangSide || 'under',
           x: ov.x ?? 4.8, y: ov.y ?? 0, z: ov.z ?? 3.0,
           pitchDeg: ov.pitchDeg ?? 0, yawDeg: ov.yawDeg ?? 0, rollDeg: ov.rollDeg ?? 0,
-          mount: ov.mount || 'ceiling', projMode: ov.projMode || 'front', dimming: ov.dimming ?? 100,
+          mount: ov.mount || 'table', projMode: ov.projMode || 'front', dimming: ov.dimming ?? 100,
           focusDist: ov.focusDist ?? 5.0, fNum: ov.fNum ?? (l.fNum || 2.0),
           lockTarget: ov.lockTarget ?? false, target: ov.target || null,
           lensArmDeg: ov.lensArmDeg ?? 90, lensHeadDeg: ov.lensHeadDeg ?? 0,
@@ -6008,6 +6008,8 @@
         const np = $('npanel-transform');
         if (selIt) {
           np.classList.remove('hidden');
+          const pmRow = $('npanel-proj-mode');
+          if (pmRow) pmRow.classList.toggle('hidden', !(state.selectedType === 'projector' || state.selectedType === 'target'));
           const nameInp = $('inp-sel-name');
           if (document.activeElement !== nameInp) nameInp.value = selIt.name || '';
           const locked = !!selIt.locked;
@@ -7257,7 +7259,7 @@
               if (state.projectors.length >= MAX_PROJ) { showToast(`最多同時模擬 ${MAX_PROJ} 台投影機`); return; }
               const cy = ((state.projectors.length % 2 ? 1 : -1) * Math.ceil(state.projectors.length / 2) * 1.5);
               const dlPick = getLens(m, m.defaultLens), nowRev = isReverseLens(dlPick);
-              const inst = makeProj(m.id, { colorIdx: state.projectors.length % MAX_PROJ, clampPos: cy, y: cy, ...(nowRev ? { trussUid: null, mount: m.id === 'his-px3pro' ? 'table' : 'ceiling' } : {}) });
+              const inst = makeProj(m.id, { colorIdx: state.projectors.length % MAX_PROJ, clampPos: cy, y: cy, ...(nowRev ? { trussUid: null, mount: 'table' } : {}) });
               state.projectors.push(inst); state.selectedType = 'projector'; state.selectedUid = inst.uid;
               if (nowRev) { const d = positionProjectorForReverseThrow(inst, dlPick, false); showToast(`↩ 已加入超短焦反打機型 ${m.model}，自動放於反打位 (${fmtLen(d)})`); }
             }
