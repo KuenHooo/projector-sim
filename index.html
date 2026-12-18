@@ -483,14 +483,20 @@
                       <div><div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">對焦距</span><span id="val-insp-focus" class="font-mono">5.0m</span></div><input id="rng-insp-focus" type="range" min="0.5" max="22" step="0.1" /></div>
                       <div><div class="flex justify-between text-[11px]"><span class="text-[var(--muted-foreground)]">光圈</span><span id="val-insp-fnum" class="font-mono">f/2.0</span></div><input id="rng-insp-fnum" type="range" min="1.6" max="3.2" step="0.1" /></div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 items-center pt-1 border-t border-[var(--border)]/70">
-                      <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
-                        <button id="btn-mount-ceil" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">吊裝</button>
-                        <button id="btn-mount-table" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">桌面</button>
+                    <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/70">
+                      <div class="grid grid-cols-2 gap-1.5 items-center">
+                        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5" title="正投 Front / 背投 Rear（背投自動水平鏡像並穿透背投幕顯示）">
+                          <button id="btn-pmode-front" type="button" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">Front 正投</button>
+                          <button id="btn-pmode-rear" type="button" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">Rear 背投</button>
+                        </div>
+                        <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5" title="地面/桌面正放 Floor / 天花吊頂 Ceiling">
+                          <button id="btn-mount-table" type="button" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">Floor 正放</button>
+                          <button id="btn-mount-ceil" type="button" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">Ceiling 吊裝</button>
+                        </div>
                       </div>
-                      <div class="inline-flex rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
-                        <button id="btn-ori-land" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">橫屏</button>
-                        <button id="btn-ori-port" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">豎 90°</button>
+                      <div class="inline-flex w-full rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
+                        <button id="btn-ori-land" type="button" class="btn-active flex-1 py-1 rounded font-medium" data-active="true">橫屏 Landscape</button>
+                        <button id="btn-ori-port" type="button" class="btn-active flex-1 py-1 rounded font-medium text-[var(--muted-foreground)]" data-active="false">豎屏 Portrait 90°</button>
                       </div>
                     </div>
                     <div class="grid grid-cols-[1fr_86px] gap-1.5 items-center">
@@ -1234,7 +1240,13 @@
           <div class="text-sm font-semibold">建築立面 3D Facade</div><div class="text-[var(--muted-foreground)]">帶立柱、挑簷與凹牆，測試遮擋陰影</div>
         </button>
         <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="box">
-          <div class="text-sm font-semibold">3D 立方展體 / 柱體</div><div class="text-[var(--muted-foreground)]">可作立體投影雕塑、展台或遮擋障礙物</div>
+          <div class="text-sm font-semibold">立方體 Cube</div><div class="text-[var(--muted-foreground)]">正方體／長方體展台，可投影或設為障礙物</div>
+        </button>
+        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="sphere">
+          <div class="text-sm font-semibold">球體 Sphere (波)</div><div class="text-[var(--muted-foreground)]">360° 球面投影球／懸吊波體，支援多機球幕映射</div>
+        </button>
+        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="cylinder">
+          <div class="text-sm font-semibold">圓柱體 Cylinder (直柱)</div><div class="text-[var(--muted-foreground)]">場館圓柱／立柱投影或遮擋柱體</div>
         </button>
         <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="stage">
           <div class="text-sm font-semibold">舞台地台 Stage Deck</div><div class="text-[var(--muted-foreground)]">標準展演舞台台階與地台面</div>
@@ -1539,153 +1551,188 @@
       // 1. 129-MODEL PROJECTOR, 16-FAMILY LENS & 7-MODEL LED LIBRARIES
       // =========================================================================
       const LENS_FAMILIES = {
+        // Panasonic 3-Chip DLP ET-D3LE (Official PT-RQ50K / RQ45K / RQ35K / RQ25K / RZ21K)
         panasonic_d3le: [
-          { id: 'ET-D3LEU101', name: 'ET-D3LEU101 (UST 0.37:1 · L型鏡)', trMin: 0.37, trMax: 0.37, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true },
-          { id: 'ET-D3LEW200', name: 'ET-D3LEW200 (0.65–0.85:1 · L型鏡)', trMin: 0.65, trMax: 0.85, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true },
-          { id: 'ET-D3LEW50',  name: 'ET-D3LEW50 (0.70:1 Fixed · 無位移)', trMin: 0.70, trMax: 0.70, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LEW300', name: 'ET-D3LEW300 (0.77–0.93:1)', trMin: 0.77, trMax: 0.93, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LEW600', name: 'ET-D3LEW600 (0.92–1.28:1)', trMin: 0.92, trMax: 1.28, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LEW10',  name: 'ET-D3LEW10 (1.26–1.72:1)',  trMin: 1.26, trMax: 1.72, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LES20',  name: 'ET-D3LES20 (1.67–2.41:1)',  trMin: 1.67, trMax: 2.41, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LET30',  name: 'ET-D3LET30 (2.40–4.66:1)',  trMin: 2.40, trMax: 4.66, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LET40',  name: 'ET-D3LET40 (4.62–7.38:1)',  trMin: 4.62, trMax: 7.38, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 },
-          { id: 'ET-D3LET80',  name: 'ET-D3LET80 (7.34–13.8:1)',  trMin: 7.34, trMax: 13.8, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 }
+          { id: 'ET-D3LEU101', name: 'ET-D3LEU101 (UST 0.37:1 · L型鏡)', trMin: 0.37, trMax: 0.37, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true, lenM: 0.42, diaM: 0.18 },
+          { id: 'ET-D3LEW200', name: 'ET-D3LEW200 (0.65–0.85:1 · L型鏡)', trMin: 0.65, trMax: 0.85, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true, lenM: 0.38, diaM: 0.17 },
+          { id: 'ET-D3LEW50',  name: 'ET-D3LEW50 (0.70:1 Fixed · 直打無位移)', trMin: 0.70, trMax: 0.70, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 0,  fNum: 2.5, lenM: 0.27, diaM: 0.16 },
+          { id: 'ET-D3LEW300', name: 'ET-D3LEW300 (0.77–0.93:1 · 直打)', trMin: 0.77, trMax: 0.93, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0,  fNum: 2.5, lenM: 0.34, diaM: 0.16 },
+          { id: 'ET-D3LEW60',  name: 'ET-D3LEW60 (0.92–1.10:1 · 直打)',  trMin: 0.92, trMax: 1.10, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.32, diaM: 0.155 },
+          { id: 'ET-D3LEW600', name: 'ET-D3LEW600 (0.92–1.28:1 · 直打)', trMin: 0.92, trMax: 1.28, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.33, diaM: 0.155 },
+          { id: 'ET-D3LEW10',  name: 'ET-D3LEW10 (1.26–1.72:1 · 直打)',  trMin: 1.26, trMax: 1.72, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.354, diaM: 0.154 },
+          { id: 'ET-D3LES20',  name: 'ET-D3LES20 (1.67–2.41:1 · 直打)',  trMin: 1.67, trMax: 2.41, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.31, diaM: 0.154 },
+          { id: 'ET-D3LET30',  name: 'ET-D3LET30 (2.40–4.66:1 · 直打)',  trMin: 2.40, trMax: 4.66, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.322, diaM: 0.154 },
+          { id: 'ET-D3LET40',  name: 'ET-D3LET40 (4.62–7.38:1 · 直打)',  trMin: 4.62, trMax: 7.38, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.34, diaM: 0.154 },
+          { id: 'ET-D3LET80',  name: 'ET-D3LET80 (7.34–13.8:1 · 直打)',  trMin: 7.34, trMax: 13.8, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5, lenM: 0.40, diaM: 0.165 }
         ],
-        // Panasonic 1-Chip DLP ET-DLE (Official PT-RZ990 / RZ120 / RZ790 / RZ690 spec: V +50%/-16%, H +30%/-10% asymmetric!)
+        // Panasonic 1-Chip DLP ET-DLE (Official PT-RZ990 / RZ120 / RZ790 / RZ690 / RQ7L)
         panasonic_dle: [
-          { id: 'ET-DLE020', name: 'ET-DLE020 (UST 0.28–0.30:1 · 直打超短焦)', trMin: 0.28, trMax: 0.30, vMin: -16, vMax: 50, hMin: -20, hMax: 10, offset: 0, fNum: 2.0, reverseThrow: false },
-          { id: 'ET-DLE035', name: 'ET-DLE035 (UST 0.38:1 · ↩反打鏡 · 固定軸)', trMin: 0.38, trMax: 0.38, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 40, fNum: 2.0, reverseThrow: true },
-          { id: 'ET-DLE055', name: 'ET-DLE055 (0.785:1 Fixed · 無位移)', trMin: 0.785, trMax: 0.785, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 0,  fNum: 1.8 },
-          { id: 'ET-DLE060', name: 'ET-DLE060 (0.60–0.80:1)',     trMin: 0.60, trMax: 0.80, vMin: -16, vMax: 40, hMin: -10, hMax: 19, offset: 0,  fNum: 1.85 },
-          { id: 'ET-DLE085', name: 'ET-DLE085 (0.78–0.98:1)',     trMin: 0.78, trMax: 0.98, vMin: -16, vMax: 50, hMin: -10, hMax: 28, offset: 0,  fNum: 1.85 },
-          { id: 'ET-DLE105', name: 'ET-DLE105 (0.98–1.32:1)',     trMin: 0.98, trMax: 1.32, vMin: -16, vMax: 50, hMin: -10, hMax: 28, offset: 0,  fNum: 1.85 },
-          { id: 'ET-DLE150', name: 'ET-DLE150 (1.30–1.89:1)',     trMin: 1.30, trMax: 1.89, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 1.85 },
-          { id: 'ET-DLE170', name: 'ET-DLE170 Std (1.71–2.41:1)', trMin: 1.71, trMax: 2.41, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 1.9 },
-          { id: 'ET-DLE250', name: 'ET-DLE250 (2.27–3.62:1)',     trMin: 2.27, trMax: 3.62, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 2.0 },
-          { id: 'ET-DLE350', name: 'ET-DLE350 (3.58–5.45:1)',     trMin: 3.58, trMax: 5.45, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 2.2 },
-          { id: 'ET-DLE450', name: 'ET-DLE450 (5.36–8.58:1)',     trMin: 5.36, trMax: 8.58, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 2.4 }
+          { id: 'ET-DLE020', name: 'ET-DLE020 (UST 0.28–0.30:1 · 直打超短焦)', trMin: 0.28, trMax: 0.30, vMin: -16, vMax: 50, hMin: -20, hMax: 10, offset: 0, fNum: 2.0, reverseThrow: false, lenM: 0.24, diaM: 0.14 },
+          { id: 'ET-DLE035', name: 'ET-DLE035 (UST 0.38:1 · ↩反打鏡 · 固定軸)', trMin: 0.38, trMax: 0.38, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 40, fNum: 2.0, reverseThrow: true, lenM: 0.26, diaM: 0.14 },
+          { id: 'ET-DLE055', name: 'ET-DLE055 (0.785:1 Fixed · 直打無位移)', trMin: 0.785, trMax: 0.785, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 0,  fNum: 1.8, lenM: 0.16, diaM: 0.115 },
+          { id: 'ET-DLE060', name: 'ET-DLE060 (0.60–0.80:1 · 直打)',     trMin: 0.60, trMax: 0.80, vMin: -16, vMax: 40, hMin: -10, hMax: 19, offset: 0,  fNum: 1.85, lenM: 0.21, diaM: 0.13 },
+          { id: 'ET-DLE085', name: 'ET-DLE085 (0.78–0.98:1 · 直打)',     trMin: 0.78, trMax: 0.98, vMin: -16, vMax: 50, hMin: -10, hMax: 28, offset: 0,  fNum: 1.85, lenM: 0.19, diaM: 0.12 },
+          { id: 'ET-DLE105', name: 'ET-DLE105 (0.98–1.32:1 · 直打)',     trMin: 0.98, trMax: 1.32, vMin: -16, vMax: 50, hMin: -10, hMax: 28, offset: 0,  fNum: 1.85, lenM: 0.18, diaM: 0.115 },
+          { id: 'ET-DLE150', name: 'ET-DLE150 (1.30–1.89:1 · 直打)',     trMin: 1.30, trMax: 1.89, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 1.85, lenM: 0.16, diaM: 0.11 },
+          { id: 'ET-DLE170', name: 'ET-DLE170 Std (1.71–2.41:1 · 直打)', trMin: 1.71, trMax: 2.41, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 1.9,  lenM: 0.16, diaM: 0.11 },
+          { id: 'ET-DLE250', name: 'ET-DLE250 (2.27–3.62:1 · 直打)',     trMin: 2.27, trMax: 3.62, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 2.0,  lenM: 0.18, diaM: 0.115 },
+          { id: 'ET-DLE350', name: 'ET-DLE350 (3.58–5.45:1 · 直打)',     trMin: 3.58, trMax: 5.45, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 2.2,  lenM: 0.21, diaM: 0.12 },
+          { id: 'ET-DLE450', name: 'ET-DLE450 (5.36–8.58:1 · 直打)',     trMin: 5.36, trMax: 8.58, vMin: -16, vMax: 50, hMin: -10, hMax: 30, offset: 0,  fNum: 2.4,  lenM: 0.24, diaM: 0.125 }
         ],
-        // Panasonic 1-Chip DLP 4K ET-C1 Series (Official PT-REQ15 / REQ12 / REQ10 / REZ15 spec: ±60% V / ±29% H)
+        // Panasonic 1-Chip DLP 4K ET-C1 Series (Official PT-REQ15 / REQ12 / REQ10 / REZ15)
         panasonic_c1: [
-          { id: 'ET-C1U100', name: 'ET-C1U100 (UST 0.31–0.33:1 · 直打超短焦)', trMin: 0.308, trMax: 0.330, vMin: -50, vMax: 50, hMin: -23, hMax: 23, offset: 0, fNum: 2.1, reverseThrow: false },
-          { id: 'ET-C1W300', name: 'ET-C1W300 (0.55–0.69:1)',     trMin: 0.55, trMax: 0.69, vMin: -50, vMax: 50, hMin: -23, hMax: 23, offset: 0,  fNum: 1.9 },
-          { id: 'ET-C1W400', name: 'ET-C1W400 (0.68–0.95:1)',     trMin: 0.68, trMax: 0.95, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.9 },
-          { id: 'ET-C1W500', name: 'ET-C1W500 (0.94–1.39:1)',     trMin: 0.94, trMax: 1.39, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.8 },
-          { id: 'ET-C1S600', name: 'ET-C1S600 Std (1.36–2.10:1)', trMin: 1.36, trMax: 2.10, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.8 },
-          { id: 'ET-C1T700', name: 'ET-C1T700 (2.07–3.38:1)',     trMin: 2.07, trMax: 3.38, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.9 },
-          { id: 'ET-C1T800', name: 'ET-C1T800 (3.30–6.60:1)',     trMin: 3.30, trMax: 6.60, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 2.1 }
+          { id: 'ET-C1U100', name: 'ET-C1U100 (UST 0.31–0.33:1 · 直打超短焦)', trMin: 0.308, trMax: 0.330, vMin: -50, vMax: 50, hMin: -23, hMax: 23, offset: 0, fNum: 2.1, reverseThrow: false, lenM: 0.26, diaM: 0.145 },
+          { id: 'ET-C1W300', name: 'ET-C1W300 (0.55–0.69:1 · 直打)',     trMin: 0.55, trMax: 0.69, vMin: -50, vMax: 50, hMin: -23, hMax: 23, offset: 0,  fNum: 1.9, lenM: 0.22, diaM: 0.135 },
+          { id: 'ET-C1W400', name: 'ET-C1W400 (0.68–0.95:1 · 直打)',     trMin: 0.68, trMax: 0.95, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.9, lenM: 0.20, diaM: 0.13 },
+          { id: 'ET-C1W500', name: 'ET-C1W500 (0.94–1.39:1 · 直打)',     trMin: 0.94, trMax: 1.39, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.8, lenM: 0.18, diaM: 0.125 },
+          { id: 'ET-C1S600', name: 'ET-C1S600 Std (1.36–2.10:1 · 直打)', trMin: 1.36, trMax: 2.10, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.8, lenM: 0.18, diaM: 0.125 },
+          { id: 'ET-C1T700', name: 'ET-C1T700 (2.07–3.38:1 · 直打)',     trMin: 2.07, trMax: 3.38, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 1.9, lenM: 0.22, diaM: 0.13 },
+          { id: 'ET-C1T800', name: 'ET-C1T800 (3.30–6.60:1 · 直打)',     trMin: 3.30, trMax: 6.60, vMin: -60, vMax: 60, hMin: -29, hMax: 29, offset: 0,  fNum: 2.1, lenM: 0.26, diaM: 0.135 }
         ],
-        // Panasonic 3LCD ET-EM Series (Official PT-MZ20KL / MZ16KL / MZ14KL / MZ11KL spec: ±60% V / ±20% H)
+        // Panasonic 3LCD ET-EM Series (Official PT-MZ20KL / MZ16KL / MZ14KL / MZ11KL)
         panasonic_em: [
-          { id: 'ET-EMU100', name: 'ET-EMU100 (UST 0.33–0.35:1 · 直打超短焦)', trMin: 0.33, trMax: 0.35, vMin: -20, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.0, reverseThrow: false },
-          { id: 'ET-EMW300', name: 'ET-EMW300 (0.55–0.69:1)',     trMin: 0.55, trMax: 0.69, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9 },
-          { id: 'ET-EMW400', name: 'ET-EMW400 (0.69–0.95:1)',     trMin: 0.69, trMax: 0.95, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9 },
-          { id: 'ET-EMW500', name: 'ET-EMW500 (0.95–1.36:1)',     trMin: 0.95, trMax: 1.36, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9 },
-          { id: 'ET-EMS600', name: 'ET-EMS600 Std (1.35–2.10:1)', trMin: 1.35, trMax: 2.10, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 2.0 },
-          { id: 'ET-EMT750', name: 'ET-EMT750 (2.10–4.14:1)',     trMin: 2.10, trMax: 4.14, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 2.1 },
-          { id: 'ET-EMT850', name: 'ET-EMT850 (4.14–7.40:1)',     trMin: 4.14, trMax: 7.40, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 2.3 }
+          { id: 'ET-EMU100', name: 'ET-EMU100 (UST 0.33–0.35:1 · 直打超短焦)', trMin: 0.33, trMax: 0.35, vMin: -20, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.0, reverseThrow: false, lenM: 0.23, diaM: 0.14 },
+          { id: 'ET-EMW200', name: 'ET-EMW200 (0.48–0.55:1 · 直打)',     trMin: 0.48, trMax: 0.55, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9, lenM: 0.21, diaM: 0.135 },
+          { id: 'ET-EMW300', name: 'ET-EMW300 (0.55–0.69:1 · 直打)',     trMin: 0.55, trMax: 0.69, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9, lenM: 0.20, diaM: 0.13 },
+          { id: 'ET-EMW400', name: 'ET-EMW400 (0.69–0.95:1 · 直打)',     trMin: 0.69, trMax: 0.95, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9, lenM: 0.19, diaM: 0.125 },
+          { id: 'ET-EMW500', name: 'ET-EMW500 (0.95–1.36:1 · 直打)',     trMin: 0.95, trMax: 1.36, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 1.9, lenM: 0.17, diaM: 0.12 },
+          { id: 'ET-EMS600', name: 'ET-EMS600 Std (1.35–2.10:1 · 直打)', trMin: 1.35, trMax: 2.10, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 2.0, lenM: 0.17, diaM: 0.12 },
+          { id: 'ET-EMT750', name: 'ET-EMT750 (2.10–4.14:1 · 直打)',     trMin: 2.10, trMax: 4.14, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 2.1, lenM: 0.21, diaM: 0.125 },
+          { id: 'ET-EMT850', name: 'ET-EMT850 (4.14–7.40:1 · 直打)',     trMin: 4.14, trMax: 7.40, vMin: -60, vMax: 60, hMin: -20, hMax: 20, offset: 0,  fNum: 2.3, lenM: 0.25, diaM: 0.13 }
         ],
-        // Epson Pro Series (Official EB-PU / EB-PQ spec)
+        // Epson Pro Series (Official EB-PU / EB-PQ complete lineup)
         epson_pu: [
-          { id: 'ELPLX02S', name: 'ELPLX02S (UST 0.35:1 · ↩反打鏡)', trMin: 0.35, trMax: 0.35, vMin: 45,  vMax: 70, hMin: -15, hMax: 15, offset: 0,  fNum: 1.9, reverseThrow: true },
-          { id: 'ELPLU03S', name: 'ELPLU03S (0.48–0.57:1)',     trMin: 0.48, trMax: 0.57, vMin: -24, vMax: 24, hMin: -10, hMax: 10, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLU04',  name: 'ELPLU04 (0.64–0.77:1)',      trMin: 0.64, trMax: 0.77, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLW08',  name: 'ELPLW08 Wide (0.86–1.21:1)', trMin: 0.86, trMax: 1.21, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLM08',  name: 'ELPLM08 Std (1.44–2.32:1)',  trMin: 1.44, trMax: 2.32, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 1.8 },
-          { id: 'ELPLM15',  name: 'ELPLM15 Mid (1.57–2.56:1)',  trMin: 1.57, trMax: 2.56, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 1.9 },
-          { id: 'ELPLM10',  name: 'ELPLM10 Long (2.42–3.71:1)', trMin: 2.42, trMax: 3.71, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLL08',  name: 'ELPLL08 Tele (5.27–7.41:1)', trMin: 5.27, trMax: 7.41, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 2.3 }
+          { id: 'ELPLX02S', name: 'ELPLX02S (UST 0.35:1 · ↩反打鏡)', trMin: 0.35, trMax: 0.35, vMin: 45,  vMax: 70, hMin: -15, hMax: 15, offset: 0,  fNum: 1.9, reverseThrow: true, lenM: 0.32, diaM: 0.15 },
+          { id: 'ELPLU03S', name: 'ELPLU03S (0.48–0.57:1 · 直打)',     trMin: 0.48, trMax: 0.57, vMin: -24, vMax: 24, hMin: -10, hMax: 10, offset: 0,  fNum: 2.0, lenM: 0.24, diaM: 0.145 },
+          { id: 'ELPLU04',  name: 'ELPLU04 (0.64–0.77:1 · 直打)',      trMin: 0.64, trMax: 0.77, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 2.0, lenM: 0.23, diaM: 0.14 },
+          { id: 'ELPLW05',  name: 'ELPLW05 Wide #1 (0.77–1.07:1 · 直打)', trMin: 0.77, trMax: 1.07, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0, fNum: 2.0, lenM: 0.21, diaM: 0.135 },
+          { id: 'ELPLW08',  name: 'ELPLW08 Wide #3 (0.86–1.21:1 · 直打)', trMin: 0.86, trMax: 1.21, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0, fNum: 2.0, lenM: 0.20, diaM: 0.13 },
+          { id: 'ELPLW06',  name: 'ELPLW06 Wide #2 (1.19–1.62:1 · 直打)', trMin: 1.19, trMax: 1.62, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0, fNum: 1.9, lenM: 0.20, diaM: 0.13 },
+          { id: 'ELPLM08',  name: 'ELPLM08 Std (1.44–2.32:1 · 直打)',  trMin: 1.44, trMax: 2.32, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 1.8, lenM: 0.16, diaM: 0.115 },
+          { id: 'ELPLM15',  name: 'ELPLM15 Mid (1.57–2.56:1 · 直打)',  trMin: 1.57, trMax: 2.56, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 1.9, lenM: 0.19, diaM: 0.12 },
+          { id: 'ELPLM10',  name: 'ELPLM10 Long #1 (2.42–3.71:1 · 直打)', trMin: 2.42, trMax: 3.71, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0, fNum: 2.0, lenM: 0.22, diaM: 0.125 },
+          { id: 'ELPLM11',  name: 'ELPLM11 Long #2 (3.54–5.41:1 · 直打)', trMin: 3.54, trMax: 5.41, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0, fNum: 2.1, lenM: 0.24, diaM: 0.13 },
+          { id: 'ELPLL08',  name: 'ELPLL08 Tele (5.27–7.41:1 · 直打)', trMin: 5.27, trMax: 7.41, vMin: -60, vMax: 60, hMin: -18, hMax: 18, offset: 0,  fNum: 2.3, lenM: 0.27, diaM: 0.135 }
         ],
-        // Epson Large-Venue 30K Series (Official EB-L30000U / EB-L25000U spec: ±65% V / ±30% H)
+        // Epson Large-Venue 30K Series (Official EB-L30000U / EB-L25000U)
         epson_l30k: [
-          { id: 'ELPLX03',  name: 'ELPLX03 (UST 0.35:1 · ↩反打鏡)', trMin: 0.35, trMax: 0.35, vMin: 45,  vMax: 65, hMin: -15, hMax: 15, offset: 0,  fNum: 2.0, reverseThrow: true },
-          { id: 'ELPLU05',  name: 'ELPLU05 (0.65–0.78:1)',     trMin: 0.65, trMax: 0.78, vMin: -55, vMax: 55, hMin: -20, hMax: 20, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLW07',  name: 'ELPLW07 (0.91–1.27:1)',     trMin: 0.91, trMax: 1.27, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 1.9 },
-          { id: 'ELPLM12',  name: 'ELPLM12 Std (1.27–1.74:1)', trMin: 1.27, trMax: 1.74, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLM13',  name: 'ELPLM13 Mid (1.74–2.65:1)', trMin: 1.74, trMax: 2.65, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0 },
-          { id: 'ELPLM14',  name: 'ELPLM14 Long (2.63–4.41:1)',trMin: 2.63, trMax: 4.41, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.1 },
-          { id: 'ELPLL09',  name: 'ELPLL09 Tele (4.41–6.51:1)',trMin: 4.41, trMax: 6.51, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.3 }
+          { id: 'ELPLX03',  name: 'ELPLX03 (UST 0.35:1 · ↩反打鏡)', trMin: 0.35, trMax: 0.35, vMin: 45,  vMax: 65, hMin: -15, hMax: 15, offset: 0,  fNum: 2.0, reverseThrow: true, lenM: 0.40, diaM: 0.18 },
+          { id: 'ELPLU05',  name: 'ELPLU05 (0.65–0.78:1 · 直打)',     trMin: 0.65, trMax: 0.78, vMin: -55, vMax: 55, hMin: -20, hMax: 20, offset: 0,  fNum: 2.0, lenM: 0.29, diaM: 0.165 },
+          { id: 'ELPLW07',  name: 'ELPLW07 (0.91–1.27:1 · 直打)',     trMin: 0.91, trMax: 1.27, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 1.9, lenM: 0.28, diaM: 0.16 },
+          { id: 'ELPLM12',  name: 'ELPLM12 Std (1.27–1.74:1 · 直打)', trMin: 1.27, trMax: 1.74, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0, lenM: 0.27, diaM: 0.155 },
+          { id: 'ELPLM13',  name: 'ELPLM13 Mid (1.74–2.65:1 · 直打)', trMin: 1.74, trMax: 2.65, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0, lenM: 0.29, diaM: 0.155 },
+          { id: 'ELPLM14',  name: 'ELPLM14 Long (2.63–4.41:1 · 直打)',trMin: 2.63, trMax: 4.41, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.1, lenM: 0.32, diaM: 0.16 },
+          { id: 'ELPLL09',  name: 'ELPLL09 Tele (4.41–6.51:1 · 直打)',trMin: 4.41, trMax: 6.51, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.3, lenM: 0.35, diaM: 0.165 },
+          { id: 'ELPLL10',  name: 'ELPLL10 Ultra (6.51–10.08:1 · 直打)',trMin: 6.51, trMax: 10.08, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0, fNum: 2.4, lenM: 0.39, diaM: 0.17 }
         ],
-        // Barco TLD+ (Official QDX / UDM / UDX spec: V -100% ~ +130%, H ±40%)
+        // Barco TLD+ (Official QDX / UDM / UDX: 0.37 & 0.65-0.85 are 90° L-shaped UST!)
         barco_tld: [
-          { id: 'TLD+ 0.37 UST', name: 'TLD+ 0.37:1 (90° UST · ↩反打鏡)', trMin: 0.37, trMax: 0.37, vMin: -25, vMax: 65,  hMin: -25, hMax: 25, offset: 40, fNum: 2.5, reverseThrow: true },
-          { id: 'TLD+ 0.65-0.85',name: 'TLD+ 0.65–0.85:1 Short', trMin: 0.65, trMax: 0.85, vMin: -70, vMax: 70,  hMin: -35, hMax: 35, offset: 0,  fNum: 2.5 },
-          { id: 'TLD+ 0.86-1.25',name: 'TLD+ 0.86–1.25:1 Wide',  trMin: 0.86, trMax: 1.25, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5 },
-          { id: 'TLD+ 1.16-1.49',name: 'TLD+ 1.16–1.49:1 Std',   trMin: 1.16, trMax: 1.49, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5 },
-          { id: 'TLD+ 1.39-1.87',name: 'TLD+ 1.39–1.87:1 Mid',   trMin: 1.39, trMax: 1.87, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5 },
-          { id: 'TLD+ 1.87-2.56',name: 'TLD+ 1.87–2.56:1 Long',  trMin: 1.87, trMax: 2.56, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5 },
-          { id: 'TLD+ 2.56-4.13',name: 'TLD+ 2.56–4.13:1 Tele',  trMin: 2.56, trMax: 4.13, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5 },
-          { id: 'TLD+ 4.17-6.95',name: 'TLD+ 4.17–6.95:1 Ultra', trMin: 4.17, trMax: 6.95, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5 }
+          { id: 'TLD+ 0.37 UST', name: 'TLD+ 0.37:1 UST 90° · L型鏡', trMin: 0.37, trMax: 0.37, vMin: -25, vMax: 65,  hMin: -25, hMax: 25, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true, lenM: 0.44, diaM: 0.19 },
+          { id: 'TLD+ 0.65-0.85',name: 'TLD+ 0.65–0.85:1 UST 90° · L型鏡', trMin: 0.65, trMax: 0.85, vMin: -70, vMax: 70,  hMin: -35, hMax: 35, offset: 0,  fNum: 2.5, reverseThrow: false, lShape: true, lenM: 0.40, diaM: 0.18 },
+          { id: 'TLD+ 0.80-1.16',name: 'TLD+ 0.80–1.16:1 Short · 直打', trMin: 0.80, trMax: 1.16, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.28, diaM: 0.165 },
+          { id: 'TLD+ 0.86-1.25',name: 'TLD+ 0.86–1.25:1 Wide · 直打',  trMin: 0.86, trMax: 1.25, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.28, diaM: 0.165 },
+          { id: 'TLD+ 1.16-1.49',name: 'TLD+ 1.16–1.49:1 Std · 直打',   trMin: 1.16, trMax: 1.49, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.26, diaM: 0.155 },
+          { id: 'TLD+ 1.39-1.87',name: 'TLD+ 1.39–1.87:1 Mid · 直打',   trMin: 1.39, trMax: 1.87, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.25, diaM: 0.155 },
+          { id: 'TLD+ 1.87-2.56',name: 'TLD+ 1.87–2.56:1 Long · 直打',  trMin: 1.87, trMax: 2.56, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.27, diaM: 0.155 },
+          { id: 'TLD+ 2.56-4.13',name: 'TLD+ 2.56–4.13:1 Tele · 直打',  trMin: 2.56, trMax: 4.13, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.30, diaM: 0.16 },
+          { id: 'TLD+ 4.17-6.95',name: 'TLD+ 4.17–6.95:1 Ultra · 直打', trMin: 4.17, trMax: 6.95, vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.34, diaM: 0.165 },
+          { id: 'TLD+ 6.95-10.83',name:'TLD+ 6.95–10.83:1 Extreme · 直打',trMin: 6.95, trMax: 10.83,vMin: -100,vMax: 130, hMin: -40, hMax: 40, offset: 0,  fNum: 2.5, lenM: 0.38, diaM: 0.17 }
         ],
-        // Barco ILD Series (Official I600-4K15 / 4K10 / 4K8 spec: V up to ±110%, H up to ±30%)
+        // Barco ILD Series (Official I600-4K15 / 4K10 / 4K8)
         barco_ild: [
-          { id: 'ILD 0.37 UST',  name: 'ILD 0.37:1 UST · ↩反打鏡', trMin: 0.37, trMax: 0.37, vMin: -50, vMax: 50,  hMin: -20, hMax: 20, offset: 40, fNum: 2.2, reverseThrow: true },
-          { id: 'ILD 0.65-0.80', name: 'ILD 0.65–0.80:1 Short',   trMin: 0.65, trMax: 0.80, vMin: -80, vMax: 80,  hMin: -25, hMax: 25, offset: 0,  fNum: 2.0 },
-          { id: 'ILD 0.80-1.00', name: 'ILD 0.80–1.00:1 Wide',    trMin: 0.80, trMax: 1.00, vMin: -100,vMax: 100, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0 },
-          { id: 'ILD 1.00-1.40', name: 'ILD 1.00–1.40:1 Std',     trMin: 1.00, trMax: 1.40, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0 },
-          { id: 'ILD 1.40-2.10', name: 'ILD 1.40–2.10:1 Mid',     trMin: 1.40, trMax: 2.10, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0 },
-          { id: 'ILD 2.10-4.00', name: 'ILD 2.10–4.00:1 Long',    trMin: 2.10, trMax: 4.00, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.2 },
-          { id: 'ILD 4.00-7.40', name: 'ILD 4.00–7.40:1 Tele',    trMin: 4.00, trMax: 7.40, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4 }
+          { id: 'ILD 0.37 UST',  name: 'ILD 0.37:1 UST · L型鏡', trMin: 0.37, trMax: 0.37, vMin: -50, vMax: 50,  hMin: -20, hMax: 20, offset: 0, fNum: 2.2, reverseThrow: false, lShape: true, lenM: 0.32, diaM: 0.145 },
+          { id: 'ILD 0.65-0.80', name: 'ILD 0.65–0.80:1 Short · 直打',   trMin: 0.65, trMax: 0.80, vMin: -80, vMax: 80,  hMin: -25, hMax: 25, offset: 0,  fNum: 2.0, lenM: 0.21, diaM: 0.13 },
+          { id: 'ILD 0.80-1.00', name: 'ILD 0.80–1.00:1 Wide · 直打',    trMin: 0.80, trMax: 1.00, vMin: -100,vMax: 100, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0, lenM: 0.20, diaM: 0.125 },
+          { id: 'ILD 1.00-1.40', name: 'ILD 1.00–1.40:1 Std · 直打',     trMin: 1.00, trMax: 1.40, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0, lenM: 0.19, diaM: 0.12 },
+          { id: 'ILD 1.40-2.10', name: 'ILD 1.40–2.10:1 Mid · 直打',     trMin: 1.40, trMax: 2.10, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.0, lenM: 0.20, diaM: 0.12 },
+          { id: 'ILD 2.10-4.00', name: 'ILD 2.10–4.00:1 Long · 直打',    trMin: 2.10, trMax: 4.00, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.2, lenM: 0.23, diaM: 0.125 },
+          { id: 'ILD 4.00-7.40', name: 'ILD 4.00–7.40:1 Tele · 直打',    trMin: 4.00, trMax: 7.40, vMin: -110,vMax: 110, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4, lenM: 0.26, diaM: 0.13 }
         ],
-        // Barco FLD / FLDX Series (Official Barco Lens Calculator for F80 / F70)
+        // Barco FLD / FLDX Series (Official F80 / F70)
         barco_fld: [
-          { id: 'FLDX 0.38 UST', name: 'FLDX 0.38:1 UST 90° · ↩反打鏡', trMin: 0.38, trMax: 0.38, vMin: -120,vMax: 120, hMin: -55, hMax: 55, offset: 35, fNum: 2.2, reverseThrow: true },
-          { id: 'FLDX 0.57',     name: 'FLDX 0.57:1 Fixed Short',       trMin: 0.57, trMax: 0.57, vMin: -56, vMax: 56,  hMin: -25, hMax: 25, offset: 0,  fNum: 2.0 },
-          { id: 'FLDX 0.75 Fix', name: 'FLDX 0.75:1 Fixed · 無位移',     trMin: 0.75, trMax: 0.75, vMin: 0,   vMax: 0,   hMin: 0,   hMax: 0,  offset: 0,  fNum: 2.0 },
-          { id: 'FLDX 1.25-1.60',name: 'FLDX 1.25–1.60:1 Wide',         trMin: 1.25, trMax: 1.60, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.0 },
-          { id: 'FLDX 1.58-2.33',name: 'FLDX 1.58–2.33:1 Std',          trMin: 1.58, trMax: 2.33, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.0 },
-          { id: 'FLD+ 2.33-4.30',name: 'FLD+ 2.33–4.30:1 Long',         trMin: 2.33, trMax: 4.30, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.2 }
+          { id: 'FLDX 0.38 UST', name: 'FLDX 0.38:1 UST 90° · L型鏡', trMin: 0.38, trMax: 0.38, vMin: -120,vMax: 120, hMin: -55, hMax: 55, offset: 0, fNum: 2.2, reverseThrow: false, lShape: true, lenM: 0.34, diaM: 0.15 },
+          { id: 'FLDX 0.57',     name: 'FLDX 0.57:1 Fixed · 直打',       trMin: 0.57, trMax: 0.57, vMin: -56, vMax: 56,  hMin: -25, hMax: 25, offset: 0,  fNum: 2.0, lenM: 0.23, diaM: 0.135 },
+          { id: 'FLDX 0.75 Fix', name: 'FLDX 0.75:1 Fixed · 直打無位移', trMin: 0.75, trMax: 0.75, vMin: 0,   vMax: 0,   hMin: 0,   hMax: 0,  offset: 0,  fNum: 2.0, lenM: 0.20, diaM: 0.13 },
+          { id: 'FLDX 0.80-1.21',name: 'FLDX 0.80–1.21:1 Short · 直打',  trMin: 0.80, trMax: 1.21, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.0, lenM: 0.22, diaM: 0.13 },
+          { id: 'FLDX 1.25-1.60',name: 'FLDX 1.25–1.60:1 Wide · 直打',   trMin: 1.25, trMax: 1.60, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.0, lenM: 0.20, diaM: 0.125 },
+          { id: 'FLDX 1.58-2.33',name: 'FLDX 1.58–2.33:1 Std · 直打',    trMin: 1.58, trMax: 2.33, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.0, lenM: 0.21, diaM: 0.125 },
+          { id: 'FLD+ 2.33-4.30',name: 'FLD+ 2.33–4.30:1 Long · 直打',   trMin: 2.33, trMax: 4.30, vMin: -120,vMax: 120, hMin: -58, hMax: 58, offset: 0,  fNum: 2.2, lenM: 0.24, diaM: 0.13 }
         ],
+        // Christie ILS1 Series (Official M 4K15 RGB / M 4K25 RGB / M 4K+25 RGB / Crimson WU31)
         christie_ils: [
-          { id: 'ILS 0.38 UST',  name: 'Christie 0.38:1 UST · ↩反打鏡', trMin: 0.38, trMax: 0.38, vMin: -25, vMax: 55, hMin: -20, hMax: 20, offset: 35, fNum: 2.5, reverseThrow: true },
-          { id: 'ILS 0.72 Fixed',name: 'Christie 0.72:1 Fixed',     trMin: 0.72, trMax: 0.72, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0,  fNum: 2.4 },
-          { id: 'ILS 1.13-1.31', name: 'Christie 1.13–1.31:1 Zoom', trMin: 1.13, trMax: 1.31, vMin: -60, vMax: 60, hMin: -21, hMax: 21, offset: 0,  fNum: 2.5 },
-          { id: 'ILS 1.31-1.63', name: 'Christie 1.31–1.63:1 Zoom', trMin: 1.31, trMax: 1.63, vMin: -60, vMax: 60, hMin: -21, hMax: 21, offset: 0,  fNum: 2.5 },
-          { id: 'ILS 1.63-2.17', name: 'Christie 1.63–2.17:1 Zoom', trMin: 1.63, trMax: 2.17, vMin: -60, vMax: 60, hMin: -21, hMax: 21, offset: 0,  fNum: 2.5 },
-          { id: 'ILS 2.17-3.00', name: 'Christie 2.17–3.00:1 Long', trMin: 2.17, trMax: 3.00, vMin: -60, vMax: 60, hMin: -21, hMax: 21, offset: 0,  fNum: 2.5 },
-          { id: 'ILS 3.00-4.30', name: 'Christie 3.00–4.30:1 Tele', trMin: 3.00, trMax: 4.30, vMin: -60, vMax: 60, hMin: -21, hMax: 21, offset: 0,  fNum: 2.5 }
+          { id: 'ILS1 0.37 UST',  name: 'ILS1 0.37:1 UST · L型鏡',     trMin: 0.37, trMax: 0.37, vMin: -25, vMax: 55, hMin: -20, hMax: 20, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true, lenM: 0.42, diaM: 0.19 },
+          { id: 'ILS1 0.67 Fixed',name: 'ILS1 0.67:1 Fixed · 直打',    trMin: 0.67, trMax: 0.67, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.4, lenM: 0.25, diaM: 0.16 },
+          { id: 'ILS1 0.8-1.16',  name: 'ILS1 0.8–1.16:1 Zoom · 直打', trMin: 0.80, trMax: 1.16, vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.28, diaM: 0.16 },
+          { id: 'ILS1 1.1 Fixed', name: 'ILS1 1.1:1 Fixed · 直打',     trMin: 1.10, trMax: 1.10, vMin: -60, vMax: 60, hMin: -25, hMax: 25, offset: 0, fNum: 2.4, lenM: 0.24, diaM: 0.15 },
+          { id: 'ILS1 1.16-1.49', name: 'ILS1 1.16–1.49:1 Zoom · 直打',trMin: 1.16, trMax: 1.49, vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.25, diaM: 0.15 },
+          { id: 'ILS1 1.4-1.8',   name: 'ILS1 1.4–1.8:1 Zoom · 直打',  trMin: 1.40, trMax: 1.80, vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.24, diaM: 0.15 },
+          { id: 'ILS1 1.8-2.6',   name: 'ILS1 1.8–2.6:1 Zoom · 直打',  trMin: 1.80, trMax: 2.60, vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.26, diaM: 0.15 },
+          { id: 'ILS1 2.6-4.1',   name: 'ILS1 2.6–4.1:1 Long · 直打',  trMin: 2.60, trMax: 4.10, vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.29, diaM: 0.155 },
+          { id: 'ILS1 4.1-6.9',   name: 'ILS1 4.1–6.9:1 Tele · 直打',  trMin: 4.10, trMax: 6.90, vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.32, diaM: 0.16 },
+          { id: 'ILS1 6.9-10.4',  name: 'ILS1 6.9–10.4:1 Ultra · 直打',trMin: 6.90, trMax: 10.40,vMin: -100,vMax: 100,hMin: -40, hMax: 40, offset: 0, fNum: 2.5, lenM: 0.36, diaM: 0.17 }
         ],
+        // Christie ILS4 Series (Official Griffyn 4K35-RGB / Griffyn 4K50-RGB / Sapphire 4K40)
+        christie_ils4: [
+          { id: 'ILS4 0.38 UST',  name: 'ILS4 0.38:1 UST · L型鏡',     trMin: 0.38, trMax: 0.38, vMin: -25, vMax: 55, hMin: -20, hMax: 20, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true, lenM: 0.48, diaM: 0.21 },
+          { id: 'ILS4 0.72 Fixed',name: 'ILS4 0.72:1 Fixed · 直打',    trMin: 0.72, trMax: 0.72, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.4, lenM: 0.30, diaM: 0.18 },
+          { id: 'ILS4 0.90 Fixed',name: 'ILS4 0.90:1 Fixed · 直打',    trMin: 0.90, trMax: 0.90, vMin: -55, vMax: 55, hMin: -22, hMax: 22, offset: 0, fNum: 2.4, lenM: 0.28, diaM: 0.18 },
+          { id: 'ILS4 1.13-1.66', name: 'ILS4 1.13–1.66:1 Zoom · 直打',trMin: 1.13, trMax: 1.66, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.5, lenM: 0.30, diaM: 0.175 },
+          { id: 'ILS4 1.45-2.17', name: 'ILS4 1.45–2.17:1 Zoom · 直打',trMin: 1.45, trMax: 2.17, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.5, lenM: 0.31, diaM: 0.175 },
+          { id: 'ILS4 1.95-3.26', name: 'ILS4 1.95–3.26:1 Zoom · 直打',trMin: 1.95, trMax: 3.26, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.5, lenM: 0.33, diaM: 0.175 },
+          { id: 'ILS4 2.71-3.89', name: 'ILS4 2.71–3.89:1 Long · 直打',trMin: 2.71, trMax: 3.89, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.5, lenM: 0.36, diaM: 0.18 },
+          { id: 'ILS4 3.89-5.43', name: 'ILS4 3.89–5.43:1 Tele · 直打',trMin: 3.89, trMax: 5.43, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.5, lenM: 0.39, diaM: 0.185 },
+          { id: 'ILS4 4.98-7.69', name: 'ILS4 4.98–7.69:1 Ultra · 直打',trMin: 4.98, trMax: 7.69, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.5, lenM: 0.42, diaM: 0.19 }
+        ],
+        // Digital Projection TITAN & M-Vision (Official 3-DLP & High-Brightness 1-DLP)
         dp_titan: [
-          { id: 'DP 0.38 UST',   name: 'DP 0.38:1 UST · ↩反打鏡', trMin: 0.38, trMax: 0.38, vMin: -20, vMax: 50, hMin: -15, hMax: 15, offset: 35, fNum: 2.4, reverseThrow: true },
-          { id: 'DP 0.67 Fixed', name: 'DP 0.67:1 Short Fixed', trMin: 0.67, trMax: 0.67, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.4 },
-          { id: 'DP 0.84-1.03',  name: 'DP 0.84–1.03:1 Wide',   trMin: 0.84, trMax: 1.03, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4 },
-          { id: 'DP 1.12-1.45',  name: 'DP 1.12–1.45:1 Std',    trMin: 1.12, trMax: 1.45, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4 },
-          { id: 'DP 1.45-1.93',  name: 'DP 1.45–1.93:1 Mid',    trMin: 1.45, trMax: 1.93, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4 },
-          { id: 'DP 1.93-2.89',  name: 'DP 1.93–2.89:1 Long',   trMin: 1.93, trMax: 2.89, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4 },
-          { id: 'DP 2.89-4.63',  name: 'DP 2.89–4.63:1 Tele',   trMin: 2.89, trMax: 4.63, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.5 }
+          { id: 'DP 0.38 UST',   name: 'DP 0.38:1 UST · L型鏡',  trMin: 0.38, trMax: 0.38, vMin: -20, vMax: 50, hMin: -15, hMax: 15, offset: 0, fNum: 2.4, reverseThrow: false, lShape: true, lenM: 0.43, diaM: 0.19 },
+          { id: 'DP 0.65-0.85',  name: 'DP 0.65–0.85:1 UST · L型鏡', trMin: 0.65, trMax: 0.85, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0, fNum: 2.4, reverseThrow: false, lShape: true, lenM: 0.39, diaM: 0.18 },
+          { id: 'DP 0.67 Fixed', name: 'DP 0.67:1 Short Fixed · 直打', trMin: 0.67, trMax: 0.67, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.4, lenM: 0.26, diaM: 0.16 },
+          { id: 'DP 0.84-1.03',  name: 'DP 0.84–1.03:1 Wide · 直打',   trMin: 0.84, trMax: 1.03, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4, lenM: 0.27, diaM: 0.16 },
+          { id: 'DP 1.12-1.45',  name: 'DP 1.12–1.45:1 Std · 直打',    trMin: 1.12, trMax: 1.45, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4, lenM: 0.26, diaM: 0.155 },
+          { id: 'DP 1.39-1.87',  name: 'DP 1.39–1.87:1 Mid · 直打',    trMin: 1.39, trMax: 1.87, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4, lenM: 0.26, diaM: 0.155 },
+          { id: 'DP 1.87-2.56',  name: 'DP 1.87–2.56:1 Long · 直打',   trMin: 1.87, trMax: 2.56, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.4, lenM: 0.28, diaM: 0.155 },
+          { id: 'DP 2.56-4.16',  name: 'DP 2.56–4.16:1 Tele · 直打',   trMin: 2.56, trMax: 4.16, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.5, lenM: 0.31, diaM: 0.16 },
+          { id: 'DP 4.16-6.96',  name: 'DP 4.16–6.96:1 Ultra · 直打',  trMin: 4.16, trMax: 6.96, vMin: -65, vMax: 65, hMin: -30, hMax: 30, offset: 0,  fNum: 2.5, lenM: 0.35, diaM: 0.165 }
         ],
+        // 1-Chip DLP Standard Interchangeable (Barco G / Christie GS·HS·Jazz / Optoma ZU / BenQ LU / Vivitek DU)
         g_series_1dlp: [
-          { id: 'UST 0.37-0.40', name: '0.37–0.40:1 UST · ↩反打鏡', trMin: 0.37, trMax: 0.40, vMin: -20, vMax: 45, hMin: -15, hMax: 15, offset: 35, fNum: 2.0, reverseThrow: true },
-          { id: 'ST 0.65-0.75',  name: '0.65–0.75:1 Short',    trMin: 0.65, trMax: 0.75, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0,  fNum: 2.0 },
-          { id: 'W 0.95-1.22',   name: '0.95–1.22:1 Wide',     trMin: 0.95, trMax: 1.22, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.0 },
-          { id: 'STD 1.22-1.52', name: '1.22–1.52:1 Standard', trMin: 1.22, trMax: 1.52, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.0 },
-          { id: 'MID 1.52-2.92', name: '1.52–2.92:1 Long',     trMin: 1.52, trMax: 2.92, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.2 },
-          { id: 'TELE 2.90-5.50',name: '2.90–5.50:1 Ultra',    trMin: 2.90, trMax: 5.50, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.4 }
+          { id: 'UST 0.37-0.40', name: '0.37–0.40:1 UST · ↩反打鏡', trMin: 0.37, trMax: 0.40, vMin: -20, vMax: 45, hMin: -15, hMax: 15, offset: 35, fNum: 2.0, reverseThrow: true, lenM: 0.27, diaM: 0.135 },
+          { id: 'ST 0.65-0.75',  name: '0.65–0.75:1 Short · 直打',  trMin: 0.65, trMax: 0.75, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0,  fNum: 2.0, lenM: 0.19, diaM: 0.125 },
+          { id: 'ST 0.75-0.95',  name: '0.75–0.95:1 Short+ · 直打', trMin: 0.75, trMax: 0.95, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.0, lenM: 0.18, diaM: 0.12 },
+          { id: 'W 0.95-1.22',   name: '0.95–1.22:1 Wide · 直打',   trMin: 0.95, trMax: 1.22, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.0, lenM: 0.17, diaM: 0.115 },
+          { id: 'STD 1.22-1.52', name: '1.22–1.52:1 Std · 直打',    trMin: 1.22, trMax: 1.52, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.0, lenM: 0.16, diaM: 0.115 },
+          { id: 'MID 1.52-2.92', name: '1.52–2.92:1 Long · 直打',   trMin: 1.52, trMax: 2.92, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.2, lenM: 0.20, diaM: 0.12 },
+          { id: 'TELE 2.90-5.50',name: '2.90–5.50:1 Ultra · 直打',  trMin: 2.90, trMax: 5.50, vMin: -55, vMax: 55, hMin: -25, hMax: 25, offset: 0,  fNum: 2.4, lenM: 0.24, diaM: 0.125 }
         ],
-        // Sony VPL-GTZ380 ARC-F lenses (Official: Z8008 ±50% V / ±19% H; Z8014 ±80% V / ±33% H)
+        // Sony VPL-GTZ380 ARC-F lenses
         sony_vpll: [
-          { id: 'VPLL-Z8008', name: 'VPLL-Z8008 (0.80–1.02:1)', trMin: 0.80, trMax: 1.02, vMin: -50, vMax: 50, hMin: -19, hMax: 19, offset: 0, fNum: 2.2 },
-          { id: 'VPLL-Z8014', name: 'VPLL-Z8014 (1.40–2.73:1)', trMin: 1.40, trMax: 2.73, vMin: -80, vMax: 80, hMin: -33, hMax: 33, offset: 0, fNum: 2.2 }
+          { id: 'VPLL-Z8008', name: 'VPLL-Z8008 (0.80–1.02:1 · 直打)', trMin: 0.80, trMax: 1.02, vMin: -50, vMax: 50, hMin: -19, hMax: 19, offset: 0, fNum: 2.2, lenM: 0.28, diaM: 0.16 },
+          { id: 'VPLL-Z8014', name: 'VPLL-Z8014 (1.40–2.73:1 · 直打)', trMin: 1.40, trMax: 2.73, vMin: -80, vMax: 80, hMin: -33, hMax: 33, offset: 0, fNum: 2.2, lenM: 0.27, diaM: 0.155 }
         ],
-        // Sony VPL-FHZ131L / FHZ101L / FHZ91L Interchangeable 3LCD lenses (Official: up to ±99% V / ±51% H!)
+        // Sony VPL-FHZ131L / FHZ101L / FHZ91L Interchangeable 3LCD lenses
         sony_vpll_f: [
-          { id: 'VPLL-Z4107', name: 'VPLL-Z4107 (0.75–0.94:1)',     trMin: 0.75, trMax: 0.94, vMin: -50, vMax: 50, hMin: -24, hMax: 24, offset: 0, fNum: 2.0 },
-          { id: 'VPLL-Z4111', name: 'VPLL-Z4111 Std (1.30–1.96:1)', trMin: 1.30, trMax: 1.96, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 1.75 },
-          { id: 'VPLL-Z4019', name: 'VPLL-Z4019 Mid (1.97–2.96:1)', trMin: 1.97, trMax: 2.96, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 2.0 },
-          { id: 'VPLL-Z4025', name: 'VPLL-Z4025 Long (2.95–4.59:1)',trMin: 2.95, trMax: 4.59, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 2.2 }
+          { id: 'VPLL-Z4107', name: 'VPLL-Z4107 (0.75–0.94:1 · 直打)',     trMin: 0.75, trMax: 0.94, vMin: -50, vMax: 50, hMin: -24, hMax: 24, offset: 0, fNum: 2.0, lenM: 0.21, diaM: 0.135 },
+          { id: 'VPLL-Z4111', name: 'VPLL-Z4111 Std (1.30–1.96:1 · 直打)', trMin: 1.30, trMax: 1.96, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 1.75, lenM: 0.18, diaM: 0.12 },
+          { id: 'VPLL-Z4019', name: 'VPLL-Z4019 Mid (1.97–2.96:1 · 直打)', trMin: 1.97, trMax: 2.96, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 2.0, lenM: 0.20, diaM: 0.125 },
+          { id: 'VPLL-Z4025', name: 'VPLL-Z4025 Long (2.95–4.59:1 · 直打)',trMin: 2.95, trMax: 4.59, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 2.2, lenM: 0.23, diaM: 0.13 },
+          { id: 'VPLL-Z4045', name: 'VPLL-Z4045 Tele (4.56–7.53:1 · 直打)',trMin: 4.56, trMax: 7.53, vMin: -99, vMax: 99, hMin: -51, hMax: 51, offset: 0, fNum: 2.3, lenM: 0.26, diaM: 0.135 }
         ],
-        // Sharp / NEC PX Series (1-Chip DLP: ±50% V / ±15% H) & PA Series (3LCD: ±65% V / ±25% H)
+        // Sharp / NEC PX Series (1-Chip DLP) & PA Series (3LCD)
         nec_np: [
-          { id: 'NP44ML-01LK', name: 'NP44ML UST (0.32:1 · ↩反打鏡)', trMin: 0.32, trMax: 0.32, vMin: -15, vMax: 45, hMin: -15, hMax: 15, offset: 35, fNum: 2.0, reverseThrow: true },
-          { id: 'NP40ZL',      name: 'NP40ZL (0.79–1.11:1)', trMin: 0.79, trMax: 1.11, vMin: -50, vMax: 50, hMin: -15, hMax: 15, offset: 0,  fNum: 1.9 },
-          { id: 'NP41ZL',      name: 'NP41ZL (1.30–3.02:1)', trMin: 1.30, trMax: 3.02, vMin: -50, vMax: 50, hMin: -15, hMax: 15, offset: 0,  fNum: 2.0 },
-          { id: 'NP43ZL',      name: 'NP43ZL (2.99–5.93:1)', trMin: 2.99, trMax: 5.93, vMin: -50, vMax: 50, hMin: -15, hMax: 15, offset: 0,  fNum: 2.2 }
+          { id: 'NP44ML-01LK', name: 'NP44ML UST (0.32:1 · ↩反打鏡)', trMin: 0.32, trMax: 0.32, vMin: -15, vMax: 45, hMin: -15, hMax: 15, offset: 35, fNum: 2.0, reverseThrow: true, lenM: 0.28, diaM: 0.14 },
+          { id: 'NP39ML',      name: 'NP39ML UST (0.38:1 · ↩反打鏡)', trMin: 0.38, trMax: 0.38, vMin: -15, vMax: 45, hMin: -15, hMax: 15, offset: 35, fNum: 2.0, reverseThrow: true, lenM: 0.27, diaM: 0.14 },
+          { id: 'NP40ZL',      name: 'NP40ZL (0.79–1.11:1 · 直打)', trMin: 0.79, trMax: 1.11, vMin: -50, vMax: 50, hMin: -15, hMax: 15, offset: 0,  fNum: 1.9, lenM: 0.20, diaM: 0.125 },
+          { id: 'NP41ZL',      name: 'NP41ZL (1.30–3.02:1 · 直打)', trMin: 1.30, trMax: 3.02, vMin: -50, vMax: 50, hMin: -15, hMax: 15, offset: 0,  fNum: 2.0, lenM: 0.22, diaM: 0.125 },
+          { id: 'NP43ZL',      name: 'NP43ZL (2.99–5.93:1 · 直打)', trMin: 2.99, trMax: 5.93, vMin: -50, vMax: 50, hMin: -15, hMax: 15, offset: 0,  fNum: 2.2, lenM: 0.26, diaM: 0.13 }
         ],
         nec_pa: [
-          { id: 'NP52ZL', name: 'NP52ZL (0.65–0.86:1)', trMin: 0.65, trMax: 0.86, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.0 },
-          { id: 'NP53ZL', name: 'NP53ZL (0.86–1.25:1)', trMin: 0.86, trMax: 1.25, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 1.9 },
-          { id: 'NP54ZL', name: 'NP54ZL (1.24–2.01:1)', trMin: 1.24, trMax: 2.01, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.0 },
-          { id: 'NP55ZL', name: 'NP55ZL (1.98–3.95:1)', trMin: 1.98, trMax: 3.95, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.2 }
+          { id: 'NP51ZL', name: 'NP51ZL (0.53–0.65:1 · 直打)', trMin: 0.53, trMax: 0.65, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.0, lenM: 0.22, diaM: 0.135 },
+          { id: 'NP52ZL', name: 'NP52ZL (0.65–0.86:1 · 直打)', trMin: 0.65, trMax: 0.86, vMin: -50, vMax: 50, hMin: -20, hMax: 20, offset: 0, fNum: 2.0, lenM: 0.20, diaM: 0.13 },
+          { id: 'NP53ZL', name: 'NP53ZL (0.86–1.25:1 · 直打)', trMin: 0.86, trMax: 1.25, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 1.9, lenM: 0.19, diaM: 0.125 },
+          { id: 'NP54ZL', name: 'NP54ZL (1.24–2.01:1 · 直打)', trMin: 1.24, trMax: 2.01, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.0, lenM: 0.18, diaM: 0.12 },
+          { id: 'NP55ZL', name: 'NP55ZL (1.98–3.95:1 · 直打)', trMin: 1.98, trMax: 3.95, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.2, lenM: 0.22, diaM: 0.125 },
+          { id: 'NP56ZL', name: 'NP56ZL (3.92–7.50:1 · 直打)', trMin: 3.92, trMax: 7.50, vMin: -65, vMax: 65, hMin: -25, hMax: 25, offset: 0, fNum: 2.4, lenM: 0.26, diaM: 0.13 }
         ]
       };
 
@@ -1756,13 +1803,13 @@
         { id: 'bar-g62w11', brand: 'Barco', model: 'G62-W11',       tech: '1-Chip DLP Laser', lumens: 11000, resW: 1920, resH: 1200, weightKg: 22.8, watts: 780,  interchangeable: true, lensFamily: 'g_series_1dlp', defaultLens: 'W 0.95-1.22' },
 
         // --- CHRISTIE (15 models) ---
-        { id: 'chr-g4k50',  brand: 'Christie', model: 'Griffyn 4K50-RGB',  tech: '3-Chip DLP RGB',   lumens: 50000, resW: 4096, resH: 2160, weightKg: 89.3, watts: 3350, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.13-1.31' },
-        { id: 'chr-sap40',  brand: 'Christie', model: 'Sapphire 4K40-RGBH',tech: '3-Chip DLP Hybrid',lumens: 36400, resW: 4096, resH: 2160, weightKg: 79.5, watts: 2950, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.13-1.31' },
-        { id: 'chr-g4k35',  brand: 'Christie', model: 'Griffyn 4K35-RGB',  tech: '3-Chip DLP RGB',   lumens: 36500, resW: 4096, resH: 2160, weightKg: 81.0, watts: 2400, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.13-1.31' },
-        { id: 'chr-crm31',  brand: 'Christie', model: 'Crimson WU31',      tech: '3-Chip DLP Laser', lumens: 31500, resW: 1920, resH: 1200, weightKg: 74.4, watts: 2350, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.31-1.63' },
-        { id: 'chr-m4kp25', brand: 'Christie', model: 'M 4K+25 RGB',       tech: '3-Chip DLP RGB',   lumens: 25300, resW: 3840, resH: 2400, weightKg: 41.7, watts: 1750, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.31-1.63' },
-        { id: 'chr-m4k25',  brand: 'Christie', model: 'M 4K25 RGB',        tech: '3-Chip DLP RGB',   lumens: 25000, resW: 3840, resH: 2160, weightKg: 41.7, watts: 1750, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.31-1.63' },
-        { id: 'chr-m4k15',  brand: 'Christie', model: 'M 4K15 RGB',        tech: '3-Chip DLP RGB',   lumens: 15750, resW: 3840, resH: 2160, weightKg: 38.1, watts: 1180, interchangeable: true, lensFamily: 'christie_ils', defaultLens: 'ILS 1.31-1.63' },
+        { id: 'chr-g4k50',  brand: 'Christie', model: 'Griffyn 4K50-RGB',  tech: '3-Chip DLP RGB',   lumens: 50000, resW: 4096, resH: 2160, weightKg: 89.3, watts: 3350, interchangeable: true, lensFamily: 'christie_ils4', defaultLens: 'ILS4 1.13-1.66' },
+        { id: 'chr-sap40',  brand: 'Christie', model: 'Sapphire 4K40-RGBH',tech: '3-Chip DLP Hybrid',lumens: 36400, resW: 4096, resH: 2160, weightKg: 79.5, watts: 2950, interchangeable: true, lensFamily: 'christie_ils4', defaultLens: 'ILS4 1.13-1.66' },
+        { id: 'chr-g4k35',  brand: 'Christie', model: 'Griffyn 4K35-RGB',  tech: '3-Chip DLP RGB',   lumens: 36500, resW: 4096, resH: 2160, weightKg: 81.0, watts: 2400, interchangeable: true, lensFamily: 'christie_ils4', defaultLens: 'ILS4 1.13-1.66' },
+        { id: 'chr-crm31',  brand: 'Christie', model: 'Crimson WU31',      tech: '3-Chip DLP Laser', lumens: 31500, resW: 1920, resH: 1200, weightKg: 74.4, watts: 2350, interchangeable: true, lensFamily: 'christie_ils',  defaultLens: 'ILS1 1.16-1.49' },
+        { id: 'chr-m4kp25', brand: 'Christie', model: 'M 4K+25 RGB',       tech: '3-Chip DLP RGB',   lumens: 25300, resW: 3840, resH: 2400, weightKg: 41.7, watts: 1750, interchangeable: true, lensFamily: 'christie_ils',  defaultLens: 'ILS1 1.16-1.49' },
+        { id: 'chr-m4k25',  brand: 'Christie', model: 'M 4K25 RGB',        tech: '3-Chip DLP RGB',   lumens: 25000, resW: 3840, resH: 2160, weightKg: 41.7, watts: 1750, interchangeable: true, lensFamily: 'christie_ils',  defaultLens: 'ILS1 1.16-1.49' },
+        { id: 'chr-m4k15',  brand: 'Christie', model: 'M 4K15 RGB',        tech: '3-Chip DLP RGB',   lumens: 15750, resW: 3840, resH: 2160, weightKg: 38.1, watts: 1180, interchangeable: true, lensFamily: 'christie_ils',  defaultLens: 'ILS1 0.8-1.16' },
         { id: 'chr-jazz24', brand: 'Christie', model: 'Jazz DWU2400-JS',   tech: '1-Chip DLP Laser', lumens: 23750, resW: 1920, resH: 1200, weightKg: 29.4, watts: 1450, interchangeable: true, lensFamily: 'g_series_1dlp', defaultLens: 'W 0.95-1.22' },
         { id: 'chr-dwu23hs',brand: 'Christie', model: 'DWU23-HS',          tech: '1-Chip DLP Laser', lumens: 23650, resW: 1920, resH: 1200, weightKg: 42.0, watts: 1620, interchangeable: true, lensFamily: 'g_series_1dlp', defaultLens: 'W 0.95-1.22' },
         { id: 'chr-4k22hs', brand: 'Christie', model: '4K22-HS',           tech: '1-Chip DLP 4K',    lumens: 22500, resW: 3840, resH: 2160, weightKg: 42.0, watts: 1620, interchangeable: true, lensFamily: 'g_series_1dlp', defaultLens: 'W 0.95-1.22' },
@@ -1997,6 +2044,16 @@
       const isLShapeLens = (l) => !!(l && l.lShape);
       const isReverseLens = (l) => !!(l && !isRotatableLens(l) && !isLShapeLens(l) && (l.reverseThrow === true || (l.reverseThrow !== false && l.trMax <= 0.42 && /反打|DLE03|ELPLX|NP44/i.test(`${l.id} ${l.name}`))));
       const isUstLens = (l) => !!(l && (l.trMax <= 0.45 || isReverseLens(l) || isRotatableLens(l) || isLShapeLens(l)));
+      function getLensDims(lens, model) {
+        const d = getProjDims(model);
+        const maxDia = Math.max(0.05, Math.min(d.w, d.h) * 0.76);
+        const rawDia = (lens && lens.diaM) ? lens.diaM : (model && model.interchangeable ? 0.13 : Math.min(0.085, maxDia));
+        const rawLen = (lens && lens.lenM) ? lens.lenM : (model && model.interchangeable ? 0.19 : 0.045);
+        const diaM = Number(Math.min(maxDia, rawDia).toFixed(3));
+        // Real interchangeable lenses sit ~45% recessed inside the chassis mount bayonet
+        const protrudeM = Number(Math.max(0.03, model && model.interchangeable ? rawLen * 0.56 : rawLen).toFixed(3));
+        return { lenM: rawLen, diaM, protrudeM };
+      }
 
       // =========================================================================
       // 2. 3D LINEAR ALGEBRA
@@ -2143,6 +2200,35 @@
           box(0.65, 0, 0.32, 1.3, W*0.34, 0.64);
         } else if (sf.kind === 'box') {
           box(0, 0, H/2, D, W, H);
+        } else if (sf.kind === 'sphere') {
+          const rx = Math.max(0.05, D * 0.5), ry = Math.max(0.05, W * 0.5), rz = Math.max(0.05, H * 0.5);
+          const cz = rz, latN = 14, lonN = 24;
+          const spt = (la, lo) => {
+            const p = -Math.PI * 0.5 + (la / latN) * Math.PI;
+            const t = (lo / lonN) * Math.PI * 2;
+            return [rx * Math.cos(p) * Math.cos(t), ry * Math.cos(p) * Math.sin(t), cz + rz * Math.sin(p)];
+          };
+          for (let la = 0; la < latN; la++) {
+            for (let lo = 0; lo < lonN; lo++) {
+              const p00 = tf(spt(la, lo)), p10 = tf(spt(la, lo + 1)), p11 = tf(spt(la + 1, lo + 1)), p01 = tf(spt(la + 1, lo));
+              const u0 = lo / lonN, u1 = (lo + 1) / lonN, v0 = la / latN, v1 = (la + 1) / latN;
+              if (la > 0) mb.addTri(p00, p10, p11, [u0, v0], [u1, v0], [u1, v1], tag);
+              if (la < latN - 1) mb.addTri(p00, p11, p01, [u0, v0], [u1, v1], [u0, v1], tag);
+            }
+          }
+        } else if (sf.kind === 'cylinder') {
+          const rx = Math.max(0.05, D * 0.5), ry = Math.max(0.05, W * 0.5), segs = 28;
+          const topC = tf([0, 0, H]), botC = tf([0, 0, 0]);
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+            const x0 = rx * Math.cos(a0), y0 = ry * Math.sin(a0), x1 = rx * Math.cos(a1), y1 = ry * Math.sin(a1);
+            const b0 = tf([x0, y0, 0]), b1 = tf([x1, y1, 0]), t1 = tf([x1, y1, H]), t0 = tf([x0, y0, H]);
+            const u0 = i / segs, u1 = (i + 1) / segs;
+            mb.addTri(b0, b1, t1, [u0, 0], [u1, 0], [u1, 1], tag);
+            mb.addTri(b0, t1, t0, [u0, 0], [u1, 1], [u0, 1], tag);
+            mb.addTri(topC, t0, t1, [0.5, 0.5], [0.5 + 0.5*Math.cos(a0), 0.5 + 0.5*Math.sin(a0)], [0.5 + 0.5*Math.cos(a1), 0.5 + 0.5*Math.sin(a1)], tag);
+            mb.addTri(botC, b1, b0, [0.5, 0.5], [0.5 + 0.5*Math.cos(a1), 0.5 + 0.5*Math.sin(a1)], [0.5 + 0.5*Math.cos(a0), 0.5 + 0.5*Math.sin(a0)], tag);
+          }
         } else if (sf.kind === 'stage') {
           box(D/2, 0, H/2, D, W, H);
         } else if (sf.kind === 'floor') {
@@ -2684,6 +2770,7 @@
         uniform mat4 uProjVP[6];
         uniform vec3 uProjPos[6], uProjFwd[6], uProjColor[6], uProjResK[6];
         uniform vec4 uProjParams[6];
+        uniform float uProjRear[6];
         uniform vec3 uMirrorCenter[6], uMirrorNorm[6];
         uniform vec4 uMirrorRight[6], uMirrorUp[6];
         uniform sampler2D uShadow0, uShadow1, uShadow2, uShadow3, uShadow4, uShadow5, uPatternTex, uSurfTex;
@@ -2778,7 +2865,9 @@
               if (abs(dot(dM, uMirrorRight[i].xyz)) > uMirrorRight[i].w || abs(dot(dM, uMirrorUp[i].xyz)) > uMirrorUp[i].w) continue;
             }
 
-            vec3 toP = uProjPos[i]-vPos; float dRay = length(toP), ndotl = dot(N, toP/max(dRay,0.001));
+            vec3 toP = uProjPos[i]-vPos; float dRay = length(toP), rawNdotl = dot(N, toP/max(dRay,0.001));
+            bool isRear = uProjRear[i] > 0.5;
+            float ndotl = isRear ? abs(rawNdotl) : rawNdotl;
             if (ndotl <= 0.02) continue;
             if (uUseShadows == 1) {
               float bias = max(0.0008, 0.0032*(1.0-ndotl));
@@ -2801,7 +2890,8 @@
               vec2 gf=abs(fract(uv*vec2(8.0,6.0)-0.5)-0.5); float gL=(gf.x>0.46||gf.y>0.46)?1.0:0.0, bd=(uv.x<0.015||uv.x>0.985||uv.y<0.02||uv.y>0.98)?1.0:0.0, ch=(abs(uv.x-0.5)<0.008||abs(uv.y-0.5)<0.010)?1.0:0.0, ci=abs(length((uv-0.5)*vec2(asp,1.0))-0.32)<0.012?1.0:0.0;
               accumColor += mix(vec3(0.92,0.95,0.99),pCol,clamp(gL*0.65+ch+ci+bd,0.0,1.0))*(0.65+0.35*ndotl);
             } else if (uMode==8) {
-              vec3 texC = texture(uPatternTex, vec2(uv.x, 1.0 - uv.y)).rgb;
+              float patU = isRear ? (1.0 - uv.x) : uv.x;
+              vec3 texC = texture(uPatternTex, vec2(patU, 1.0 - uv.y)).rgb;
               accumColor += texC * clamp(0.45 + 0.65 * ndotl, 0.35, 1.05);
             }
           }
@@ -3254,33 +3344,52 @@
             addTube(pHeadBack, rg.exitPos, 0.056, 10, barrelCol, true);
             addTube(pExitRing0, pExitRing1, 0.062, 10, mirrorCol, true);
           } else if (isReverseLens(s.lens)) {
+            const ld = getLensDims(s.lens, s.model);
+            const rB = Math.max(0.032, ld.diaM * 0.42);
             const zDir = s.p.mount === 'ceiling' ? 1 : -1;
-            const oz = zDir * (spec.bh + 0.09);
+            const oz = zDir * (spec.bh + rB + 0.035);
+            const fwdLen = Math.max(0.16, ld.protrudeM * 1.15);
             const orig = s.pos;
             const pl = (fx, ry, uz) => v3.add(orig, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
             const pMount = pl(0.04, 0, oz);
-            const pElbow = pl(-0.20, 0, oz);
-            const pHeadBack = pl(-0.20, 0, 0);
+            const pElbow = pl(-fwdLen, 0, oz);
+            const pHeadBack = pl(-fwdLen, 0, 0);
             const pHeadExit = pl(0.02, 0, 0);
-            addTube(pMount, pElbow, 0.056, 8, barrelCol, true);
-            addTube(pElbow, pHeadBack, 0.052, 8, barrelCol, true);
-            addTube(pHeadBack, pHeadExit, 0.058, 8, barrelCol, true);
-            addTube(pl(-0.20, 0, oz * 0.36), pl(-0.20, 0, oz * 0.64), 0.060, 8, ringCol, true);
-            addTube(pl(-0.01, 0, 0), pl(0.03, 0, 0), 0.064, 8, mirrorCol, true);
+            addTube(pMount, pElbow, rB, 10, barrelCol, true);
+            addTube(pElbow, pHeadBack, rB * 0.92, 10, barrelCol, true);
+            addTube(pHeadBack, pHeadExit, rB * 1.04, 10, barrelCol, true);
+            addTube(pl(-fwdLen, 0, oz * 0.36), pl(-fwdLen, 0, oz * 0.64), rB * 1.08, 10, ringCol, true);
+            addTube(pl(-0.01, 0, 0), pl(0.03, 0, 0), rB * 1.12, 10, mirrorCol, true);
           } else if (isLShapeLens(s.lens)) {
+            const ld = getLensDims(s.lens, s.model);
+            const rB = Math.max(0.035, ld.diaM * 0.42);
             const zDir = s.p.mount === 'ceiling' ? -1 : 1;
-            const oz = zDir * (spec.bh * 0.72 + 0.07);
+            const oz = zDir * (spec.bh * 0.72 + rB + 0.02);
+            const armLen = Math.max(0.16, ld.protrudeM * 0.85);
+            const headLen = Math.max(0.08, ld.protrudeM * 0.42);
             const orig = s.pos;
             const pl = (fx, ry, uz) => v3.add(orig, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
             const pMount = pl(-0.02, 0, 0);
-            const pElbow = pl(0.18, 0, 0);
-            const pRise  = pl(0.18, 0, oz);
-            const pExit  = pl(0.28, 0, oz);
-            addTube(pMount, pElbow, 0.056, 8, barrelCol, true);
-            addTube(pElbow, pRise, 0.052, 8, barrelCol, true);
-            addTube(pRise, pExit, 0.058, 8, barrelCol, true);
-            addTube(pl(0.18, 0, oz * 0.42), pl(0.18, 0, oz * 0.68), 0.058, 8, ringCol, true);
-            addTube(pl(0.25, 0, oz), pl(0.29, 0, oz), 0.062, 8, mirrorCol, true);
+            const pElbow = pl(armLen, 0, 0);
+            const pRise  = pl(armLen, 0, oz);
+            const pExit  = pl(armLen + headLen, 0, oz);
+            addTube(pMount, pElbow, rB, 10, barrelCol, true);
+            addTube(pElbow, pRise, rB * 0.92, 10, barrelCol, true);
+            addTube(pRise, pExit, rB * 1.04, 10, barrelCol, true);
+            addTube(pl(armLen, 0, oz * 0.42), pl(armLen, 0, oz * 0.68), rB * 1.08, 10, ringCol, true);
+            addTube(pl(armLen + headLen - 0.025, 0, oz), pl(armLen + headLen + 0.01, 0, oz), rB * 1.12, 10, mirrorCol, true);
+          } else {
+            // Standard Straight Lens Barrel scaled to real physical manufacturer diameter & protrusion!
+            const ld = getLensDims(s.lens, s.model);
+            const rB = Math.max(0.022, ld.diaM * 0.5);
+            const pLen = ld.protrudeM;
+            const orig = s.pos;
+            const pl = (fx) => v3.add(orig, v3.scale(s.fwd, fx));
+            addTube(pl(-0.02), pl(pLen), rB * 0.90, 12, barrelCol, true);
+            if (pLen >= 0.07) {
+              addTube(pl(pLen * 0.45), pl(pLen * 0.62), rB * 0.98, 12, ringCol, true);
+            }
+            addTube(pl(Math.max(0.01, pLen - 0.018)), pl(pLen + 0.006), rB * 0.95, 12, mirrorCol, true);
           }
         });
 
@@ -3503,7 +3612,7 @@
       // 6. MODULAR SCENE STATE (STARTS COMPLETELY EMPTY!)
       // =========================================================================
       let nextUid = 1;
-      const SURFACE_LABELS = { wall:'平面展牆', curved:'弧形環幕', floor:'地面投影幕', lcorner:'L型轉角', uroom:'U型三面牆', dome:'半球穹頂', facade:'建築立面', box:'3D展體', stage:'舞台地台', mirror:'光學反射鏡', glass:'透光玻璃', prop:'障礙物 Prop', obj:'OBJ模型' };
+      const SURFACE_LABELS = { wall:'平面展牆', curved:'弧形環幕', floor:'地面投影幕', lcorner:'L型轉角', uroom:'U型三面牆', dome:'半球穹頂', facade:'建築立面', box:'立方體 Cube', sphere:'球體 Sphere', cylinder:'圓柱體 Cylinder', stage:'舞台地台', mirror:'光學反射鏡', glass:'透光玻璃', prop:'障礙物 Prop', obj:'OBJ模型' };
 
       function makeSurface(kind, ov = {}) {
         const uid = nextUid++;
@@ -3517,7 +3626,9 @@
           uroom: { w:8.0, h:3.6, d:7.0, x:0, y:0, z:0 },
           dome: { w:9.0, h:4.5, d:9.0, x:0, y:0, z:0.6 },
           facade: { w:11.0, h:5.6, d:2.0, x:0, y:0, z:0 },
-          box: { w:1.6, h:1.8, d:1.6, x:2.0, y:0, z:0 },
+          box: { w:1.6, h:1.6, d:1.6, x:2.0, y:0, z:0 },
+          sphere: { w:2.0, h:2.0, d:2.0, x:2.0, y:0, z:0 },
+          cylinder: { w:1.2, h:3.6, d:1.2, x:2.0, y:0, z:0 },
           stage: { w:8.0, h:0.5, d:2.4, x:0, y:0, z:0 },
           mirror: { w:0.5, h:0.5, d:0.05, x:3.2, y:-2.2, z:1.4, yawDeg:45 },
           glass: { w:4.0, h:3.0, d:0.1, x:2.4, y:0, z:0, yawDeg:0 },
@@ -3562,7 +3673,7 @@
           trussUid: defTruss, clampPos: ov.clampPos ?? 0, clampFwd: ov.clampFwd ?? 0, dropM: ov.dropM ?? 0.35, topRiserM: ov.topRiserM ?? 0, useCradle: ov.useCradle ?? false, hangSide: ov.hangSide || 'under',
           x: ov.x ?? 4.8, y: ov.y ?? 0, z: ov.z ?? 3.0,
           pitchDeg: ov.pitchDeg ?? 0, yawDeg: ov.yawDeg ?? 0, rollDeg: ov.rollDeg ?? 0,
-          mount: ov.mount || 'ceiling', dimming: ov.dimming ?? 100,
+          mount: ov.mount || 'ceiling', projMode: ov.projMode || 'front', dimming: ov.dimming ?? 100,
           focusDist: ov.focusDist ?? 5.0, fNum: ov.fNum ?? (l.fNum || 2.0),
           lockTarget: ov.lockTarget ?? false, target: ov.target || null,
           lensArmDeg: ov.lensArmDeg ?? 90, lensHeadDeg: ov.lensHeadDeg ?? 0,
@@ -4237,13 +4348,14 @@
           gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, patternTex);
           gl.uniform1i(gl.getUniformLocation(progMain,'uPatternTex'), 6);
 
-          const vpArr=new Float32Array(MAX_PROJ*16), posArr=new Float32Array(MAX_PROJ*3), fwdArr=new Float32Array(MAX_PROJ*3), colArr=new Float32Array(MAX_PROJ*3), parArr=new Float32Array(MAX_PROJ*4), resKArr=new Float32Array(MAX_PROJ*3);
+          const vpArr=new Float32Array(MAX_PROJ*16), posArr=new Float32Array(MAX_PROJ*3), fwdArr=new Float32Array(MAX_PROJ*3), colArr=new Float32Array(MAX_PROJ*3), parArr=new Float32Array(MAX_PROJ*4), resKArr=new Float32Array(MAX_PROJ*3), rearArr=new Float32Array(MAX_PROJ);
           const mCenterArr=new Float32Array(MAX_PROJ*3), mNormArr=new Float32Array(MAX_PROJ*3), mRightArr=new Float32Array(MAX_PROJ*4), mUpArr=new Float32Array(MAX_PROJ*4);
           for (let i=0; i<count; i++) {
             const s = solvedList[i];
             vpArr.set(s.vp,i*16); posArr.set(s.pos,i*3); fwdArr.set(s.fwd,i*3); colArr.set(s.colorRGB,i*3);
             parArr.set([s.effLumens, s.p.tr, s.aspect, s.p.focusDist], i*4);
             resKArr.set([s.resW, s.resH, s.dof.K], i*3);
+            rearArr[i] = (s.p.projMode === 'rear') ? 1.0 : 0.0;
             if (s.mirrorInfo) {
               const mi = s.mirrorInfo;
               mCenterArr.set(mi.center, i*3); mNormArr.set(mi.norm, i*3);
@@ -4259,6 +4371,7 @@
           gl.uniform3fv(gl.getUniformLocation(progMain,'uProjColor[0]'), colArr);
           gl.uniform4fv(gl.getUniformLocation(progMain,'uProjParams[0]'), parArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uProjResK[0]'), resKArr);
+          gl.uniform1fv(gl.getUniformLocation(progMain,'uProjRear[0]'), rearArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uMirrorCenter[0]'), mCenterArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uMirrorNorm[0]'), mNormArr);
           gl.uniform4fv(gl.getUniformLocation(progMain,'uMirrorRight[0]'), mRightArr);
@@ -4306,7 +4419,7 @@
         {
           const visT = state.trusses.filter(t => t.visible);
           const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
-                       + '#' + solvedList.filter(s => !s.isMirrorBounce && (s.p.trussUid || isReverseLens(s.lens) || isRotatableLens(s.lens) || isLShapeLens(s.lens))).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
+                       + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
                        + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
             lastRigSig = rigSig;
@@ -5498,7 +5611,10 @@
           $('proj-optics-pop').classList.toggle('hidden', !state.opticsPopOpen);
           $('opt-pop-dot').style.background = hex;
           $('opt-pop-title').textContent = `${p.name} · ${m.model}`;
-          $('opt-pop-sub').textContent = `${m.brand} · ${m.lumens.toLocaleString()} lm · ${s.resW}×${s.resH}`;
+          const lDim = getLensDims(l, m);
+          const lTypeTag = isRotatableLens(l) ? '旋轉鏡' : (isReverseLens(l) ? '反打鏡' : (isLShapeLens(l) ? 'L型鏡' : '直打'));
+          const modeTag = `${p.projMode==='rear'?'Rear':'Front'} · ${p.mount==='table'?'Floor':'Ceiling'}`;
+          $('opt-pop-sub').textContent = `${modeTag} · 鏡 Ø${Math.round(lDim.diaM*1000)}×${Math.round(lDim.lenM*1000)}mm (${lTypeTag})`;
           $('chk-auto-optics').checked = state.opticsPopAuto;
 
           // Quick Projector Switcher inside Floating Popup
@@ -5635,6 +5751,7 @@
           $('rng-insp-pitch').value=p.pitchDeg; $('val-insp-pitch').textContent=`${p.pitchDeg}°`;
           $('rng-insp-yaw').value=p.yawDeg; $('val-insp-yaw').textContent=`${p.yawDeg}°`;
           $('rng-insp-roll').value=p.rollDeg; $('val-insp-roll').textContent=`${p.rollDeg}°`;
+          $('btn-pmode-front').dataset.active=String((p.projMode||'front')==='front'); $('btn-pmode-rear').dataset.active=String(p.projMode==='rear');
           $('btn-mount-ceil').dataset.active=String(p.mount==='ceiling'); $('btn-mount-table').dataset.active=String(p.mount==='table');
           $('btn-ori-land').dataset.active=String(Math.abs(p.rollDeg)<45); $('btn-ori-port').dataset.active=String(Math.abs(p.rollDeg)>=45);
           $('rng-insp-dim').value=p.dimming; $('val-insp-dim').textContent=`${p.dimming}%`;
@@ -8608,6 +8725,16 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
           }
         });
         $(id).addEventListener('change', () => { const p=selP(); if(p && p.locked && LOCKED_PROJ_KEYS.has(k)) return; updateScene(true); pushHistory(); });
+      });
+      $('btn-pmode-front').addEventListener('click', () => {
+        const p=selP(); if(!p)return;
+        p.projMode='front'; updateScene(true); pushHistory();
+        showToast(`${p.name} 已設為 Front 正投模式`);
+      });
+      $('btn-pmode-rear').addEventListener('click', () => {
+        const p=selP(); if(!p)return;
+        p.projMode='rear'; updateScene(true); pushHistory();
+        showToast(`${p.name} 已設為 Rear 背投模式（自動鏡像並穿透背投幕）`);
       });
       $('btn-mount-ceil').addEventListener('click', () => {
         const p=selP(); if(!p)return;
