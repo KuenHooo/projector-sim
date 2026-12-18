@@ -421,8 +421,8 @@
                           <div id="lens-pad-ax-v" class="absolute inset-y-0 left-1/2 w-px bg-[var(--border)] pointer-events-none"></div>
                           <div id="lens-shift-box" class="absolute w-9 h-5 rounded border border-[var(--primary)]/70 bg-[var(--primary)]/15 pointer-events-none -translate-x-1/2 -translate-y-1/2" style="left:50%;top:50%"></div>
                           <div id="lens-shift-dot" class="absolute w-3 h-3 rounded-full bg-[var(--primary)] border-2 border-white shadow pointer-events-none -translate-x-1/2 -translate-y-1/2" style="left:50%;top:50%"></div>
-                          <div class="absolute left-1 top-0.5 text-[9px] font-mono text-[var(--muted-foreground)] pointer-events-none">+V</div>
-                          <div class="absolute right-1 bottom-0.5 text-[9px] font-mono text-[var(--muted-foreground)] pointer-events-none">+H</div>
+                          <div id="lbl-pad-v" class="absolute left-1 top-0.5 text-[9px] font-mono text-[var(--muted-foreground)] pointer-events-none">+V↑</div>
+                          <div id="lbl-pad-h" class="absolute right-1 bottom-0.5 text-[9px] font-mono text-[var(--muted-foreground)] pointer-events-none">+H→</div>
                         </div>
                         <div class="space-y-1.5">
                           <div>
@@ -2550,6 +2550,12 @@
         p.focusDist = Number(Math.max(0.5, Math.min(22, Math.hypot(dx, dy, dz))).toFixed(2));
       }
 
+      function getLensShiftSigns(p) {
+        const vSign = p.mount === 'ceiling' ? -1 : 1;
+        const hSign = (p.mount === 'ceiling' ? -1 : 1) * (p.projMode === 'rear' ? -1 : 1);
+        return { vSign, hSign };
+      }
+
       function solveProjector(p) {
         syncProjectorToTruss(p);
         if (p.lockTarget && Array.isArray(p.target) && p.target.length === 3) {
@@ -2625,7 +2631,8 @@
         view[2]=zCam[0];  view[6]=zCam[1];  view[10]=zCam[2]; view[14]=-v3.dot(zCam,pos); view[15]=1;
 
         const near=0.2, far=48.0, hw=near/(2*p.tr), hh=hw/aspect;
-        const sx=(p.hShiftPct/100)*(2*hw), sy=((sign*(lens.offset||0)+p.vShiftPct)/100)*(2*hh);
+        const { vSign, hSign } = getLensShiftSigns(p);
+        const sx=hSign*(p.hShiftPct/100)*(2*hw), sy=vSign*(((lens.offset||0)+p.vShiftPct)/100)*(2*hh);
         const left=sx-hw, rightF=sx+hw, bottom=sy-hh, top=sy+hh;
         const vp = m4Mul(m4Frustum(left,rightF,bottom,top,near,far), view);
         const cd = Math.max(1.5, Math.min(14, p.focusDist + 1.0)), sc = cd/near;
@@ -5839,18 +5846,21 @@
           $('val-insp-hs').textContent=`${p.hShiftPct>=0?'+':''}${p.hShiftPct}%`;
           $('lim-insp-hs').textContent=fmtShiftRange(hMin, l.hMax);
 
-          // Sync 2D Lens Shift XY Pad Indicator (supports asymmetric V & H ranges + true 0% origin crosshairs!)
+          // Sync 2D Lens Shift XY Pad Indicator (reflects Front/Rear & Floor/Ceiling inversion + asymmetric ranges!)
+          const { vSign, hSign } = getLensShiftSigns(p);
           const hSpan = Math.max(1, l.hMax - hMin);
-          const hNorm = (l.hMax > hMin) ? Math.max(-1, Math.min(1, ((p.hShiftPct - hMin) / hSpan) * 2 - 1)) : 0;
+          const hNorm = ((l.hMax > hMin) ? Math.max(-1, Math.min(1, ((p.hShiftPct - hMin) / hSpan) * 2 - 1)) : 0) * hSign;
           const vSpan = Math.max(1, l.vMax - l.vMin);
-          const vNorm = (l.vMax > l.vMin) ? Math.max(-1, Math.min(1, ((p.vShiftPct - l.vMin) / vSpan) * 2 - 1)) : 0;
+          const vNorm = ((l.vMax > l.vMin) ? Math.max(-1, Math.min(1, ((p.vShiftPct - l.vMin) / vSpan) * 2 - 1)) : 0) * vSign;
           const pxPct = 50 + hNorm * 36, pyPct = 50 - vNorm * 36;
-          const zeroHNorm = (l.hMax > hMin) ? Math.max(-1.25, Math.min(1.25, ((0 - hMin) / hSpan) * 2 - 1)) : 0;
-          const zeroVNorm = (l.vMax > l.vMin) ? Math.max(-1.25, Math.min(1.25, ((0 - l.vMin) / vSpan) * 2 - 1)) : 0;
+          const zeroHNorm = ((l.hMax > hMin) ? Math.max(-1.25, Math.min(1.25, ((0 - hMin) / hSpan) * 2 - 1)) : 0) * hSign;
+          const zeroVNorm = ((l.vMax > l.vMin) ? Math.max(-1.25, Math.min(1.25, ((0 - l.vMin) / vSpan) * 2 - 1)) : 0) * vSign;
           $('lens-pad-ax-v').style.left = `${50 + zeroHNorm * 36}%`;
           $('lens-pad-ax-h').style.top  = `${50 - zeroVNorm * 36}%`;
           $('lens-shift-dot').style.left = `${pxPct}%`; $('lens-shift-dot').style.top = `${pyPct}%`;
           $('lens-shift-box').style.left = `${pxPct}%`; $('lens-shift-box').style.top = `${pyPct}%`;
+          if ($('lbl-pad-v')) $('lbl-pad-v').textContent = vSign > 0 ? '+V↑' : '-V↑ (+V↓)';
+          if ($('lbl-pad-h')) $('lbl-pad-h').textContent = hSign > 0 ? '+H→' : '-H→ (+H←)';
           $('lens-shift-pad').style.opacity = (hMin===l.hMax && l.vMin===l.vMax) ? '0.45' : '1';
 
           $('val-dof-window').textContent=`合焦 ${fmtLen(s.dof.nearD)}–${isFinite(s.dof.farD)?fmtLen(s.dof.farD):'∞'}`;
@@ -7900,9 +7910,10 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
           const p = state.projectors.find(x => x.uid === state.selectedUid); if (!p) return;
           const m = getProjModel(p.modelId), l = getLens(m, p.lensId);
           const hMin = getHMin(l);
+          const { vSign, hSign } = getLensShiftSigns(p);
           const r = pad.getBoundingClientRect();
-          const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) / 0.36));
-          const ny = Math.max(-1, Math.min(1, (0.5 - (e.clientY - r.top) / r.height) / 0.36));
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) / 0.36)) * hSign;
+          const ny = Math.max(-1, Math.min(1, (0.5 - (e.clientY - r.top) / r.height) / 0.36)) * vSign;
           if (l.hMax > hMin) {
             const rawH = hMin + ((nx + 1) * 0.5) * (l.hMax - hMin);
             let hs = Math.round(rawH * 2) / 2;
@@ -8710,16 +8721,16 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
 
         const frameW = newD / Math.max(0.12, newTr);
         const frameH = frameW / Math.max(0.25, aspect);
-        const sign = p.mount === 'ceiling' ? -1 : 1;
+        const { vSign, hSign } = getLensShiftSigns(p);
 
         let useH = 0, useV = 0, finalLatR = 0, finalLatU = 0;
         if (!isPort) {
-          const needH = (-latR / Math.max(0.1, frameW)) * 100;
-          const needV = (-latU / Math.max(0.1, frameH)) * 100 - sign * (l.offset || 0);
+          const needH = (-latR / (hSign * Math.max(0.1, frameW))) * 100;
+          const needV = (-latU / (vSign * Math.max(0.1, frameH))) * 100 - (l.offset || 0);
           useH = Math.max(hMin, Math.min(l.hMax, needH));
           useV = Math.max(l.vMin, Math.min(l.vMax, needV));
-          finalLatR = -(useH / 100) * frameW;
-          finalLatU = -((sign * (l.offset || 0) + useV) / 100) * frameH;
+          finalLatR = -hSign * (useH / 100) * frameW;
+          finalLatU = -vSign * (((l.offset || 0) + useV) / 100) * frameH;
         } else {
           useH = Math.max(hMin, Math.min(l.hMax, 0));
           useV = Math.max(l.vMin, Math.min(l.vMax, 0));
@@ -8768,7 +8779,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const latR = v3.dot(rel, sRight);
         const latU = v3.dot(rel, sUp);
         const dist3D = Math.max(0.25, v3.len(rel));
-        const sign = p.mount === 'ceiling' ? -1 : 1;
+        const { vSign, hSign } = getLensShiftSigns(p);
 
         const k = !isPort
           ? Math.max(1 / sW, 1 / (sH * aspect))
@@ -8780,8 +8791,8 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
           const trA = Math.max(l.trMin, Math.min(l.trMax, reqTrA));
           const frameW = dPerp / Math.max(0.12, trA);
           const frameH = frameW / Math.max(0.25, aspect);
-          const needH = (-latR / Math.max(0.1, frameW)) * 100;
-          const needV = (-latU / Math.max(0.1, frameH)) * 100 - sign * (l.offset || 0);
+          const needH = (-latR / (hSign * Math.max(0.1, frameW))) * 100;
+          const needV = (-latU / (vSign * Math.max(0.1, frameH))) * 100 - (l.offset || 0);
           if (needH >= hMin - 0.05 && needH <= l.hMax + 0.05 && needV >= l.vMin - 0.05 && needV <= l.vMax + 0.05) {
             p.yawDeg = Math.round(-(sf.yawDeg || 0));
             p.pitchDeg = 0;
@@ -8809,9 +8820,9 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const frameH = frameW / Math.max(0.25, aspect);
 
         // Compensate built-in lens vertical offset so the beam center lands dead-on sCenter
-        const useV = Math.max(l.vMin, Math.min(l.vMax, -sign * (l.offset || 0)));
-        const remOffFrac = (sign * (l.offset || 0) + useV) / 100;
-        const offDeg = isPort ? 0 : (Math.atan2(remOffFrac * frameH, dist3D) * 180 / Math.PI);
+        const useV = Math.max(l.vMin, Math.min(l.vMax, -(l.offset || 0)));
+        const remOffFrac = ((l.offset || 0) + useV) / 100;
+        const offDeg = isPort ? 0 : (Math.atan2(vSign * remOffFrac * frameH, dist3D) * 180 / Math.PI);
 
         p.yawDeg = Math.round(aimYaw);
         p.pitchDeg = Math.max(-90, Math.min(90, Number((aimPitch - offDeg).toFixed(1))));
