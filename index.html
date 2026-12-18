@@ -5456,41 +5456,43 @@
           });
         }
 
-        $('cnt-surf').textContent = state.surfaces.length;
-        fillTree('tree-surfaces', state.surfaces, 'surface',
-          sf => { const ic = sf.optMode==='mirror'?'🪞 ':(sf.optMode==='transparent'?'🪟 ':(sf.optMode==='prop'?'🚧 ':'')); const tag = sf.optMode==='mirror'?' · Mirror':(sf.optMode==='transparent'?' · Glass':(sf.optMode==='prop'?' · Prop':'')); return `<div class="font-medium truncate">${ic}${sf.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m${tag}</div>`; },
-          sf => { state.surfaces=state.surfaces.filter(x=>x.uid!==sf.uid); if(state.selectedUid===sf.uid) state.selectedType='env'; rebuildCombinedMesh(); updateScene(true); pushHistory(); },
-          sf => { sf.visible=!sf.visible; rebuildCombinedMesh(); updateScene(true); pushHistory(); }
-        );
+        if (!state.gizmoDrag && !document.body.classList.contains('scrubbing')) {
+          $('cnt-surf').textContent = state.surfaces.length;
+          fillTree('tree-surfaces', state.surfaces, 'surface',
+            sf => { const ic = sf.optMode==='mirror'?'🪞 ':(sf.optMode==='transparent'?'🪟 ':(sf.optMode==='prop'?'🚧 ':'')); const tag = sf.optMode==='mirror'?' · Mirror':(sf.optMode==='transparent'?' · Glass':(sf.optMode==='prop'?' · Prop':'')); return `<div class="font-medium truncate">${ic}${sf.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m${tag}</div>`; },
+            sf => { state.surfaces=state.surfaces.filter(x=>x.uid!==sf.uid); if(state.selectedUid===sf.uid) state.selectedType='env'; rebuildCombinedMesh(); updateScene(true); pushHistory(); },
+            sf => { sf.visible=!sf.visible; rebuildCombinedMesh(); updateScene(true); pushHistory(); }
+          );
 
-        $('cnt-truss').textContent = state.trusses.length;
-        fillTree('tree-trusses', state.trusses, 'truss',
-          tr => { const pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, pct = Math.round(ld/Math.max(1,tr.swlKg)*100); return `<div class="font-medium truncate">${tr.name}</div><div class="font-mono ${pct>100?'text-[var(--error)]':'text-[var(--muted-foreground)]'} truncate">${pf.short} · ${tr.style==='tower'?`H${tr.z}m`:`${tr.span}m`} · ${ld.toFixed(0)}/${tr.swlKg}kg (${pct}%)</div>`; },
-          tr => { state.trusses=state.trusses.filter(x=>x.uid!==tr.uid); state.projectors.forEach(p=>{if(p.trussUid===tr.uid)p.trussUid=null;}); state.surfaces.forEach(sf=>{if(sf.trussUid===tr.uid)sf.trussUid=null;}); if(state.selectedUid===tr.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
-          tr => { tr.visible=!tr.visible; updateScene(false); pushHistory(); }
-        );
+          $('cnt-truss').textContent = state.trusses.length;
+          fillTree('tree-trusses', state.trusses, 'truss',
+            tr => { const pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, pct = Math.round(ld/Math.max(1,tr.swlKg)*100); return `<div class="font-medium truncate">${tr.name}</div><div class="font-mono ${pct>100?'text-[var(--error)]':'text-[var(--muted-foreground)]'} truncate">${pf.short} · ${tr.style==='tower'?`H${tr.z}m`:`${tr.span}m`} · ${ld.toFixed(0)}/${tr.swlKg}kg (${pct}%)</div>`; },
+            tr => { state.trusses=state.trusses.filter(x=>x.uid!==tr.uid); state.projectors.forEach(p=>{if(p.trussUid===tr.uid)p.trussUid=null;}); state.surfaces.forEach(sf=>{if(sf.trussUid===tr.uid)sf.trussUid=null;}); if(state.selectedUid===tr.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
+            tr => { tr.visible=!tr.visible; updateScene(false); pushHistory(); }
+          );
 
-        $('cnt-proj').textContent = state.projectors.length;
-        fillTree('tree-projectors', state.projectors, 'projector',
-          p => { const m=getProjModel(p.modelId), l=getLens(m,p.lensId), hex=getProjHex(p); return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="font-medium truncate">${p.name} · ${m.model}</span></div><div class="font-mono text-[var(--muted-foreground)] truncate">${p.lensId}${isReverseLens(l)?' · ↩反打':''}${isRotatableLens(l)?' · 🔄雙軸扭鏡':''}${p.trussUid?' · 🏗':''}${p.lockTarget?' · 🎯':''}</div>`; },
-          p => { state.projectors=state.projectors.filter(x=>x.uid!==p.uid); if(state.selectedUid===p.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
-          p => { p.visible=!p.visible; updateScene(true); pushHistory(); },
-          p => { p.solo=!p.solo; updateScene(true); }
-        );
+          $('cnt-proj').textContent = state.projectors.length;
+          fillTree('tree-projectors', state.projectors, 'projector',
+            p => { const m=getProjModel(p.modelId), l=getLens(m,p.lensId), hex=getProjHex(p); return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="font-medium truncate">${p.name} · ${m.model}</span></div><div class="font-mono text-[var(--muted-foreground)] truncate">${p.lensId}${isReverseLens(l)?' · ↩反打':''}${isRotatableLens(l)?' · 🔄雙軸扭鏡':''}${p.trussUid?' · 🏗':''}${p.lockTarget?' · 🎯':''}</div>`; },
+            p => { state.projectors=state.projectors.filter(x=>x.uid!==p.uid); if(state.selectedUid===p.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
+            p => { p.visible=!p.visible; updateScene(true); pushHistory(); },
+            p => { p.solo=!p.solo; updateScene(true); }
+          );
 
-        $('cnt-led').textContent = state.leds.length;
-        fillTree('tree-leds', state.leds, 'led',
-          l => { const sp=getLedSpecs(l), m=sp.model; return `<div class="font-medium truncate">${l.name} · ${sp.isGeneric?`Generic P${sp.pitchMm}`:m.model}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sp.isGeneric?`${sp.w.toFixed(1)}×${sp.h.toFixed(1)}m`:`${l.cols}×${l.rows}`} · P${sp.pitchMm} · ${Math.round(sp.maxNits*l.dimming/100)} nits</div>`; },
-          l => { state.leds=state.leds.filter(x=>x.uid!==l.uid); if(state.selectedUid===l.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
-          l => { l.visible=!l.visible; updateScene(true); pushHistory(); }
-        );
+          $('cnt-led').textContent = state.leds.length;
+          fillTree('tree-leds', state.leds, 'led',
+            l => { const sp=getLedSpecs(l), m=sp.model; return `<div class="font-medium truncate">${l.name} · ${sp.isGeneric?`Generic P${sp.pitchMm}`:m.model}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sp.isGeneric?`${sp.w.toFixed(1)}×${sp.h.toFixed(1)}m`:`${l.cols}×${l.rows}`} · P${sp.pitchMm} · ${Math.round(sp.maxNits*l.dimming/100)} nits</div>`; },
+            l => { state.leds=state.leds.filter(x=>x.uid!==l.uid); if(state.selectedUid===l.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
+            l => { l.visible=!l.visible; updateScene(true); pushHistory(); }
+          );
 
-        $('cnt-obs').textContent = state.observers.length;
-        fillTree('tree-observers', state.observers, 'observer',
-          o => `<div class="font-medium truncate">${o.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">X ${fmtLen(o.x)} · Eye ${fmtLen(o.z)}</div>`,
-          o => { state.observers=state.observers.filter(x=>x.uid!==o.uid); if(state.selectedUid===o.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
-          o => { o.visible=!o.visible; updateScene(true); pushHistory(); }
-        );
+          $('cnt-obs').textContent = state.observers.length;
+          fillTree('tree-observers', state.observers, 'observer',
+            o => `<div class="font-medium truncate">${o.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">X ${fmtLen(o.x)} · Eye ${fmtLen(o.z)}</div>`,
+            o => { state.observers=state.observers.filter(x=>x.uid!==o.uid); if(state.selectedUid===o.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
+            o => { o.visible=!o.visible; updateScene(true); pushHistory(); }
+          );
+        }
 
         // Pattern Picker visibility
         const pp = $('wrap-pattern-pick');
@@ -6387,6 +6389,18 @@
           return { pos, norm, hit, snapAxis, snapKind, snapLabel };
         }
 
+        let gizmoRafId = 0, lastDragStatsTs = 0;
+        function scheduleGizmoUpdate() {
+          if (gizmoRafId) return;
+          gizmoRafId = requestAnimationFrame(() => {
+            gizmoRafId = 0;
+            const now = performance.now();
+            const doStats = (now - lastDragStatsTs) >= 80;
+            if (doStats) lastDragStatsTs = now;
+            updateScene(doStats);
+          });
+        }
+
         c.addEventListener('pointerdown', e => {
           closeCtxMenu();
           $('shortcuts-pop').classList.add('hidden');
@@ -6702,7 +6716,7 @@
               }
               if (surfDirty) rebuildCombinedMesh();
             }
-            updateScene(false); return;
+            scheduleGizmoUpdate(); return;
           }
 
           if (mode==='orbit' || mode==='pan') {
@@ -6796,6 +6810,7 @@
             return;
           }
           if (mode==='gizmo') {
+            if (gizmoRafId) { cancelAnimationFrame(gizmoRafId); gizmoRafId = 0; }
             state.gizmoDrag=null; mode=null; c.style.cursor='grab';
             updateScene(true); pushHistory(); return;
           }
@@ -6826,7 +6841,7 @@
             } else if (!e.shiftKey) { selectSingle('env', 0); updateScene(false); }
           }
         });
-        c.addEventListener('pointercancel', () => { downActive = false; mode = null; state.gizmoDrag = null; state.viewCubeDown = null; });
+        c.addEventListener('pointercancel', () => { if (gizmoRafId) { cancelAnimationFrame(gizmoRafId); gizmoRafId = 0; } downActive = false; mode = null; state.gizmoDrag = null; state.viewCubeDown = null; });
         c.addEventListener('contextmenu', e => e.preventDefault());
         c.addEventListener('wheel', e => {
           e.preventDefault();
