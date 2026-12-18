@@ -5294,17 +5294,19 @@
               const isScale = showScale;
               if (!isScale) {
                 const pScale = wLen * 0.24;
+                const vDirPl = v3.norm(v3.sub(gOrig, camPos));
                 [
                   { plane:'xy', u:bx, v:by, n:bz, col:'rgba(34,197,94,0.14)',  stroke:'rgba(34,197,94,0.52)' },
                   { plane:'xz', u:bx, v:bz, n:by, col:'rgba(239,68,68,0.14)',  stroke:'rgba(239,68,68,0.52)' },
                   { plane:'yz', u:by, v:bz, n:bx, col:'rgba(59,130,246,0.14)', stroke:'rgba(59,130,246,0.52)' }
                 ].forEach(pl => {
+                  if (Math.abs(v3.dot(vDirPl, pl.n)) < 0.22) return;
                   const p1 = toScr(v3.add(gOrig, v3.scale(pl.u, pScale)));
                   const p2 = toScr(v3.add(gOrig, v3.add(v3.scale(pl.u, pScale), v3.scale(pl.v, pScale))));
                   const p3 = toScr(v3.add(gOrig, v3.scale(pl.v, pScale)));
                   if (!p1 || !p2 || !p3) return;
                   const area = Math.abs((p1.x - s0.x)*(p3.y - s0.y) - (p1.y - s0.y)*(p3.x - s0.x));
-                  if (area < 36) return;
+                  if (area < 90) return;
                   const active = (state.gizmoDrag && state.gizmoDrag.axis === pl.plane) || state.gizmoHover === pl.plane;
                   hctx.fillStyle = active ? 'rgba(253,224,71,0.45)' : pl.col;
                   hctx.strokeStyle = active ? '#fde047' : pl.stroke;
@@ -5324,10 +5326,10 @@
                {axis:'y',label:isScale?scaleLabels.y:'X',dir:by,col:'#ef4444'},
                {axis:'z',label:isScale?scaleLabels.z:'Y',dir:bz,col:'#22c55e'}].forEach(a => {
                 if (isScale && a.label === '--') return;
-                const sEnd = toScr(v3.add(gOrig, v3.scale(a.dir, aLen))), sUnit = toScr(v3.add(gOrig, a.dir));
-                if (!sEnd || !sUnit) return;
-                const vx=sEnd.x-s0.x, vy=sEnd.y-s0.y, segL=Math.hypot(vx,vy), pxPerM=Math.hypot(sUnit.x-s0.x,sUnit.y-s0.y);
-                if (segL<5 || pxPerM<2) return;
+                const sEnd = toScr(v3.add(gOrig, v3.scale(a.dir, aLen)));
+                if (!sEnd) return;
+                const vx=sEnd.x-s0.x, vy=sEnd.y-s0.y, segL=Math.hypot(vx,vy), pxPerM=segL / Math.max(0.01, aLen);
+                if (segL<6 || pxPerM<2) return;
                 const uHat = { x: vx/segL, y: vy/segL };
                 const active = (state.gizmoDrag && state.gizmoDrag.axis===a.axis) || state.gizmoHover===a.axis;
 
@@ -6213,15 +6215,25 @@
           return { id: 'ring' };
         }
 
+        function rayAxisParam(ray, orig, dir) {
+          if (!ray || !orig || !dir) return null;
+          const w0 = v3.sub(orig, ray.orig);
+          const b = v3.dot(dir, ray.dir);
+          const denom = 1 - b * b;
+          if (denom < 1e-4) return null;
+          const d = v3.dot(dir, w0), e = v3.dot(ray.dir, w0);
+          return (b * e - d) / denom;
+        }
         function hitGizmo(mx, my) {
           const g = state.gizmoGeom; if (!g) return null;
-          // 1. Axes (Translate / Scale / Combo)
+          // 1. Axes (Translate / Scale): start hit segment at 18% of shaft so center doesn't steal plane clicks or wrong axis
           if (g.axes && g.axes.length) {
             const akind = g.mode === 'scale' ? 'scale' : 'translate';
             let best=null, bd=14;
             for (const a of g.axes) {
-              const d=Math.min(distSeg(mx,my,a.s0.x,a.s0.y,a.s1.x,a.s1.y), Math.hypot(mx-a.tip.x,my-a.tip.y));
-              if (d<bd){bd=d;best={kind:akind,axis:a.axis,data:a};}
+              const sx0 = a.s0.x + (a.s1.x - a.s0.x) * 0.18, sy0 = a.s0.y + (a.s1.y - a.s0.y) * 0.18;
+              const d=Math.min(distSeg(mx,my,sx0,sy0,a.s1.x,a.s1.y), Math.hypot(mx-a.tip.x,my-a.tip.y));
+              if (d<bd){bd=d;best={kind:akind,axis:a.axis,data:a,origin:g.origin};}
             }
             if (best) return best;
           }
@@ -6465,10 +6477,13 @@
             if (gh) {
               const snap = snapSel();
               if (snap) {
-                let startPlanePt = null;
+                let startPlanePt = null, startAxisT = null;
+                const dragOrigin = gh.origin || (state.gizmoGeom ? state.gizmoGeom.origin : null);
+                const initRay = getRay(e.clientX, e.clientY);
                 if (gh.kind === 'plane') {
-                  const ray = getRay(e.clientX, e.clientY);
-                  startPlanePt = ray ? rayPlane(ray, gh.origin, gh.data.normal) : null;
+                  startPlanePt = initRay ? rayPlane(initRay, dragOrigin, gh.data.normal) : null;
+                } else if (gh.kind === 'translate' && dragOrigin && gh.data.dir) {
+                  startAxisT = rayAxisParam(initRay, dragOrigin, gh.data.dir);
                 }
                 const s0 = gh.s0 || (state.gizmoGeom ? state.gizmoGeom.s0 : { x: mx, y: my });
                 const multiSnaps = getSelectedRefs()
@@ -6479,7 +6494,7 @@
                   uHat: (gh.kind==='translate' || gh.kind==='scale') ? gh.data.uHat : (gh.tHat || {x:1,y:0}),
                   dir: (gh.kind==='translate' || gh.kind==='scale') ? gh.data.dir : null,
                   pxPerM: (gh.kind==='translate' || gh.kind==='scale') ? gh.data.pxPerM : 1,
-                  planeOrigin: gh.origin || null, planeNormal: gh.kind==='plane' ? gh.data.normal : null, startPlanePt,
+                  planeOrigin: dragOrigin, planeNormal: gh.kind==='plane' ? gh.data.normal : null, startPlanePt, startAxisT,
                   rotCenter: s0, prevAngle: Math.atan2(my - s0.y, mx - s0.x), cumDeg: 0,
                   rotSign: gh.rotSign ?? 1, edgeOn: !!gh.edgeOn,
                   deltaDeg: 0, liveText: '', notified: false
@@ -6520,7 +6535,7 @@
 
             if (gd.kind==='plane' && gd.startPlanePt) {
               const ray = getRay(e.clientX, e.clientY);
-              const hitPt = ray ? rayPlane(ray, gd.planeOrigin, gd.planeNormal) : null;
+              const hitPt = (ray && Math.abs(v3.dot(ray.dir, gd.planeNormal)) >= 0.08) ? rayPlane(ray, gd.planeOrigin, gd.planeNormal) : null;
               if (hitPt) {
                 const delta = v3.sub(hitPt, gd.startPlanePt);
                 const nx = Number(Math.max(-14, Math.min(22, snapVal(gd.snap.x + delta[0], 0.25, doSnap))).toFixed(2));
@@ -6540,8 +6555,11 @@
                 }
               }
             } else if (gd.kind==='translate') {
-              const projPx = (mx-gd.startMx)*gd.uHat.x + (my-gd.startMy)*gd.uHat.y;
-              const rawDM = projPx / Math.max(4, gd.pxPerM);
+              let rawDM = ((mx-gd.startMx)*gd.uHat.x + (my-gd.startMy)*gd.uHat.y) / Math.max(4, gd.pxPerM);
+              if (gd.startAxisT !== null && gd.planeOrigin && gd.dir) {
+                const curT = rayAxisParam(getRay(e.clientX, e.clientY), gd.planeOrigin, gd.dir);
+                if (curT !== null && Math.abs(curT - gd.startAxisT) < 60) rawDM = curT - gd.startAxisT;
+              }
               const dM = snapVal(rawDM, 0.25, doSnap);
               if (state.selectedType === 'target') {
                 const dv = v3.scale(gd.dir || [ax==='x'?1:0, ax==='y'?1:0, ax==='z'?1:0], dM);
@@ -6559,20 +6577,12 @@
                     it.dropM = Number(Math.max(0.10, Math.min(3.5, snapVal((gd.snap.dropM || 0.35) - rawDM, 0.05, doSnap))).toFixed(2));
                     gd.liveText = `Drop: ${fmtLen(it.dropM)}${snapBadge}`;
                   }
+                } else if (ax==='y') {
+                  it.clampPos = Number(snapVal((gd.snap.clampPos || 0) + rawDM, 0.25, doSnap).toFixed(2));
+                  gd.liveText = `桁架左右滑移: ${fmtLen(it.clampPos)}${snapBadge}`;
                 } else {
-                  const tr = state.trusses.find(t => t.uid === it.trussUid);
-                  const yR = ((tr && tr.yawDeg) || 0) * Math.PI / 180;
-                  const fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
-                  const worldDv = ax === 'x' ? [rawDM, 0] : [0, rawDM];
-                  const dFwd = worldDv[0] * fx + worldDv[1] * fy;
-                  const dPos = worldDv[0] * rx + worldDv[1] * ry;
-                  if (Math.abs(dPos) >= Math.abs(dFwd)) {
-                    it.clampPos = Number(snapVal((gd.snap.clampPos || 0) + dPos, 0.25, doSnap).toFixed(2));
-                    gd.liveText = `左右滑移: ${fmtLen(it.clampPos)}${snapBadge}`;
-                  } else {
-                    it.clampFwd = Number(Math.max(-1.5, Math.min(1.5, snapVal((gd.snap.clampFwd || 0) + dFwd, 0.05, doSnap))).toFixed(2));
-                    gd.liveText = `前後偏移: ${fmtLen(it.clampFwd)}${snapBadge}`;
-                  }
+                  it.clampFwd = Number(Math.max(-1.5, Math.min(1.5, snapVal((gd.snap.clampFwd || 0) + rawDM, 0.05, doSnap))).toFixed(2));
+                  gd.liveText = `吊點前後偏移: ${fmtLen(it.clampFwd)}${snapBadge}`;
                 }
               } else {
                 if ((state.selectedType==='projector' || state.selectedType==='surface') && it.trussUid) { it.trussUid=null; if(!gd.notified){gd.notified=true;showToast('已解除桁架鎖定，進入自由 3D 移動');} }
@@ -6583,7 +6593,9 @@
                 it.z = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + dv[2], 0.25, doSnap && state.gizmoSpace==='world' && ax==='z'))).toFixed(2));
                 if (state.selectedType==='surface') rebuildCombinedMesh();
                 const spTag = state.gizmoSpace==='local' ? 'Local ' : '';
-                gd.liveText = `${spTag}${dispAx(ax)}: ${fmtLen(it[ax])}${snapBadge}`;
+                gd.liveText = state.gizmoSpace==='local'
+                  ? `${spTag}${dispAx(ax)}: ${dM>=0?'+':''}${fmtLen(dM)}${snapBadge}`
+                  : `${dispAx(ax)}: ${fmtLen(it[ax])}${snapBadge}`;
               }
             } else if (gd.kind==='scale') {
               const projPx = (mx-gd.startMx)*gd.uHat.x + (my-gd.startMy)*gd.uHat.y;
