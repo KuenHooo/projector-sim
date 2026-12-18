@@ -2272,7 +2272,8 @@
         } else if (sf.kind === 'stage') {
           box(D/2, 0, H/2, D, W, H);
         } else if (sf.kind === 'floor') {
-          q([-D/2,-hw,0],[D/2,-hw,0],[D/2,hw,0],[-D/2,hw,0]);
+          // Image U (width) -> W along Y (-hw to +hw), Image V (height) -> D along X (+D/2 front to -D/2 back), normal = +Z
+          q([D/2,-hw,0],[D/2,hw,0],[-D/2,hw,0],[-D/2,-hw,0]);
         } else if (sf.kind === 'obj' && sf.rawObj) {
           const sc = sf.scale || 1.0;
           for (const [a, b, c2] of sf.rawObj.trisNorm) {
@@ -8212,6 +8213,13 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
               state.surfaces.push(sf);
               state.selectedType = 'surface'; state.selectedUid = sf.uid;
               closeSurfaceModal();
+            } else {
+              // Match existing surface's aspect ratio to the uploaded image so 2-point scale calibration is uniform in all directions
+              if (sf.kind === 'floor') {
+                sf.d = Number(Math.max(0.2, sf.w / asp).toFixed(3));
+              } else if (sf.kind === 'wall') {
+                sf.w = Number(Math.max(0.2, sf.h * asp).toFixed(3));
+              }
             }
             sf.texAspect = asp;
             sf.texScale = 1.0;
@@ -8249,8 +8257,8 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (sf.kind === 'floor') {
           if (!sf.texBaseW) sf.texBaseW = sf.w;
           if (!sf.texBaseD) sf.texBaseD = sf.d;
-          sf.w = Number(Math.max(0.2, sf.texBaseW * val).toFixed(2));
-          sf.d = Number(Math.max(0.2, sf.texBaseD * val).toFixed(2));
+          sf.w = Number(Math.max(0.2, sf.texBaseW * val).toFixed(3));
+          sf.d = Number(Math.max(0.2, sf.texBaseD * val).toFixed(3));
           rebuildCombinedMesh();
         }
         updateScene(commit);
@@ -8275,20 +8283,22 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const fac = realLen / scaleCalibMeas;
         const keepH = sf.kind === 'floor' || $('chk-calib-keep-h').checked;
         if (sf.kind === 'floor') {
-          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(2));
-          sf.d = Number(Math.max(0.2, sf.d * fac).toFixed(2));
+          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(3));
+          sf.d = Number(Math.max(0.2, sf.d * fac).toFixed(3));
           sf.texBaseW = sf.w; sf.texBaseD = sf.d; sf.texScale = 1.0;
         } else if (keepH) {
-          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(2));
-          sf.texScale = Number(Math.max(0.1, Math.min(10, (sf.texScale || 1.0) * fac)).toFixed(2));
+          // Only scale uSurfTexScale (scales UV uniformly in both X and Y while keeping wall W×H unchanged)
+          sf.texScale = Number(Math.max(0.05, Math.min(20, (sf.texScale || 1.0) * fac)).toFixed(4));
         } else {
-          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(2));
-          sf.h = Number(Math.max(0.2, sf.h * fac).toFixed(2));
-          sf.d = Number(Math.max(0.2, sf.d * fac).toFixed(2));
+          sf.w = Number(Math.max(0.2, sf.w * fac).toFixed(3));
+          sf.h = Number(Math.max(0.2, sf.h * fac).toFixed(3));
+          sf.d = Number(Math.max(0.2, sf.d * fac).toFixed(3));
         }
         closeScaleCalibPop();
         rebuildCombinedMesh(); updateScene(true); pushHistory();
-        const dimTxt = sf.kind === 'floor' ? `${sf.w.toFixed(2)} × ${sf.d.toFixed(2)} m · 高度不變` : `${sf.w.toFixed(2)} × ${sf.h.toFixed(2)} m`;
+        const dimTxt = sf.kind === 'floor'
+          ? `${sf.w.toFixed(2)} × ${sf.d.toFixed(2)} m · 高度不變`
+          : (keepH ? `貼圖 ${sf.texScale.toFixed(2)}×（牆面 ${sf.w.toFixed(2)} × ${sf.h.toFixed(2)} m 不變）` : `${sf.w.toFixed(2)} × ${sf.h.toFixed(2)} m`);
         showToast(`已按兩點定比例校準 ${fac.toFixed(2)}×（${dimTxt}）`);
       }
       $('btn-calib-apply').addEventListener('click', applyScaleCalibration);
