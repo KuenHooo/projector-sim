@@ -116,7 +116,7 @@
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-screen w-screen overflow-hidden flex flex-col">
-  <!-- TOP STUDIO HEADER BAR (Compact Single-Row) -->
+  <!-- TOP STUDIO HEADER BAR (Clean Single-Row) -->
   <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 z-20">
     <div class="flex flex-wrap items-center gap-1.5 min-w-0">
       <div class="flex items-center gap-2 pr-2 border-r border-[var(--border)]">
@@ -127,45 +127,45 @@
         </div>
         <div class="leading-tight hidden sm:block">
           <div class="text-xs font-semibold tracking-tight">3D AV Pre-Vis Studio</div>
-          <div class="text-[10px] text-[var(--muted-foreground)]">SimProj · 3D Rigging Truss · Floating Optics</div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">Projection · Rigging · Optics</div>
         </div>
       </div>
 
       <!-- Modular Add Cluster -->
       <button id="btn-add-surface" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 flex items-center gap-1" title="加入 3D 表面 (Shift+A)">
-        <span>+</span><span id="txt-add-surf">表面 Surface</span>
+        <span>+</span><span id="txt-add-surf">表面</span>
       </button>
       <button id="btn-add-truss" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-1">
-        <span>+</span><span id="txt-add-truss">桁架 Truss</span>
+        <span>+</span><span id="txt-add-truss">桁架</span>
       </button>
       <button id="btn-add-proj" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-1">
-        <span>+</span><span id="txt-add-proj">投影機 (129)</span>
+        <span>+</span><span id="txt-add-proj">投影機 (130)</span>
       </button>
       <button id="btn-add-led" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-1">
         <span>+</span><span id="txt-add-led">LED 牆</span>
       </button>
       <button id="btn-add-obs" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-1">
-        <span>+</span><span id="txt-add-obs">觀眾視點</span>
+        <span>+</span><span id="txt-add-obs">觀眾</span>
       </button>
 
       <!-- Edit Actions -->
       <div class="inline-flex items-center rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs">
-        <button id="btn-undo" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)] disabled:opacity-35" title="復原 Undo (Ctrl+Z)" disabled>↶</button>
-        <button id="btn-redo" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)] disabled:opacity-35" title="重做 Redo (Ctrl+Y)" disabled>↷</button>
+        <button id="btn-undo" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)] disabled:opacity-35" title="復原 Undo (Ctrl+Z)" disabled>復原</button>
+        <button id="btn-redo" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)] disabled:opacity-35" title="重做 Redo (Ctrl+Y)" disabled>重做</button>
         <span class="w-px h-3.5 bg-[var(--border)] mx-0.5"></span>
-        <button id="btn-dup-sel" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)]" title="複製選取物件 (Shift+D)">❐</button>
-        <button id="btn-del-sel" class="px-1.5 py-0.5 rounded hover:text-[var(--error)]" title="刪除選取物件 (Del)">🗑</button>
+        <button id="btn-dup-sel" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)]" title="複製選取物件 (Shift+D)">複製</button>
+        <button id="btn-del-sel" class="px-1.5 py-0.5 rounded hover:text-[var(--error)]" title="刪除選取物件 (Del)">刪除</button>
       </div>
 
       <!-- Scene Templates & Clear -->
-      <select id="sel-template" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs outline-none max-w-[195px]">
-        <option value="empty">場景：空白空間 (從零開始)</option>
-        <option value="hybrid">範例：混合舞台 (LED + 雙投影 + 桁架)</option>
-        <option value="mirror">範例：反射鏡折返投影 (SimProj Mirror)</option>
+      <select id="sel-template" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs outline-none max-w-[180px]">
+        <option value="empty">空白場景</option>
+        <option value="hybrid">範例：混合舞台</option>
+        <option value="mirror">範例：反射鏡折返投影</option>
         <option value="curved">範例：弧形環幕 (3 × Barco)</option>
-        <option value="dome">範例：半球穹頂 (2 × Sony GTZ380)</option>
-        <option value="facade">範例：建築立面 (重型桁架)</option>
-        <option value="uroom">範例：U 型三面牆沉浸空間</option>
+        <option value="dome">範例：半球穹頂 (2 × Sony)</option>
+        <option value="facade">範例：建築立面</option>
+        <option value="uroom">範例：U 型三面牆</option>
       </select>
       <button id="btn-clear-all" class="px-2 py-1 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] hover:text-[var(--error)]" title="清空全部物件">清空</button>
     </div>
@@ -176,7 +176,6 @@
         載入<input id="inp-load-scene" type="file" accept=".json" class="hidden" />
       </label>
       <button id="btn-open-report" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)]">報告</button>
-      <button id="btn-export-disguise" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--primary)]" title="匯出 Disguise (d3) CSV">Disguise</button>
       <button id="btn-export-csv" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)]">CSV</button>
       <div class="inline-flex rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs">
         <button id="unit-metric" class="btn-active px-1.5 py-0.5 rounded font-medium" data-active="true">m</button>
@@ -186,8 +185,8 @@
         <button id="lang-zh" class="btn-active px-1.5 py-0.5 rounded font-medium" data-active="true">繁中</button>
         <button id="lang-en" class="btn-active px-1.5 py-0.5 rounded font-medium text-[var(--muted-foreground)]" data-active="false">EN</button>
       </div>
-      <button id="btn-toggle-theme" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="切換亮色 / 深色介面主題">☀️ 亮色</button>
-      <button id="btn-toggle-dock" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="收合 / 展開右側分區面板 (Tab)">◫ 面板</button>
+      <button id="btn-toggle-theme" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="切換亮色 / 深色介面主題">亮色</button>
+      <button id="btn-toggle-dock" class="px-2 py-1 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="收合 / 展開右側面板 (Tab)">面板</button>
     </div>
   </header>
 
@@ -200,8 +199,8 @@
       <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <!-- Analysis / Overlay Mode Pills -->
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-          <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="id" data-active="true" id="ov-id">分色 ID</button>
-          <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="pattern" data-active="false" id="ov-pattern">🖼 圖樣投影</button>
+          <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="id" data-active="true" id="ov-id">分色</button>
+          <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="pattern" data-active="false" id="ov-pattern">圖樣投影</button>
           <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="grid" data-active="false" id="ov-grid">校準格</button>
           <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="nits" data-active="false" id="ov-nits">亮度 Nits</button>
           <button class="ov-btn btn-active px-2 py-1 rounded-md font-medium border border-[var(--border)] shrink-0" data-ov="lux" data-active="false" id="ov-lux">照度 Lux</button>
@@ -214,7 +213,7 @@
         <!-- Pattern Picker + Visual Toggles + Camera Quick Strip -->
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btn-open-pattern-lib" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-medium text-xs flex items-center gap-1 shrink-0" title="打開投影測試圖樣選擇表 (SMPTE Color Bars / Test Pattern / UV Grid / 對焦星…)">
-            <span>📺</span><span id="lbl-active-pattern">圖樣表：測試卡</span><span class="opacity-70">▾</span>
+            <span id="lbl-active-pattern">圖樣：測試卡</span><span class="opacity-70">▾</span>
           </button>
           <div id="wrap-pattern-pick" class="hidden items-center gap-1">
             <select id="sel-pattern" class="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs outline-none">
@@ -232,13 +231,13 @@
               <option value="custom">自訂上傳圖片</option>
             </select>
             <label class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0" title="上傳自訂投影畫面 (PNG/JPG)">
-              ⬆圖<input id="inp-pattern-img" type="file" accept="image/*" class="hidden" />
+              上傳圖<input id="inp-pattern-img" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
           <select id="sel-focus-mode" class="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs outline-none">
-            <option value="0">景深條紋：關</option>
-            <option value="1">景深：當前單機</option>
-            <option value="2">景深：全機綜合</option>
+            <option value="0">景深：關</option>
+            <option value="1">景深：單機</option>
+            <option value="2">景深：全機</option>
           </select>
           <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]"><input id="chk-beams" type="checkbox" checked class="accent-[var(--primary)]" /><span>光束</span></label>
           <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="光柱自動貼合投影面截斷，唔會穿牆"><input id="chk-beam-clip" type="checkbox" checked class="accent-[var(--primary)]" /><span>貼面光柱</span></label>
@@ -247,27 +246,21 @@
           <span class="w-px h-3.5 bg-[var(--border)] mx-0.5 hidden md:inline-block"></span>
           <div class="flex items-center gap-1">
             <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="iso" title="透視 (5)">透視</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="front" title="正面 (1)">正 1</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="side" title="側視 (3)">側 3</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="top" title="俯視 (7)">俯 7</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--primary)] font-medium" data-cam="obs" title="觀眾視角 (0)">POV</button>
-            <button id="btn-frame-sel" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="聚焦選取物件 (F)">⌖ F</button>
+            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="front" title="正面 (1)">正視</button>
+            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="side" title="側視 (3)">側視</button>
+            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="top" title="俯視 (7)">俯視</button>
+            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--primary)] font-medium" data-cam="obs" title="觀眾視角 (0)">觀眾</button>
+            <button id="btn-frame-sel" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="聚焦選取物件 (F)">聚焦</button>
           </div>
           <span class="w-px h-3.5 bg-[var(--border)] mx-0.5 hidden lg:inline-block"></span>
-          <button id="btn-space-mode" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono" title="切換世界 / 本地座標系 (X)">🌐 World</button>
-          <button id="btn-snap-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="格點吸附 0.25m / 15°">🧲</button>
-          <button id="btn-wire-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="3D 網格線框 (Z)">▦</button>
-          <button id="btn-autofocus" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="自動對焦當前投影機">AF</button>
-          <button id="btn-measure" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-0.5" data-active="false" title="牆面 3D 拉尺工具：點選任意兩點量度投影尺寸 (快捷鍵 M)">
-            <span>📏</span><span>拉尺</span>
-          </button>
-          <button id="btn-measure-snap" class="hidden btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-0.5 text-[11px]" data-active="true" title="拉尺磁吸吸附：自動吸實投影角/邊緣、牆角、中點同水平垂直對齊 (拉尺模式按 S 切換)">
-            <span>🧲</span><span>磁吸</span>
-          </button>
-          <button id="btn-clear-measures" class="hidden px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:text-[var(--error)] text-[11px]" title="清除牆面上所有已固定嘅拉尺">✕ 清尺</button>
-          <button id="btn-aim-pick" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] flex items-center gap-0.5" data-active="false" title="點擊 3D 表面對準投影機">
-            <span>🎯</span><span id="txt-aim-pick">對準</span>
-          </button>
+          <button id="btn-space-mode" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono" title="切換世界 / 本地座標系 (X)">世界座標</button>
+          <button id="btn-snap-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="格點吸附 0.25m / 15°">格點吸附</button>
+          <button id="btn-wire-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="3D 網格線框 (Z)">線框</button>
+          <button id="btn-autofocus" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="自動對焦當前投影機">自動對焦</button>
+          <button id="btn-measure" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="牆面 3D 拉尺工具：點選任意兩點量度投影尺寸 (快捷鍵 M)">拉尺</button>
+          <button id="btn-measure-snap" class="hidden btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[11px]" data-active="true" title="拉尺磁吸吸附：自動吸實投影角/邊緣、牆角、中點同水平垂直對齊 (拉尺模式按 S 切換)">磁吸</button>
+          <button id="btn-clear-measures" class="hidden px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:text-[var(--error)] text-[11px]" title="清除牆面上所有已固定嘅拉尺">清尺</button>
+          <button id="btn-aim-pick" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="點擊 3D 表面對準投影機"><span id="txt-aim-pick">對準</span></button>
         </div>
       </div>
 
@@ -276,32 +269,20 @@
         <canvas id="gl-canvas" class="canvas-stage w-full h-full block"></canvas>
         <canvas id="hud-canvas" class="pointer-events-none absolute inset-0 w-full h-full block"></canvas>
 
-        <!-- Floating 3D DCC Left Vertical Tool Rail (Q / W / E / R + Optics Popup Button) -->
-        <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-md shadow-md text-xs z-10">
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="off" data-active="false" title="選取工具 / 隱藏軸線 Select (Q)">↖</button>
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="translate" data-active="true" title="移動工具 Move XYZ + 平面拖曳 (W)">✥</button>
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="旋轉工具 3D 旋轉環 Pan / Tilt / Roll (E)">↻</button>
-          <button class="gizmo-btn btn-active w-8 h-8 rounded-lg flex items-center justify-center font-bold border border-transparent hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="縮放 / 尺寸 / 變焦 Scale (R)">⤢</button>
-          <div class="h-px bg-[var(--border)] my-0.5"></div>
-          <button id="rail-optics-pop" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--primary)]" title="開啟 / 隱藏 鏡頭與 Lens Shift 浮動視窗 (L)">🎛</button>
-          <button id="rail-add-menu" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-[var(--primary)] hover:bg-[var(--secondary)]" title="快速新增選單 Add Menu (Shift+A)">+</button>
-          <button id="rail-floor-snap" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" title="貼齊地面 Z=0">⤓</button>
-          <button id="rail-shortcuts" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-mono" title="快捷鍵一覽 (?)">?</button>
+        <!-- Floating Left Quick Action Rail (Non-duplicate utilities) -->
+        <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-md shadow-md text-[11px] z-10">
+          <button id="rail-add-menu" class="px-2 py-1.5 rounded-lg flex items-center justify-center font-semibold text-[var(--primary)] hover:bg-[var(--secondary)]" title="快速新增選單 Add Menu (Shift+A)">+ 新增</button>
+          <button id="rail-optics-pop" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] font-medium" title="開啟 / 隱藏 鏡頭與 Lens Shift 浮動視窗 (L)">鏡頭</button>
+          <button id="rail-floor-snap" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="貼齊地面 Y=0">貼地</button>
+          <button id="rail-shortcuts" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="快捷鍵一覽 (?)">快捷鍵</button>
         </div>
 
-        <!-- Floating Top-Center On-Viewport Gizmo & Quick-Rotate Bar (visible when an object is selected!) -->
+        <!-- Floating Top-Center On-Viewport Gizmo Bar (visible when an object is selected!) -->
         <div id="viewport-gizmo-bar" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-1 rounded-xl bg-[var(--card)]/92 border border-[var(--border)] backdrop-blur-md shadow-lg flex items-center gap-1 text-xs">
-          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="translate" data-active="true" title="純移動軸 (W)">✥ 移動</button>
-          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="純 3D 旋轉環 (E)">↻ 旋轉</button>
-          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="尺寸 / 變焦 (R)">⤢ 變焦</button>
-          <button class="gizmo-btn btn-active px-1.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" data-gmode="off" data-active="false" title="隱藏 3D 軸線 (Q)">↖</button>
-          <div id="vp-rot-quick" class="hidden items-center gap-1 pl-1.5 ml-0.5 border-l border-[var(--border)] font-mono">
-            <button data-qrot="yaw:-15" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="向左轉 15°">↺15°</button>
-            <button data-qrot="yaw:15" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="向右轉 15°">15°↻</button>
-            <button data-qrot="pitch:5" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="向上仰 5°">↑5°</button>
-            <button data-qrot="pitch:-5" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="向下俯 5°">↓5°</button>
-            <button data-qrot="roll:90" class="px-1.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="橫/豎翻轉 90°">⟳90°</button>
-          </div>
+          <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="translate" data-active="true" title="移動軸 Move (W)">移動</button>
+          <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="3D 旋轉環 Rotate (E)">旋轉</button>
+          <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="尺寸 / 變焦 Scale (R)">變焦</button>
+          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" data-gmode="off" data-active="false" title="隱藏 3D 軸線 (Q)">隱藏軸</button>
         </div>
 
         <!-- Empty Scene Onboarding Overlay -->
@@ -538,28 +519,28 @@
           <div class="px-2 py-1 text-[var(--muted-foreground)] font-semibold uppercase tracking-wider flex justify-between">
             <span>新增物件 Add</span><span class="font-mono opacity-75">Shift+A</span>
           </div>
-          <button data-ctx="add-surf-more" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🏛 表面 Surface…</span><span>▸</span></button>
-          <button data-ctx="add-truss" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🏗 吊掛桁架 Truss…</span><span class="text-[var(--muted-foreground)]">Rig</span></button>
-          <button data-ctx="add-proj" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span id="ctx-add-proj-txt">📽 投影機庫 (130)…</span><span>▸</span></button>
-          <button data-ctx="add-led" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>🟦 LED 幕牆庫…</span><span>▸</span></button>
-          <button data-ctx="add-obs" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>👁 觀眾視點 Observer</span><span class="text-[var(--muted-foreground)]">POV</span></button>
+          <button data-ctx="add-surf-more" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>表面 Surface…</span><span>▸</span></button>
+          <button data-ctx="add-truss" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>吊掛桁架 Truss…</span><span class="text-[var(--muted-foreground)]">Rig</span></button>
+          <button data-ctx="add-proj" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span id="ctx-add-proj-txt">投影機庫 (130)…</span><span>▸</span></button>
+          <button data-ctx="add-led" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>LED 幕牆庫…</span><span>▸</span></button>
+          <button data-ctx="add-obs" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>觀眾視點 Observer</span><span class="text-[var(--muted-foreground)]">POV</span></button>
           <div id="ctx-surf-opt" class="pt-1 mt-1 border-t border-[var(--border)] space-y-0.5 hidden">
             <div class="px-2 py-0.5 text-[var(--muted-foreground)] font-semibold">表面光學屬性</div>
-            <button data-ctx="opt-normal" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🧱 設為投影面 (接收投影)</button>
-            <button data-ctx="opt-prop" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🚧 設為障礙物 Prop (遮擋不投影)</button>
-            <button data-ctx="opt-glass" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🪟 設為透光玻璃 (光線穿透)</button>
-            <button data-ctx="opt-mirror" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">🪞 設為光學反射鏡 (光路折射)</button>
+            <button data-ctx="opt-normal" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">設為投影面 (接收投影)</button>
+            <button data-ctx="opt-prop" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">設為障礙物 Prop (遮擋不投影)</button>
+            <button data-ctx="opt-glass" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">設為透光玻璃 (光線穿透)</button>
+            <button data-ctx="opt-mirror" class="w-full text-left px-2 py-1 rounded-lg hover:bg-[var(--secondary)]">設為光學反射鏡 (光路折射)</button>
           </div>
           <div id="ctx-sel-group" class="pt-1 mt-1 border-t border-[var(--border)] space-y-0.5 hidden">
             <div id="ctx-sel-title" class="px-2 py-0.5 text-[var(--primary)] font-semibold truncate">選取物件</div>
-            <button id="ctx-proj-truss" data-ctx="hang-truss" class="hidden w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--primary)] font-medium flex justify-between"><span id="ctx-truss-label">🏗 掛上桁架 Hang on Truss</span><span class="font-mono text-[10px]">Rig</span></button>
-            <button data-ctx="rename" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>✎ 重新命名 Rename</span><span class="font-mono text-[var(--muted-foreground)]">F2</span></button>
-            <button data-ctx="lock" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span id="ctx-lock-label">🔒 鎖定位置 Lock</span><span class="font-mono text-[var(--muted-foreground)]">Lock</span></button>
-            <button data-ctx="frame" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>⌖ 聚焦視角 Frame</span><span class="font-mono text-[var(--muted-foreground)]">F</span></button>
-            <button data-ctx="dup" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>❐ 複製物件 Duplicate</span><span class="font-mono text-[var(--muted-foreground)]">Shift+D</span></button>
-            <button data-ctx="floor" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>⤓ 貼齊地面 Snap Floor</span><span class="font-mono text-[var(--muted-foreground)]">Z=0</span></button>
-            <button data-ctx="hide" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>👁 隱藏 / 顯示</span><span class="font-mono text-[var(--muted-foreground)]">H</span></button>
-            <button data-ctx="del" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--error)] flex justify-between"><span>🗑 刪除 Delete</span><span class="font-mono">Del</span></button>
+            <button id="ctx-proj-truss" data-ctx="hang-truss" class="hidden w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--primary)] font-medium flex justify-between"><span id="ctx-truss-label">掛上桁架 Hang on Truss</span><span class="font-mono text-[10px]">Rig</span></button>
+            <button data-ctx="rename" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>重新命名 Rename</span><span class="font-mono text-[var(--muted-foreground)]">F2</span></button>
+            <button data-ctx="lock" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span id="ctx-lock-label">鎖定位置 Lock</span><span class="font-mono text-[var(--muted-foreground)]">Lock</span></button>
+            <button data-ctx="frame" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>聚焦視角 Frame</span><span class="font-mono text-[var(--muted-foreground)]">F</span></button>
+            <button data-ctx="dup" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>複製物件 Duplicate</span><span class="font-mono text-[var(--muted-foreground)]">Shift+D</span></button>
+            <button data-ctx="floor" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>貼齊地面 Snap Floor</span><span class="font-mono text-[var(--muted-foreground)]">Y=0</span></button>
+            <button data-ctx="hide" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] flex justify-between"><span>隱藏 / 顯示</span><span class="font-mono text-[var(--muted-foreground)]">H</span></button>
+            <button data-ctx="del" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--error)] flex justify-between"><span>刪除 Delete</span><span class="font-mono">Del</span></button>
           </div>
         </div>
 
@@ -791,6 +772,22 @@
               </div>
             </details>
             <details class="insp-acc">
+              <summary>
+                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>掛上桁架 Hang on Truss</span></span>
+                <span id="badge-sf-truss" class="font-mono text-[10px] text-[var(--muted-foreground)] font-normal">未掛載</span>
+              </summary>
+              <div class="acc-body space-y-2">
+                <div class="flex items-center gap-1.5">
+                  <select id="sel-sf-truss" class="flex-1 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs outline-none"></select>
+                  <button id="btn-sf-hang-truss" type="button" class="shrink-0 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">掛上</button>
+                </div>
+                <div id="wrap-sf-truss-ctrl" class="hidden space-y-1.5 pt-1 border-t border-[var(--border)]/70">
+                  <div><div class="flex justify-between"><span>桁架橫向滑移</span><span id="val-sf-clamp" class="font-mono">0.00 m</span></div><input id="rng-sf-clamp" type="range" min="-6" max="6" step="0.05" /></div>
+                  <div><div class="flex justify-between"><span>吊掛落差 Drop</span><span id="val-sf-drop" class="font-mono">0.25 m</span></div><input id="rng-sf-drop" type="range" min="0.05" max="3.00" step="0.05" /></div>
+                </div>
+              </div>
+            </details>
+            <details class="insp-acc">
               <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位與旋轉微調</span></span></summary>
               <div class="acc-body space-y-1.5">
                 <div><div class="flex justify-between"><span>Z 前後</span><span id="val-sf-x" class="font-mono">--</span></div><input id="rng-sf-x" type="range" min="-10" max="15" step="0.1" /></div>
@@ -850,6 +847,13 @@
                     <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="black">黑鋁</button>
                   </div>
                 </div>
+                <div id="wrap-t-diamond" class="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/70">
+                  <span class="text-[10.5px] text-[var(--muted-foreground)]">4方管角度 Orientation</span>
+                  <div class="grid grid-cols-2 gap-1 w-[144px]">
+                    <button type="button" class="truss-diam-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tdiam="0">方正 0°</button>
+                    <button type="button" class="truss-diam-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tdiam="1" title="4方桁架旋轉 45° 菱形吊裝，單下弦直扣 Clamp">菱形 45°</button>
+                  </div>
+                </div>
                 <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
                   <div class="flex justify-between items-center gap-2">
                     <span class="font-medium text-[11px]">桁架長度 Length</span>
@@ -889,7 +893,7 @@
               <div class="acc-body space-y-1.5">
                 <div><div class="flex justify-between"><span>Z 前後深度</span><span id="val-t-x" class="font-mono">--</span></div><input id="rng-t-x" type="range" min="-6" max="18" step="0.1" /></div>
                 <div><div class="flex justify-between"><span>X 左右</span><span id="val-t-y" class="font-mono">--</span></div><input id="rng-t-y" type="range" min="-12" max="12" step="0.1" /></div>
-                <div><div class="flex justify-between"><span>Y 吊掛高度 (Trim)</span><span id="val-t-z" class="font-mono">--</span></div><input id="rng-t-z" type="range" min="1.5" max="12" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>Y 吊掛高度 (Trim)</span><span id="val-t-z" class="font-mono">--</span></div><input id="rng-t-z" type="range" min="0" max="12" step="0.05" /></div>
                 <div><div class="flex justify-between"><span>角度 Pan</span><span id="val-t-yaw" class="font-mono">0°</span></div><input id="rng-t-yaw" type="range" min="-180" max="180" step="1" /></div>
                 <div><div class="flex justify-between"><span>安全承重 SWL</span><span id="val-t-swl" class="font-mono">--</span></div><input id="rng-t-swl" type="range" min="150" max="2500" step="50" /></div>
               </div>
@@ -972,7 +976,7 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">桁架高度 Z</span><span id="val-p-truss-z" class="font-mono">4.00m</span></div>
-                        <input id="rng-p-truss-z" type="range" min="1.5" max="12.0" step="0.05" />
+                        <input id="rng-p-truss-z" type="range" min="0" max="12.0" step="0.05" />
                       </div>
                       <div id="wrap-p-drop">
                         <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">吊桿落差</span><span id="val-p-drop" class="font-mono">0.35m</span></div>
@@ -1421,7 +1425,7 @@
           </div>
           <div class="space-y-1">
             <label class="text-[var(--muted-foreground)] font-medium">4. 下弦高度 Trim Height (m)</label>
-            <input id="tm-z" type="number" value="4.0" min="1.5" max="12" step="0.25" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+            <input id="tm-z" type="number" value="4.0" min="0" max="12" step="0.25" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1434,10 +1438,17 @@
             <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="12">12m</button>
             <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="16">16m</button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[var(--muted-foreground)]">塗裝：</span>
-            <button class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmfin="silver">銀鋁 Silver</button>
-            <button class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmfin="black">消光黑 Black</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="wrap-tm-diamond" class="flex items-center gap-1">
+              <span class="text-[var(--muted-foreground)]">角度：</span>
+              <button type="button" class="tm-diam-btn px-2 py-1 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmdiam="0">方正 0°</button>
+              <button type="button" class="tm-diam-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmdiam="1">菱形 45°</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[var(--muted-foreground)]">塗裝：</span>
+              <button class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmfin="silver">銀鋁 Silver</button>
+              <button class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmfin="black">消光黑 Black</button>
+            </div>
           </div>
         </div>
         <div class="flex items-center justify-between pt-3 border-t border-[var(--border)]">
@@ -1529,7 +1540,8 @@
       // =========================================================================
       const LENS_FAMILIES = {
         panasonic_d3le: [
-          { id: 'ET-D3LEU101', name: 'ET-D3LEU101 (UST 0.37:1 · ↩反打鏡)', trMin: 0.37, trMax: 0.37, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 40, fNum: 2.5, reverseThrow: true },
+          { id: 'ET-D3LEU101', name: 'ET-D3LEU101 (UST 0.37:1 · L型鏡)', trMin: 0.37, trMax: 0.37, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true },
+          { id: 'ET-D3LEW200', name: 'ET-D3LEW200 (0.65–0.85:1 · L型鏡)', trMin: 0.65, trMax: 0.85, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0, fNum: 2.5, reverseThrow: false, lShape: true },
           { id: 'ET-D3LEW50',  name: 'ET-D3LEW50 (0.70:1 Fixed · 無位移)', trMin: 0.70, trMax: 0.70, vMin: 0,   vMax: 0,  hMin: 0,   hMax: 0,  offset: 0,  fNum: 2.5 },
           { id: 'ET-D3LEW300', name: 'ET-D3LEW300 (0.77–0.93:1)', trMin: 0.77, trMax: 0.93, vMin: -52, vMax: 52, hMin: -18, hMax: 18, offset: 0,  fNum: 2.5 },
           { id: 'ET-D3LEW600', name: 'ET-D3LEW600 (0.92–1.28:1)', trMin: 0.92, trMax: 1.28, vMin: -66, vMax: 66, hMin: -24, hMax: 24, offset: 0,  fNum: 2.5 },
@@ -1982,8 +1994,9 @@
           default:      return { arm: 90, head: 0 };
         }
       }
-      const isReverseLens = (l) => !!(l && !isRotatableLens(l) && (l.reverseThrow === true || (l.reverseThrow !== false && l.trMax <= 0.42 && /反打|DLE03|LEU10|ELPLX|NP44/i.test(`${l.id} ${l.name}`))));
-      const isUstLens = (l) => !!(l && (l.trMax <= 0.45 || isReverseLens(l) || isRotatableLens(l)));
+      const isLShapeLens = (l) => !!(l && l.lShape);
+      const isReverseLens = (l) => !!(l && !isRotatableLens(l) && !isLShapeLens(l) && (l.reverseThrow === true || (l.reverseThrow !== false && l.trMax <= 0.42 && /反打|DLE03|ELPLX|NP44/i.test(`${l.id} ${l.name}`))));
+      const isUstLens = (l) => !!(l && (l.trMax <= 0.45 || isReverseLens(l) || isRotatableLens(l) || isLShapeLens(l)));
 
       // =========================================================================
       // 2. 3D LINEAR ALGEBRA
@@ -2256,7 +2269,8 @@
         const mountY = tr.y + fy * cfwd + ry * p.clampPos;
         let ctrZ;
         if (p.hangSide === 'top') {
-          const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : pf.sizeM);
+          const isDiam = pf.chords === 4 && !!tr.diamond;
+          const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM));
           const riser = Math.max(0, p.topRiserM || 0);
           ctrZ = tr.z + boxH + 0.04 + riser + spec.halfZ;
         } else {
@@ -2266,6 +2280,58 @@
         p.x = Number((mountX - spec.ctrOffset[0]).toFixed(3));
         p.y = Number((mountY - spec.ctrOffset[1]).toFixed(3));
         p.z = Number(Math.max(0.15, ctrZ - spec.ctrOffset[2]).toFixed(3));
+      }
+
+      function syncSurfaceToTruss(sf) {
+        if (!sf || !sf.trussUid) return false;
+        const tr = state.trusses.find(t => t.uid === sf.trussUid);
+        if (!tr) { sf.trussUid = null; return false; }
+        const yR = (tr.yawDeg || 0) * Math.PI / 180;
+        const rx = -Math.sin(yR), ry = Math.cos(yR);
+        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
+        sf.clampPos = Math.max(-maxPos, Math.min(maxPos, sf.clampPos || 0));
+        const drop = Math.max(0.05, sf.dropM ?? 0.25);
+        const nx = Number((tr.x + rx * sf.clampPos).toFixed(3));
+        const ny = Number((tr.y + ry * sf.clampPos).toFixed(3));
+        const nz = Number(Math.max(0, tr.z - drop - (sf.h || 2.0)).toFixed(3));
+        const nyaw = tr.yawDeg || 0;
+        const changed = Math.abs((sf.x||0) - nx) > 1e-4 || Math.abs((sf.y||0) - ny) > 1e-4 || Math.abs((sf.z||0) - nz) > 1e-4 || (sf.yawDeg||0) !== nyaw || (sf.pitchDeg||0) !== 0 || (sf.rollDeg||0) !== 0;
+        sf.x = nx; sf.y = ny; sf.z = nz; sf.yawDeg = nyaw; sf.pitchDeg = 0; sf.rollDeg = 0;
+        return changed;
+      }
+
+      function hangSurfaceOnTruss(sf, trussUid = 'nearest') {
+        if (!sf) return null;
+        let tr = null, autoCreated = false;
+        if (trussUid === 'nearest' || !trussUid) {
+          const vis = state.trusses.filter(t => t.visible);
+          const pool = vis.length ? vis : state.trusses;
+          if (pool.length) {
+            let bestD = Infinity;
+            pool.forEach(t => {
+              const d = Math.hypot((sf.x || 0) - t.x, (sf.y || 0) - t.y);
+              if (d < bestD) { bestD = d; tr = t; }
+            });
+          } else {
+            const span = Number(Math.max(4.0, Math.ceil((sf.w || 6) + 1.0)).toFixed(1));
+            const topZ = Number(Math.max(2.5, (sf.z || 0) + (sf.h || 3.0) + 0.25).toFixed(2));
+            tr = makeTruss({ style: 'beam', profile: 'box300', finish: 'silver', span, x: Number((sf.x||0).toFixed(2)), y: Number((sf.y||0).toFixed(2)), z: topZ, yawDeg: sf.yawDeg || 0 });
+            state.trusses.push(tr);
+            autoCreated = true;
+          }
+        } else {
+          tr = state.trusses.find(t => t.uid === trussUid) || null;
+        }
+        if (!tr) return null;
+        const yR = (tr.yawDeg || 0) * Math.PI / 180, rx = -Math.sin(yR), ry = Math.cos(yR);
+        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
+        const rawPos = ((sf.x || 0) - tr.x) * rx + ((sf.y || 0) - tr.y) * ry;
+        sf.trussUid = tr.uid;
+        sf.clampPos = Number(Math.max(-maxPos, Math.min(maxPos, rawPos)).toFixed(2));
+        const curDrop = tr.z - ((sf.z || 0) + (sf.h || 2.0));
+        sf.dropM = Number((curDrop >= 0.05 && curDrop <= 3.0 ? curDrop : 0.25).toFixed(2));
+        syncSurfaceToTruss(sf);
+        return { tr, autoCreated };
       }
 
       function hangProjectorOnTruss(p, trussUid = 'nearest', opts = {}) {
@@ -2889,8 +2955,14 @@
           const yR = (tr.yawDeg || 0) * Math.PI / 180, cs = Math.cos(yR), sn = Math.sin(yR);
           const tf = (lx, ly, lz) => [tr.x + lx * cs - ly * sn, tr.y + lx * sn + ly * cs, lz];
           const cHalf = pf.sizeM * 0.5 - pf.chordR;
+          const isDiam = pf.chords === 4 && !!tr.diamond;
+          const dR = cHalf * Math.SQRT2;
           const zBot = tr.z + pf.chordR;
-          const zTop = pf.chords === 3 ? (tr.z + pf.sizeM * 0.866 - pf.chordR) : (tr.z + pf.sizeM - pf.chordR);
+          const zMidD = zBot + dR;
+          const zTop = pf.chords === 3 ? (tr.z + pf.sizeM * 0.866 - pf.chordR)
+                     : isDiam ? (zMidD + dR)
+                     : (tr.z + pf.sizeM - pf.chordR);
+          const beamTopH = pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? (zTop - tr.z + pf.chordR) : pf.sizeM);
 
           // Helper: build horizontal truss beam along local Y from y0 to y1
           const buildHorizBeam = (y0, y1) => {
@@ -2898,7 +2970,9 @@
             if (spanLen < 0.15) return;
             const chordsXZ = pf.chords === 3
               ? [[-cHalf, zBot], [cHalf, zBot], [0, zTop]]
-              : [[-cHalf, zBot], [cHalf, zBot], [cHalf, zTop], [-cHalf, zTop]];
+              : isDiam
+                ? [[0, zBot], [dR, zMidD], [0, zTop], [-dR, zMidD]]
+                : [[-cHalf, zBot], [cHalf, zBot], [cHalf, zTop], [-cHalf, zTop]];
             // Main longitudinal chords
             chordsXZ.forEach(([cx, cz]) => addTube(tf(cx, y0, cz), tf(cx, y1, cz), pf.chordR, 6, colMain, true));
             // End cross-frames
@@ -2997,11 +3071,13 @@
                 const hoistYs = tr.span >= 15 ? [-hs*0.82, -hs*0.28, hs*0.28, hs*0.82]
                               : tr.span >= 9.5 ? [-hs*0.78, 0, hs*0.78]
                               : [-hs*0.72, hs*0.72];
-                const topZ = tr.z + (pf.chords === 3 ? pf.sizeM * 0.88 : pf.sizeM);
+                const topZ = tr.z + beamTopH;
+                const slingX = isDiam ? dR : cHalf;
+                const slingZ = isDiam ? zMidD : zBot;
                 hoistYs.forEach(hy => {
                   // Rigging sling wrap + shackle
-                  addTube(tf(-cHalf, hy, zBot), tf(0, hy, topZ + 0.16), 0.014, 5, colHoist);
-                  addTube(tf( cHalf, hy, zBot), tf(0, hy, topZ + 0.16), 0.014, 5, colHoist);
+                  addTube(tf(-slingX, hy, slingZ), tf(0, hy, topZ + 0.16), 0.014, 5, colHoist);
+                  addTube(tf( slingX, hy, slingZ), tf(0, hy, topZ + 0.16), 0.014, 5, colHoist);
                   // Electric chain hoist body
                   addBox(tf, 0, hy, topZ + 0.30, 0.22, 0.32, 0.20, colHoist);
                   addBox(tf, 0, hy, topZ + 0.21, 0.23, 0.10, 0.03, colSafety);
@@ -3010,8 +3086,8 @@
                 });
               }
             }
-            const topH = pf.chords === 3 ? pf.sizeM * 0.92 : pf.sizeM;
-            pickBoxes.push({ uid: tr.uid, tr, minL: [-pf.sizeM*0.6, -hs - pf.sizeM*0.5, tr.z - 0.05], maxL: [pf.sizeM*0.6, hs + pf.sizeM*0.5, tr.z + topH + 0.08] });
+            const pickHalfX = isDiam ? pf.sizeM * 0.8 : pf.sizeM * 0.6;
+            pickBoxes.push({ uid: tr.uid, tr, minL: [-pickHalfX, -hs - pf.sizeM*0.5, tr.z - 0.05], maxL: [pickHalfX, hs + pf.sizeM*0.5, tr.z + beamTopH + 0.08] });
           }
         });
 
@@ -3021,22 +3097,25 @@
           const tr = state.trusses.find(t => t.uid === s.p.trussUid);
           if (!tr || !tr.visible) return;
           const pf = getTrussProfile(tr.profile);
+          const isDiam = pf.chords === 4 && !!tr.diamond;
           const yR = (tr.yawDeg || 0) * Math.PI / 180, cs = Math.cos(yR), sn = Math.sin(yR);
           const tf = (lx, ly, lz) => [tr.x + lx * cs - ly * sn, tr.y + lx * sn + ly * cs, lz];
           const cHalf = pf.sizeM * 0.5 - pf.chordR;
           const clampCol = [0.22, 0.25, 0.30, 0.65], couplerCol = [0.76, 0.80, 0.86, 0.92], cradleCol = [0.32, 0.38, 0.48, 0.88];
           const lx = s.p.clampFwd || 0, ly = s.p.clampPos || 0;
-          const barMinX = Math.min(-cHalf - 0.03, lx - 0.04), barMaxX = Math.max(cHalf + 0.03, lx + 0.04);
+          const barMinX = Math.min(isDiam ? -0.04 : -cHalf - 0.03, lx - 0.04), barMaxX = Math.max(isDiam ? 0.04 : cHalf + 0.03, lx + 0.04);
           const hMode = getTrussHangMode(s.p);
-          const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : pf.sizeM);
+          const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM));
           if (hMode === 'top') {
             const topZ = tr.z + boxH;
             if (tr.style !== 'tower') {
-              const topHalf = pf.chords === 3 ? 0 : cHalf;
+              const topHalf = (pf.chords === 3 || isDiam) ? 0 : cHalf;
               addTube(tf(barMinX, ly, topZ - pf.chordR), tf(barMaxX, ly, topZ - pf.chordR), 0.022, 6, clampCol, true);
               if (topHalf > 0) {
                 addTube(tf(-topHalf, ly - 0.045, topZ - pf.chordR), tf(-topHalf, ly + 0.045, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
                 addTube(tf( topHalf, ly - 0.045, topZ - pf.chordR), tf( topHalf, ly + 0.045, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+              } else {
+                addTube(tf(0, ly - 0.05, topZ - pf.chordR), tf(0, ly + 0.05, topZ - pf.chordR), pf.chordR * 1.5, 6, couplerCol, true);
               }
             } else if (Math.abs(lx) > 0.02) {
               addTube(tf(0, ly, topZ), tf(lx, ly, topZ), 0.024, 6, clampCol, true);
@@ -3053,10 +3132,16 @@
             }
           } else {
             if (tr.style !== 'tower') {
-              // Double half-coupler clamp bar (extends into cantilever outrigger arm when clampFwd != 0)
-              addTube(tf(barMinX, ly, tr.z + pf.chordR), tf(barMaxX, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
-              addTube(tf(-cHalf, ly - 0.045, tr.z + pf.chordR), tf(-cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
-              addTube(tf( cHalf, ly - 0.045, tr.z + pf.chordR), tf( cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+              if (isDiam) {
+                // Single bottom-chord heavy diamond clamp + optional outrigger arm
+                addTube(tf(0, ly - 0.055, tr.z + pf.chordR), tf(0, ly + 0.055, tr.z + pf.chordR), pf.chordR * 1.55, 6, couplerCol, true);
+                if (Math.abs(lx) > 0.02) addTube(tf(0, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
+              } else {
+                // Double half-coupler clamp bar (extends into cantilever outrigger arm when clampFwd != 0)
+                addTube(tf(barMinX, ly, tr.z + pf.chordR), tf(barMaxX, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
+                addTube(tf(-cHalf, ly - 0.045, tr.z + pf.chordR), tf(-cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                addTube(tf( cHalf, ly - 0.045, tr.z + pf.chordR), tf( cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+              }
             } else if (Math.abs(lx) > 0.02) {
               addTube(tf(0, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
             }
@@ -3107,6 +3192,41 @@
           }
         });
 
+        // 3D Projection Screen / Surface Truss Clamps & Suspension Cables
+        state.surfaces.forEach(sf => {
+          if (!sf.visible || !sf.trussUid) return;
+          const tr = state.trusses.find(t => t.uid === sf.trussUid);
+          if (!tr || !tr.visible) return;
+          const pf = getTrussProfile(tr.profile);
+          const isDiam = pf.chords === 4 && !!tr.diamond;
+          const yR = (tr.yawDeg || 0) * Math.PI / 180, cs = Math.cos(yR), sn = Math.sin(yR);
+          const tf = (lx, ly, lz) => [tr.x + lx * cs - ly * sn, tr.y + lx * sn + ly * cs, lz];
+          const cHalf = pf.sizeM * 0.5 - pf.chordR;
+          const clampCol = [0.22, 0.25, 0.30, 0.72], couplerCol = [0.76, 0.80, 0.86, 0.92];
+          const cy = sf.clampPos || 0;
+          const halfSpan = Math.min((sf.w || 4) * 0.38, Math.max(0.25, tr.span * 0.46));
+          const topEdgeZ = (sf.z || 0) + (sf.h || 2.0);
+          const trBotZ = tr.z + pf.chordR;
+          const attachYs = halfSpan < 0.3 ? [cy] : [cy - halfSpan, cy + halfSpan];
+          attachYs.forEach(ay => {
+            if (tr.style !== 'tower') {
+              if (isDiam) {
+                addTube(tf(0, ay - 0.045, trBotZ), tf(0, ay + 0.045, trBotZ), pf.chordR * 1.45, 6, couplerCol, true);
+              } else {
+                addTube(tf(-cHalf - 0.02, ay, trBotZ), tf(cHalf + 0.02, ay, trBotZ), 0.018, 6, clampCol, true);
+                addTube(tf(-cHalf, ay - 0.04, trBotZ), tf(-cHalf, ay + 0.04, trBotZ), pf.chordR * 1.38, 6, couplerCol, true);
+                addTube(tf( cHalf, ay - 0.04, trBotZ), tf( cHalf, ay + 0.04, trBotZ), pf.chordR * 1.38, 6, couplerCol, true);
+              }
+            }
+            if (trBotZ > topEdgeZ + 0.02) {
+              addTube(tf(0, ay, trBotZ), tf(0, ay, topEdgeZ), 0.012, 6, couplerCol, true);
+            }
+          });
+          // Top steel header batten along screen top edge
+          const hw = (sf.w || 4) * 0.5;
+          addTube(tf(0, cy - hw, topEdgeZ + 0.012), tf(0, cy + hw, topEdgeZ + 0.012), 0.018, 6, clampCol, true);
+        });
+
         // 3D Solid L-Shaped Snorkel UST Lenses & Fujifilm 2-Axis Rotatable Folded Lenses!
         solvedList.forEach(s => {
           if (s.isMirrorBounce) return;
@@ -3147,6 +3267,20 @@
             addTube(pHeadBack, pHeadExit, 0.058, 8, barrelCol, true);
             addTube(pl(-0.20, 0, oz * 0.36), pl(-0.20, 0, oz * 0.64), 0.060, 8, ringCol, true);
             addTube(pl(-0.01, 0, 0), pl(0.03, 0, 0), 0.064, 8, mirrorCol, true);
+          } else if (isLShapeLens(s.lens)) {
+            const zDir = s.p.mount === 'ceiling' ? -1 : 1;
+            const oz = zDir * (spec.bh * 0.72 + 0.07);
+            const orig = s.pos;
+            const pl = (fx, ry, uz) => v3.add(orig, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
+            const pMount = pl(-0.02, 0, 0);
+            const pElbow = pl(0.18, 0, 0);
+            const pRise  = pl(0.18, 0, oz);
+            const pExit  = pl(0.28, 0, oz);
+            addTube(pMount, pElbow, 0.056, 8, barrelCol, true);
+            addTube(pElbow, pRise, 0.052, 8, barrelCol, true);
+            addTube(pRise, pExit, 0.058, 8, barrelCol, true);
+            addTube(pl(0.18, 0, oz * 0.42), pl(0.18, 0, oz * 0.68), 0.058, 8, ringCol, true);
+            addTube(pl(0.25, 0, oz), pl(0.29, 0, oz), 0.062, 8, mirrorCol, true);
           }
         });
 
@@ -3392,7 +3526,7 @@
         };
         const d = defs[kind] || defs.wall;
         const optMode = ov.optMode || (isMirrorPreset ? 'mirror' : (isGlassPreset ? 'transparent' : (isPropPreset ? 'prop' : 'normal')));
-        return { uid, name: ov.name || `${SURFACE_LABELS[kind]||'Surface'} ${uid}`, kind: geomKind, optMode, x: ov.x??d.x, y: ov.y??d.y, z: ov.z??d.z, yawDeg: ov.yawDeg??(d.yawDeg||0), pitchDeg: ov.pitchDeg??(d.pitchDeg||0), rollDeg: ov.rollDeg??(d.rollDeg||0), w: ov.w??d.w, h: ov.h??d.h, d: ov.d??d.d, arcDeg: ov.arcDeg??(d.arcDeg||140), scale: ov.scale??1.0, flipNormals: ov.flipNormals??false, rawObj: ov.rawObj||null, visible: true };
+        return { uid, name: ov.name || `${SURFACE_LABELS[kind]||'Surface'} ${uid}`, kind: geomKind, optMode, trussUid: ov.trussUid ?? null, clampPos: ov.clampPos ?? 0, dropM: ov.dropM ?? 0.25, x: ov.x??d.x, y: ov.y??d.y, z: ov.z??d.z, yawDeg: ov.yawDeg??(d.yawDeg||0), pitchDeg: ov.pitchDeg??(d.pitchDeg||0), rollDeg: ov.rollDeg??(d.rollDeg||0), w: ov.w??d.w, h: ov.h??d.h, d: ov.d??d.d, arcDeg: ov.arcDeg??(d.arcDeg||140), scale: ov.scale??1.0, flipNormals: ov.flipNormals??false, rawObj: ov.rawObj||null, visible: true };
       }
 
       function makeTruss(ov = {}) {
@@ -3402,6 +3536,7 @@
         return {
           uid, name: ov.name || `${pf.short} Truss ${uid}`,
           profile, finish: ov.finish || 'silver',
+          diamond: !!ov.diamond,
           style: ov.style || 'beam',
           x: ov.x ?? 4.8, y: ov.y ?? 0, z: ov.z ?? 4.0,
           yawDeg: ov.yawDeg ?? 0, span: ov.span ?? 8.0,
@@ -3739,7 +3874,7 @@
         let surfDirty = false;
         delList.forEach(({ type: stype, item: it }) => {
           if (stype === 'surface') { state.surfaces = state.surfaces.filter(x => x.uid !== it.uid); surfDirty = true; }
-          else if (stype === 'truss') { state.trusses = state.trusses.filter(x => x.uid !== it.uid); state.projectors.forEach(p => { if (p.trussUid === it.uid) p.trussUid = null; }); }
+          else if (stype === 'truss') { state.trusses = state.trusses.filter(x => x.uid !== it.uid); state.projectors.forEach(p => { if (p.trussUid === it.uid) p.trussUid = null; }); state.surfaces.forEach(sf => { if (sf.trussUid === it.uid) sf.trussUid = null; }); }
           else if (stype === 'projector') { state.projectors = state.projectors.filter(x => x.uid !== it.uid); }
           else if (stype === 'led') { state.leds = state.leds.filter(x => x.uid !== it.uid); }
           else if (stype === 'observer') { state.observers = state.observers.filter(x => x.uid !== it.uid); }
@@ -3769,9 +3904,9 @@
             const m = getProjModel(it.modelId), l = getLens(m, it.lensId);
             const sp = getProjChassisSpec(it, l, m);
             it.z = Number(Math.max(0.02, sp.halfZ - sp.ctrOffset[2]).toFixed(3));
-          } else if (stype === 'truss') { it.z = 2.0; }
+          } else if (stype === 'truss') { it.z = 0; }
           else if (stype === 'observer') { it.z = 1.35; }
-          else { it.z = 0; if (stype === 'surface') surfDirty = true; }
+          else { it.z = 0; if (stype === 'surface') { it.trussUid = null; surfDirty = true; } }
         });
         if (surfDirty) rebuildCombinedMesh();
         updateScene(true); pushHistory();
@@ -4170,8 +4305,9 @@
         // PASS 3B: Solid 3D Metallic Rigging Trusses & Clamps (300 / 400 / 520 / Tri Box Truss)
         {
           const visT = state.trusses.filter(t => t.visible);
-          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
-                       + '#' + solvedList.filter(s => !s.isMirrorBounce && (s.p.trussUid || isReverseLens(s.lens) || isRotatableLens(s.lens))).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',');
+          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
+                       + '#' + solvedList.filter(s => !s.isMirrorBounce && (s.p.trussUid || isReverseLens(s.lens) || isRotatableLens(s.lens) || isLShapeLens(s.lens))).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
+                       + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
             lastRigSig = rigSig;
             const rm = buildRiggingSolid(solvedList, stats);
@@ -5166,7 +5302,7 @@
         $('cnt-truss').textContent = state.trusses.length;
         fillTree('tree-trusses', state.trusses, 'truss',
           tr => { const pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, pct = Math.round(ld/Math.max(1,tr.swlKg)*100); return `<div class="font-medium truncate">${tr.name}</div><div class="font-mono ${pct>100?'text-[var(--error)]':'text-[var(--muted-foreground)]'} truncate">${pf.short} · ${tr.style==='tower'?`H${tr.z}m`:`${tr.span}m`} · ${ld.toFixed(0)}/${tr.swlKg}kg (${pct}%)</div>`; },
-          tr => { state.trusses=state.trusses.filter(x=>x.uid!==tr.uid); state.projectors.forEach(p=>{if(p.trussUid===tr.uid)p.trussUid=null;}); if(state.selectedUid===tr.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
+          tr => { state.trusses=state.trusses.filter(x=>x.uid!==tr.uid); state.projectors.forEach(p=>{if(p.trussUid===tr.uid)p.trussUid=null;}); state.surfaces.forEach(sf=>{if(sf.trussUid===tr.uid)sf.trussUid=null;}); if(state.selectedUid===tr.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
           tr => { tr.visible=!tr.visible; updateScene(false); pushHistory(); }
         );
 
@@ -5228,18 +5364,14 @@
         else if (state.overlay==='overlap') { leg.classList.remove('hidden'); $('leg-min').textContent='1× Single'; $('leg-title').textContent='2× Blend'; $('leg-max').textContent='3×+ / 陰影'; $('leg-bar').style.background='linear-gradient(90deg, #10b981 33%, #f59e0b 33%, #f59e0b 66%, #ef4444 66%)'; }
         else leg.classList.add('hidden');
 
-        // Sync Top-Center On-Viewport Gizmo & Quick-Rotate Bar + Measure Clear Button
+        // Sync Top-Center On-Viewport Gizmo Bar + Measure Clear Button
         const hasSelObj = state.selectedType !== 'env' && !!getSelectedItem();
         $('viewport-gizmo-bar').classList.toggle('hidden', !hasSelObj || state.aimPick || state.measureMode);
         const btnClrM = $('btn-clear-measures');
         if (btnClrM) {
           btnClrM.classList.toggle('hidden', state.measures.length === 0);
-          btnClrM.textContent = state.measures.length > 1 ? `✕ 清尺 (${state.measures.length})` : '✕ 清尺';
+          btnClrM.textContent = state.measures.length > 1 ? `清尺 (${state.measures.length})` : '清尺';
         }
-        const vpRot = $('vp-rot-quick');
-        const showQuickRot = state.selectedType === 'projector' || state.selectedType === 'surface';
-        vpRot.classList.toggle('hidden', !showQuickRot);
-        vpRot.classList.toggle('flex', showQuickRot);
 
         // Inspector Switch + Floating Projector Optics Popup
         ['insp-env','insp-surface','insp-truss','insp-projector','insp-led','insp-observer'].forEach(id => $(id).classList.add('hidden'));
@@ -5280,12 +5412,25 @@
           $('btn-surf-tex-flip').classList.toggle('hidden', !hasTex || !['wall','floor'].includes(sf.kind));
           $('btn-surf-tex-flip').textContent = sf.kind === 'floor' ? '🧱 立做牆面' : '🗺 鋪平地面';
           $('btn-surf-tex-clear').classList.toggle('hidden', !hasTex);
+          const selSfT = $('sel-sf-truss');
+          selSfT.innerHTML = `<option value="">未掛載（自由擺放）</option>` + state.trusses.map(t => `<option value="${t.uid}">${t.name} (${getTrussProfile(t.profile).short} · ${t.span}m · Y${t.z.toFixed(1)}m)</option>`).join('');
+          selSfT.value = sf.trussUid ? String(sf.trussUid) : '';
+          const sfTr = sf.trussUid ? state.trusses.find(t => t.uid === sf.trussUid) : null;
+          $('badge-sf-truss').textContent = sfTr ? sfTr.name : '未掛載';
+          $('btn-sf-hang-truss').textContent = sfTr ? '卸下' : '掛上';
+          $('wrap-sf-truss-ctrl').classList.toggle('hidden', !sfTr);
+          if (sfTr) {
+            const maxC = sfTr.style === 'tower' ? 0 : Math.max(0.5, Number((sfTr.span * 0.5 - 0.2).toFixed(2)));
+            $('rng-sf-clamp').min = -maxC; $('rng-sf-clamp').max = maxC;
+            $('rng-sf-clamp').value = sf.clampPos || 0; $('val-sf-clamp').textContent = fmtLen(sf.clampPos || 0);
+            $('rng-sf-drop').value = sf.dropM ?? 0.25; $('val-sf-drop').textContent = fmtLen(sf.dropM ?? 0.25);
+          }
         } else if (state.selectedType==='truss' && state.trusses.some(t=>t.uid===state.selectedUid)) {
           $('insp-truss').classList.remove('hidden');
           const tr = state.trusses.find(x=>x.uid===state.selectedUid), pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, selfKg = calcTrussSelfWeightKg(tr);
           $('inspector-title').textContent='吊掛桁架屬性'; $('inspector-badge').textContent=`${pf.short} · ${tr.span}m`;
           $('truss-insp-name').textContent=tr.name;
-          $('truss-spec-line').textContent=`${pf.label} (${pf.spec}) · 自重 ~${selfKg}kg`;
+          $('truss-spec-line').textContent=`${pf.label} (${pf.spec})${pf.chords===4&&tr.diamond?' · 菱形 45°':''} · 自重 ~${selfKg}kg`;
           $('truss-load-line').textContent=`掛載荷載 ${ld.toFixed(1)} / ${tr.swlKg} kg (${Math.round(ld/Math.max(1,tr.swlKg)*100)}%)`;
           $('val-t-prof').textContent=pf.spec;
           document.querySelectorAll('.truss-prof-btn').forEach(b => {
@@ -5295,6 +5440,13 @@
           });
           document.querySelectorAll('.truss-fin-btn').forEach(b => {
             const on = b.dataset.tfin === (tr.finish || 'silver');
+            b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+            b.style.background = on ? 'var(--secondary)' : 'var(--background)';
+          });
+          const canDiam = pf.chords === 4 && tr.style !== 'tower';
+          $('wrap-t-diamond').classList.toggle('hidden', !canDiam);
+          document.querySelectorAll('.truss-diam-btn').forEach(b => {
+            const on = (b.dataset.tdiam === '1') === !!tr.diamond;
             b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
             b.style.background = on ? 'var(--secondary)' : 'var(--background)';
           });
@@ -5654,6 +5806,9 @@
       }
 
       function updateScene(recompute = true) {
+        let hungSurfMoved = false;
+        state.surfaces.forEach(sf => { if (sf.trussUid && syncSurfaceToTruss(sf)) hungSurfMoved = true; });
+        if (hungSurfMoved) rebuildCombinedMesh();
         const baseSolved = getActiveProjs().map(solveProjector);
         buildProjBodyOccluders(baseSolved);
         const solved = computeMirrorBounces(baseSolved);
@@ -5758,20 +5913,20 @@
       }
 
       let lastMouseInCanvas = { x: 240, y: 180 };
-      function openCtxMenu(mx, my) {
+      function openCtxMenu(mx, my, addOnly = false) {
         const menu = $('ctx-menu'), wrap = $('wrap-gl').getBoundingClientRect();
-        const sel = getSelectedItem();
-        $('ctx-surf-opt').classList.toggle('hidden', state.selectedType !== 'surface');
+        const sel = addOnly ? null : getSelectedItem();
+        $('ctx-surf-opt').classList.toggle('hidden', addOnly || state.selectedType !== 'surface');
         $('ctx-sel-group').classList.toggle('hidden', !sel);
         if (sel) {
-          $('ctx-sel-title').textContent = `已選取：${sel.name}${sel.locked ? ' 🔒' : ''}`;
-          $('ctx-lock-label').textContent = sel.locked ? '🔓 解鎖位置 Unlock' : '🔒 鎖定位置 Lock';
+          $('ctx-sel-title').textContent = `已選取：${sel.name}${sel.locked ? ' (已鎖定)' : ''}`;
+          $('ctx-lock-label').textContent = sel.locked ? '解鎖位置 Unlock' : '鎖定位置 Lock';
           const isProjCtx = state.selectedType === 'projector';
           $('ctx-proj-truss').classList.toggle('hidden', !isProjCtx);
-          if (isProjCtx) $('ctx-truss-label').textContent = sel.trussUid ? '🔓 從桁架卸下 Unhang Truss' : '🏗 掛上桁架 Hang on Truss';
+          if (isProjCtx) $('ctx-truss-label').textContent = sel.trussUid ? '從桁架卸下 Unhang Truss' : '掛上桁架 Hang on Truss';
         }
         menu.classList.remove('hidden');
-        const mw = 228, mh = (state.selectedType==='surface' ? 460 : (sel ? 380 : 250));
+        const mw = 228, mh = (!addOnly && state.selectedType==='surface' ? 460 : (sel ? 380 : 230));
         menu.style.left = `${Math.max(52, Math.min(wrap.width - mw - 10, mx))}px`;
         menu.style.top  = `${Math.max(10, Math.min(wrap.height - mh - 10, my))}px`;
       }
@@ -6167,13 +6322,13 @@
                 const delta = v3.sub(hitPt, gd.startPlanePt);
                 const nx = Number(Math.max(-14, Math.min(22, snapVal(gd.snap.x + delta[0], 0.25, doSnap))).toFixed(2));
                 const ny = Number(Math.max(-14, Math.min(14, snapVal(gd.snap.y + delta[1], 0.25, doSnap))).toFixed(2));
-                const minZ = state.selectedType==='truss'?1.5:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.02:0));
+                const minZ = state.selectedType==='truss'?0:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.02:0));
                 const nz = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + delta[2], 0.25, doSnap))).toFixed(2));
                 if (state.selectedType === 'target') {
                   it.target = [nx, ny, nz]; aimProjectorAt(it, it.target);
                   gd.liveText = `🎯 (X ${ny.toFixed(1)}, Y ${nz.toFixed(1)}, Z ${nx.toFixed(1)}) · 投距 ${fmtLen(it.focusDist)}${snapBadge}`;
                 } else {
-                  if (state.selectedType==='projector' && it.trussUid) {
+                  if ((state.selectedType==='projector' || state.selectedType==='surface') && it.trussUid) {
                     it.trussUid = null; if (!gd.notified) { gd.notified=true; showToast('已解除桁架鎖定，進入自由平面移動'); }
                   }
                   it.x = nx; it.y = ny; it.z = nz;
@@ -6217,9 +6372,9 @@
                   }
                 }
               } else {
-                if (state.selectedType==='projector' && it.trussUid) { it.trussUid=null; if(!gd.notified){gd.notified=true;showToast('已解除桁架鎖定，進入自由 3D 移動');} }
+                if ((state.selectedType==='projector' || state.selectedType==='surface') && it.trussUid) { it.trussUid=null; if(!gd.notified){gd.notified=true;showToast('已解除桁架鎖定，進入自由 3D 移動');} }
                 const dv = v3.scale(gd.dir || [ax==='x'?1:0, ax==='y'?1:0, ax==='z'?1:0], dM);
-                const minZ = state.selectedType==='truss'?1.5:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.02:0));
+                const minZ = state.selectedType==='truss'?0:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.02:0));
                 it.x = Number(Math.max(-14, Math.min(22, snapVal(gd.snap.x + dv[0], 0.25, doSnap && state.gizmoSpace==='world' && ax==='x'))).toFixed(2));
                 it.y = Number(Math.max(-14, Math.min(14, snapVal(gd.snap.y + dv[1], 0.25, doSnap && state.gizmoSpace==='world' && ax==='y'))).toFixed(2));
                 it.z = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + dv[2], 0.25, doSnap && state.gizmoSpace==='world' && ax==='z'))).toFixed(2));
@@ -6305,7 +6460,7 @@
                 const dx = (it.x || 0) - (gd.snap.x || 0), dy = (it.y || 0) - (gd.snap.y || 0), dz = (it.z || 0) - (gd.snap.z || 0);
                 gd.multiSnaps.forEach(ms => {
                   if (ms.type === 'projector' && ms.item.trussUid) ms.item.trussUid = null;
-                  const minZ = ms.type==='truss'?1.5:(ms.type==='observer'?0.8:(ms.type==='projector'?0.02:0));
+                  const minZ = ms.type==='truss'?0:(ms.type==='observer'?0.8:(ms.type==='projector'?0.02:0));
                   ms.item.x = Number((ms.x + dx).toFixed(2));
                   ms.item.y = Number((ms.y + dy).toFixed(2));
                   ms.item.z = Number(Math.max(minZ, ms.z + dz).toFixed(2));
@@ -6484,15 +6639,17 @@
         }; fr.readAsText(f); e.target.value='';
       });
 
-      const trussDraft = { profile: 'box300', finish: 'silver' };
+      const trussDraft = { profile: 'box300', finish: 'silver', diamond: false };
       function syncTrussModalSummary() {
         const pf = getTrussProfile(trussDraft.profile);
         const st = $('tm-style').value;
         const sp = Math.max(1, Math.min(30, parseFloat($('tm-span').value) || 8));
-        const hz = Math.max(1.5, Math.min(12, parseFloat($('tm-z').value) || 4));
+        const rawZ = parseFloat($('tm-z').value);
+        const hz = Math.max(0, Math.min(12, isNaN(rawZ) ? 4 : rawZ));
+        const isDiam = pf.chords === 4 && st !== 'tower' && !!trussDraft.diamond;
         const kg = calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, z: hz });
         const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架' : (st === 'beam' ? '無葫蘆橫樑' : '單柱立架'));
-        $('tm-summary').textContent = `${pf.label} · ${stLbl} · ${st==='tower'?`高 ${hz}m`:`長 ${sp}m (${formatTrussSegments(sp)})`} · 自重 ~${kg}kg · SWL ${pf.defSwl}kg`;
+        $('tm-summary').textContent = `${pf.label}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${st==='tower'?`高 ${hz}m`:`長 ${sp}m (${formatTrussSegments(sp)})`} · 自重 ~${kg}kg · SWL ${pf.defSwl}kg`;
         document.querySelectorAll('.tm-prof-card').forEach(c => {
           const on = c.dataset.tmprof === trussDraft.profile;
           c.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -6500,6 +6657,12 @@
         });
         document.querySelectorAll('.tm-fin-btn').forEach(b => {
           const on = b.dataset.tmfin === trussDraft.finish;
+          b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+          b.style.background = on ? 'var(--secondary)' : 'var(--background)';
+        });
+        $('wrap-tm-diamond').classList.toggle('hidden', pf.chords !== 4 || st === 'tower');
+        document.querySelectorAll('.tm-diam-btn').forEach(b => {
+          const on = (b.dataset.tmdiam === '1') === !!trussDraft.diamond;
           b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
           b.style.background = on ? 'var(--secondary)' : 'var(--background)';
         });
@@ -6512,6 +6675,7 @@
       }
       document.querySelectorAll('.tm-prof-card').forEach(c => c.addEventListener('click', () => { trussDraft.profile = c.dataset.tmprof; syncTrussModalSummary(); }));
       document.querySelectorAll('.tm-fin-btn').forEach(b => b.addEventListener('click', () => { trussDraft.finish = b.dataset.tmfin; syncTrussModalSummary(); }));
+      document.querySelectorAll('.tm-diam-btn').forEach(b => b.addEventListener('click', () => { trussDraft.diamond = b.dataset.tmdiam === '1'; syncTrussModalSummary(); }));
       document.querySelectorAll('.tm-len-btn').forEach(b => b.addEventListener('click', () => { $('tm-span').value = Number(b.dataset.tmlen).toFixed(1); syncTrussModalSummary(); }));
       ['tm-style','tm-span','tm-z'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
       $('btn-close-truss-lib').addEventListener('click', closeTrussModal);
@@ -6520,13 +6684,15 @@
         const pf = getTrussProfile(trussDraft.profile);
         const off = state.trusses.length * 1.5;
         const span = Number(Math.max(1, Math.min(30, parseFloat($('tm-span').value) || 8)).toFixed(1));
-        const z = Number(Math.max(1.5, Math.min(12, parseFloat($('tm-z').value) || 4)).toFixed(2));
+        const rawZ = parseFloat($('tm-z').value);
+        const z = Number(Math.max(0, Math.min(12, isNaN(rawZ) ? 4 : rawZ)).toFixed(2));
         const style = $('tm-style').value;
-        const tr = makeTruss({ profile: trussDraft.profile, finish: trussDraft.finish, style, span, z, x: 4.8 + off, y: 0, swlKg: pf.defSwl });
+        const diamond = pf.chords === 4 && style !== 'tower' && !!trussDraft.diamond;
+        const tr = makeTruss({ profile: trussDraft.profile, finish: trussDraft.finish, diamond, style, span, z, x: 4.8 + off, y: 0, swlKg: pf.defSwl });
         state.trusses.push(tr); state.selectedType = 'truss'; state.selectedUid = tr.uid;
         closeTrussModal(); updateScene(true); pushHistory();
         const stLbl = style === 'beam' ? ' (無葫蘆)' : '';
-        showToast(`已加入 ${pf.label}${stLbl} · ${style==='tower'?`高 ${z}m`:`長 ${span}m`}（可直接點選桁架拖曳）`);
+        showToast(`已加入 ${pf.label}${diamond?' 菱形 45°':''}${stLbl} · ${style==='tower'?`高 ${z}m`:`長 ${span}m`}（可直接點選桁架拖曳）`);
       });
 
       function addNewObserver() {
@@ -7179,7 +7345,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       $('btn-dup-sel').addEventListener('click', duplicateSelected);
       $('btn-del-sel').addEventListener('click', deleteSelected);
       $('btn-frame-sel').addEventListener('click', frameSelected);
-      $('rail-add-menu').addEventListener('click', () => openCtxMenu(62, 48));
+      $('rail-add-menu').addEventListener('click', () => openCtxMenu(72, 48, true));
       $('rail-floor-snap').addEventListener('click', snapSelectedToFloor);
       $('btn-npanel-floor').addEventListener('click', snapSelectedToFloor);
       $('rail-shortcuts').addEventListener('click', () => $('shortcuts-pop').classList.toggle('hidden'));
@@ -7201,7 +7367,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       function toggleDock() {
         state.dockOpen = !state.dockOpen;
         $('studio-dock').classList.toggle('hidden', !state.dockOpen);
-        $('btn-toggle-dock').textContent = state.dockOpen ? '◫ 面板' : '◫ 展開';
+        $('btn-toggle-dock').textContent = state.dockOpen ? '面板' : '展開';
         requestAnimationFrame(() => renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats));
       }
       document.querySelectorAll('.dock-tab').forEach(b => b.addEventListener('click', () => setDockTab(b.dataset.dtab)));
@@ -7420,7 +7586,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       // Space (World/Local), Snap, Wireframe Toggles
       function toggleSpace() {
         state.gizmoSpace = state.gizmoSpace === 'world' ? 'local' : 'world';
-        $('btn-space-mode').textContent = state.gizmoSpace === 'world' ? '🌐 World' : '📐 Local';
+        $('btn-space-mode').textContent = state.gizmoSpace === 'world' ? '世界座標' : '本地座標';
         renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
         showToast(`座標系：${state.gizmoSpace === 'world' ? '世界 World' : '本地 Local'}`);
       }
@@ -7470,19 +7636,19 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
           it.target = t; aimProjectorAt(it, t);
           updateScene(true); if (commit) pushHistory(); return true;
         }
-        if (state.selectedType==='projector' && it.trussUid && ['x','y','z'].includes(k)) it.trussUid = null;
+        if ((state.selectedType==='projector' || state.selectedType==='surface') && it.trussUid && ['x','y','z'].includes(k)) it.trussUid = null;
         if (k === 'yawDeg') { while (v > 180) v -= 360; while (v < -180) v += 360; }
         if (k === 'pitchDeg') v = Math.max(-90, Math.min(90, v));
         if (k === 'rollDeg' && state.selectedType === 'projector') v = Math.max(-90, Math.min(90, v));
-        if (k === 'z') v = Math.max(state.selectedType==='truss' ? 1.5 : 0, v);
+        if (k === 'z') v = Math.max(0, v);
         const delta = v - (it[k] || 0);
         it[k] = v;
         let surfDirty = state.selectedType === 'surface';
         const others = getSelectedRefs().filter(r => !(r.type === state.selectedType && r.uid === state.selectedUid) && !r.item.locked);
         others.forEach(r => {
           if (['x','y','z'].includes(k)) {
-            if (r.type === 'projector' && r.item.trussUid) r.item.trussUid = null;
-            const minZ = r.type==='truss'?1.5:(r.type==='observer'?0.8:(r.type==='projector'?0.02:0));
+            if ((r.type === 'projector' || r.type === 'surface') && r.item.trussUid) r.item.trussUid = null;
+            const minZ = r.type==='truss'?0:(r.type==='observer'?0.8:(r.type==='projector'?0.02:0));
             r.item[k] = Number((k === 'z' ? Math.max(minZ, (r.item[k] || 0) + delta) : ((r.item[k] || 0) + delta)).toFixed(3));
           } else if (k === 'yawDeg' && r.type !== 'observer') {
             let nv = (r.item.yawDeg || 0) + delta; while (nv > 180) nv -= 360; while (nv < -180) nv += 360;
@@ -7674,31 +7840,6 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
 
       function setGizmoMode(gm) { state.gizmoMode=gm; document.querySelectorAll('.gizmo-btn').forEach(b=>b.dataset.active=String(b.dataset.gmode===gm)); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); }
       document.querySelectorAll('.gizmo-btn').forEach(b => b.addEventListener('click', () => setGizmoMode(b.dataset.gmode)));
-      document.querySelectorAll('[data-qrot]').forEach(b => b.addEventListener('click', () => {
-        const isProj = state.selectedType === 'projector';
-        const isSurf = state.selectedType === 'surface';
-        const it = isProj ? state.projectors.find(x => x.uid === state.selectedUid)
-                 : isSurf ? state.surfaces.find(x => x.uid === state.selectedUid) : null;
-        if (!it) return;
-        if (it.locked) { showToast(`🔒「${it.name}」已鎖定位置與旋轉，請先解鎖再旋轉`); return; }
-        const [ax, valStr] = b.dataset.qrot.split(':'), delta = parseFloat(valStr);
-        if (ax === 'yaw') {
-          if (isProj) it.lockTarget = false;
-          let v = Math.round((it.yawDeg || 0) + delta); while (v > 180) v -= 360; while (v < -180) v += 360;
-          it.yawDeg = v;
-        } else if (ax === 'pitch') {
-          if (isProj) it.lockTarget = false;
-          it.pitchDeg = Math.max(-90, Math.min(90, Number(((it.pitchDeg || 0) + delta).toFixed(1))));
-        } else if (ax === 'roll') {
-          if (isProj) it.rollDeg = Math.abs(it.rollDeg || 0) >= 45 ? 0 : 90;
-          else {
-            let v = Math.round((it.rollDeg || 0) + delta); while (v > 180) v -= 360; while (v < -180) v += 360;
-            it.rollDeg = v;
-          }
-        }
-        if (isSurf) rebuildCombinedMesh();
-        updateScene(true); pushHistory();
-      }));
 
       function jumpCam(mode) {
         const obs = getPrimaryObsPos(), t = state.cam.target, d = Math.max(8, state.cam.dist);
@@ -7725,7 +7866,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (mod && k==='z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
         if (mod && k==='y') { e.preventDefault(); doRedo(); return; }
         if ((e.shiftKey || mod) && k==='d') { e.preventDefault(); duplicateSelected(); return; }
-        if (e.shiftKey && k==='a') { e.preventDefault(); openCtxMenu(lastMouseInCanvas.x, lastMouseInCanvas.y); return; }
+        if (e.shiftKey && k==='a') { e.preventDefault(); openCtxMenu(lastMouseInCanvas.x, lastMouseInCanvas.y, true); return; }
         if (e.key==='Tab') { e.preventDefault(); toggleDock(); return; }
         if (e.key==='F2') { e.preventDefault(); focusRenameInput(); return; }
         if (e.key==='Escape') {
@@ -7761,7 +7902,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       // Units & Language
       $('unit-metric').addEventListener('click', () => { state.unit='metric'; $('unit-metric').dataset.active='true'; $('unit-imperial').dataset.active='false'; updateScene(false); });
       $('unit-imperial').addEventListener('click', () => { state.unit='imperial'; $('unit-metric').dataset.active='false'; $('unit-imperial').dataset.active='true'; updateScene(false); });
-      $('lang-zh').addEventListener('click', () => { state.lang='zh'; $('lang-zh').dataset.active='true'; $('lang-en').dataset.active='false'; $('txt-add-surf').textContent='表面 Surface'; $('txt-add-truss').textContent='桁架 Truss'; $('txt-add-proj').textContent=`投影機 (${getAllProjModels().length})`; $('txt-add-led').textContent='LED 牆'; $('txt-add-obs').textContent='觀眾視點'; updateScene(false); });
+      $('lang-zh').addEventListener('click', () => { state.lang='zh'; $('lang-zh').dataset.active='true'; $('lang-en').dataset.active='false'; $('txt-add-surf').textContent='表面'; $('txt-add-truss').textContent='桁架'; $('txt-add-proj').textContent=`投影機 (${getAllProjModels().length})`; $('txt-add-led').textContent='LED 牆'; $('txt-add-obs').textContent='觀眾'; updateScene(false); });
       $('lang-en').addEventListener('click', () => { state.lang='en'; $('lang-zh').dataset.active='false'; $('lang-en').dataset.active='true'; $('txt-add-surf').textContent='Surface'; $('txt-add-truss').textContent='Truss'; $('txt-add-proj').textContent=`Projector (${getAllProjModels().length})`; $('txt-add-led').textContent='LED Wall'; $('txt-add-obs').textContent='Observer'; updateScene(false); });
 
       // Inspector Bindings: Env, Surface, Truss, Projector, LED, Observer
@@ -7848,6 +7989,39 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         rebuildCombinedMesh(); updateScene(true); pushHistory();
         showToast(`已移除「${sf.name}」的貼圖`);
       });
+      $('sel-sf-truss').addEventListener('change', e => {
+        const sf = selSf(); if (!sf) return;
+        if (sf.locked) { showToast(`「${sf.name}」已鎖定，請先解鎖`); updateScene(false); return; }
+        const tid = e.target.value ? parseInt(e.target.value, 10) : null;
+        if (!tid) {
+          sf.trussUid = null;
+          updateScene(true); pushHistory(); showToast(`已將「${sf.name}」從桁架卸下`);
+        } else {
+          const res = hangSurfaceOnTruss(sf, tid);
+          rebuildCombinedMesh(); updateScene(true); pushHistory();
+          if (res) showToast(`已將「${sf.name}」掛上 ${res.tr.name}`);
+        }
+      });
+      $('btn-sf-hang-truss').addEventListener('click', () => {
+        const sf = selSf(); if (!sf) return;
+        if (sf.locked) { showToast(`「${sf.name}」已鎖定，請先解鎖`); return; }
+        if (sf.trussUid && state.trusses.some(t => t.uid === sf.trussUid)) {
+          sf.trussUid = null;
+          updateScene(true); pushHistory(); showToast(`已將「${sf.name}」從桁架卸下`);
+        } else {
+          const res = hangSurfaceOnTruss(sf, 'nearest');
+          rebuildCombinedMesh(); updateScene(true); pushHistory();
+          if (res) showToast(res.autoCreated ? `已自動建立 ${res.tr.name} 並掛上「${sf.name}」` : `已將「${sf.name}」掛上 ${res.tr.name}`);
+        }
+      });
+      [['rng-sf-clamp','clampPos'],['rng-sf-drop','dropM']].forEach(([id, k]) => {
+        $(id).addEventListener('input', e => {
+          const sf = selSf(); if (!sf || !sf.trussUid) return;
+          sf[k] = parseFloat(e.target.value);
+          syncSurfaceToTruss(sf); rebuildCombinedMesh(); updateScene(false);
+        });
+        $(id).addEventListener('change', () => { updateScene(true); pushHistory(); });
+      });
 
       const selTr = () => state.trusses.find(x=>x.uid===state.selectedUid);
       $('btn-del-truss').addEventListener('click', deleteSelected);
@@ -7875,6 +8049,12 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const t = selTr(); if (!t) return;
         t.finish = btn.dataset.tfin;
         updateScene(false); pushHistory();
+      }));
+      document.querySelectorAll('.truss-diam-btn').forEach(btn => btn.addEventListener('click', () => {
+        const t = selTr(); if (!t) return;
+        t.diamond = btn.dataset.tdiam === '1';
+        updateScene(true); pushHistory();
+        showToast(t.diamond ? `${t.name} 已切換為 45° 菱形吊裝（單下弦直扣）` : `${t.name} 已切換回 0° 方正角度`);
       }));
       document.querySelectorAll('.truss-len-chip').forEach(btn => btn.addEventListener('click', () => {
         const t = selTr(); if (!t) return;
@@ -8487,20 +8667,6 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         $(id).addEventListener('change', () => { updateScene(true); pushHistory(); });
       });
 
-      // SimProj Disguise Media Server (d3 / Designer) Compatible CSV Export
-      $('btn-export-disguise').addEventListener('click', () => {
-        if (!state.projectors.length) { showToast('請先加入至少 1 台投影機'); return; }
-        const rows = ['name,pos.x,pos.y,pos.z,rot.x,rot.y,rot.z,throwRatio,hShift,vShift,resX,resY,brightnessLumens,target.x,target.y,target.z'];
-        state.projectors.forEach(p => {
-          const s = solveProjector(p);
-          const t = s.targetPos;
-          // Disguise coordinates (Y-up meters): map our (X depth, Y right, Z up) -> (Y, Z, X)
-          rows.push(`${p.name},${p.y.toFixed(3)},${p.z.toFixed(3)},${p.x.toFixed(3)},${p.pitchDeg.toFixed(2)},${p.yawDeg.toFixed(2)},${p.rollDeg.toFixed(2)},${p.tr.toFixed(3)},${(p.hShiftPct/100).toFixed(3)},${(p.vShiftPct/100).toFixed(3)},${s.resW},${s.resH},${Math.round(s.effLumens)},${t[1].toFixed(3)},${t[2].toFixed(3)},${t[0].toFixed(3)}`);
-        });
-        const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})); a.download='simproj_disguise_export.csv'; a.click();
-        showToast('已匯出 Disguise Media Server CSV！');
-      });
-
       $('btn-export-csv').addEventListener('click', () => {
         const rows = ['Type,Name,Model,Spec,X_m,Y_m,Z_m,Yaw_deg,Weight_kg,Power_W'];
         state.surfaces.forEach(s => rows.push(`Surface,${s.name},${s.kind}/${s.optMode||'normal'},${s.w}x${s.h}m,${s.x},${s.y},${s.z},${s.yawDeg},0,0`));
@@ -8519,7 +8685,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       }
       function syncThemeBtn() {
         const b = $('btn-toggle-theme');
-        if (b) b.textContent = getIsLightNow() ? '☀️ 亮色' : '🌙 深色';
+        if (b) b.textContent = getIsLightNow() ? '亮色' : '深色';
       }
       try {
         const savedTheme = localStorage.getItem(THEME_KEY);
