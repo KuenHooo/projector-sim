@@ -112,7 +112,7 @@
     details.insp-acc > .acc-body {
       padding: 0.55rem 0.6rem;
     }
-  .scrub-lbl{cursor:move;user-select:none;touch-action:none;padding:0 2px;border-radius:3px}.scrub-lbl:hover{background:rgba(148,163,184,0.18)}input[id^="num-tf-"]:not(:focus){cursor:move}body.scrubbing,body.scrubbing *{cursor:ew-resize!important;user-select:none!important}body.scrubbing.scrub-v,body.scrubbing.scrub-v *{cursor:ns-resize!important}
+  .scrub-lbl{cursor:move;user-select:none;touch-action:none;padding:0 2px;border-radius:3px}.scrub-lbl:hover{background:rgba(148,163,184,0.18)}input[id^="num-tf-"]:not(:focus),.scrub-num:not(:focus){cursor:move}body.scrubbing,body.scrubbing *{cursor:ew-resize!important;user-select:none!important}body.scrubbing.scrub-v,body.scrubbing.scrub-v *{cursor:ns-resize!important}
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased h-screen w-screen overflow-hidden flex flex-col">
@@ -327,7 +327,7 @@
               <div class="min-w-0 leading-tight">
                 <div class="font-semibold truncate flex items-center gap-1.5">
                   <span id="opt-pop-title">P1 · 鏡頭與位移</span>
-                  <span id="insp-tr-badge" class="font-mono text-[11px] text-[var(--primary)]">TR --</span>
+                  <span id="insp-tr-badge" class="font-mono text-[11px] text-[var(--primary)]">Zoom --</span>
                 </div>
                 <div id="opt-pop-sub" class="text-[10px] font-mono text-[var(--muted-foreground)] truncate">--</div>
               </div>
@@ -408,7 +408,7 @@
                       </div>
                     </div>
                     <div class="flex justify-between items-center gap-2">
-                      <span class="font-medium shrink-0 text-[11px]">投射比 TR</span>
+                      <span class="font-medium shrink-0 text-[11px]" title="鏡頭變焦 Zoom (投射比 Throw Ratio)">Zoom</span>
                       <input id="rng-insp-tr" type="range" min="0.5" max="2.0" step="0.005" class="flex-1" />
                       <input id="num-insp-tr" type="number" step="0.005" class="w-16 font-mono text-right bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-[var(--primary)] font-semibold outline-none" />
                     </div>
@@ -716,6 +716,18 @@
                   <div><div class="flex justify-between text-[10px]"><span class="text-green-400">Roll</span><span id="val-insp-roll" class="font-mono">0°</span></div><input id="rng-insp-roll" type="range" min="-90" max="90" step="1" /></div>
                 </div>
               </div>
+              <div id="npanel-scale-row" class="hidden space-y-1 pt-1 border-t border-[var(--border)]/60">
+                <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+                  <span>📐 尺寸 / Scale (可輸入或上下左右拉)</span>
+                  <span class="font-mono text-[9.5px]">m / ×</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1 font-mono text-[11px]">
+                  <label id="wrap-num-sf-w" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="闊度 W (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-amber-400 font-bold text-[10px]">W</span><input id="num-sf-w" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-sf-h" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="高度 H (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-emerald-400 font-bold text-[10px]">H</span><input id="num-sf-h" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-sf-d" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="深度 D (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-sky-400 font-bold text-[10px]">D</span><input id="num-sf-d" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-sf-sc" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="等比縮放 Scale (×) · 按住上下／左右拖曳等比放大縮小（Shift 微調）"><span class="scrub-lbl text-purple-400 font-bold text-[10px]">×</span><input id="num-sf-sc" type="number" step="0.05" min="0.05" value="1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -748,13 +760,13 @@
                   <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="mirror" data-active="false">🪞 反射鏡</button>
                 </div>
                 <div id="wrap-surf-dims" class="space-y-1.5">
-                  <div><div class="flex justify-between"><span>闊度 / 直徑 W</span><span id="val-sf-w" class="font-mono">--</span></div><input id="rng-sf-w" type="range" min="0.5" max="24" step="0.1" /></div>
-                  <div><div class="flex justify-between"><span>高度 H</span><span id="val-sf-h" class="font-mono">--</span></div><input id="rng-sf-h" type="range" min="0.2" max="12" step="0.1" /></div>
-                  <div id="wrap-sf-d"><div class="flex justify-between"><span>深度 D</span><span id="val-sf-d" class="font-mono">--</span></div><input id="rng-sf-d" type="range" min="0.2" max="16" step="0.1" /></div>
+                  <div><div class="flex justify-between"><span>闊度 / 直徑 W</span><span id="val-sf-w" class="font-mono">--</span></div><input id="rng-sf-w" type="range" min="0.5" max="60" step="0.1" /></div>
+                  <div><div class="flex justify-between"><span>高度 H</span><span id="val-sf-h" class="font-mono">--</span></div><input id="rng-sf-h" type="range" min="0.2" max="30" step="0.1" /></div>
+                  <div id="wrap-sf-d"><div class="flex justify-between"><span>深度 D</span><span id="val-sf-d" class="font-mono">--</span></div><input id="rng-sf-d" type="range" min="0.2" max="40" step="0.1" /></div>
                   <div id="wrap-sf-arc" class="hidden"><div class="flex justify-between"><span>弧形角度 Arc</span><span id="val-sf-arc" class="font-mono">140°</span></div><input id="rng-sf-arc" type="range" min="45" max="260" step="5" /></div>
                 </div>
                 <div id="wrap-sf-obj" class="hidden space-y-2">
-                  <div><div class="flex justify-between"><span>OBJ 縮放 Scale</span><span id="val-sf-sc" class="font-mono">1.00×</span></div><input id="rng-sf-sc" type="range" min="0.2" max="4.0" step="0.05" /></div>
+                  <div><div class="flex justify-between"><span>OBJ 縮放 Scale</span><span id="val-sf-sc" class="font-mono">1.00×</span></div><input id="rng-sf-sc" type="range" min="0.1" max="20.0" step="0.05" /></div>
                   <label class="flex items-center gap-2 cursor-pointer"><input id="chk-sf-flip" type="checkbox" class="accent-[var(--primary)]" /><span>反轉法線 (Flip Normals)</span></label>
                 </div>
               </div>
@@ -990,7 +1002,7 @@
                 <div class="text-[11px] font-medium text-[var(--muted-foreground)]">自由 3D 擺位滑桿</div>
                 <div><div class="flex justify-between"><span>Z 前後</span><span id="val-insp-x" class="font-mono">--</span></div><input id="rng-insp-x" type="range" min="-8" max="20" step="0.05" /></div>
                 <div><div class="flex justify-between"><span>X 左右</span><span id="val-insp-y" class="font-mono">--</span></div><input id="rng-insp-y" type="range" min="-12" max="12" step="0.05" /></div>
-                <div><div class="flex justify-between"><span>Y 高度</span><span id="val-insp-z" class="font-mono">--</span></div><input id="rng-insp-z" type="range" min="0.2" max="10" step="0.05" /></div>
+                <div><div class="flex justify-between"><span>Y 高度</span><span id="val-insp-z" class="font-mono">--</span></div><input id="rng-insp-z" type="range" min="0.02" max="10" step="0.05" /></div>
               </div>
             </div>
 
@@ -3573,7 +3585,13 @@
         if (state.selectedType === 'target') {
           const s = solveProjector(it);
           it.target = [s.targetPos[0], s.targetPos[1], 0]; it.lockTarget = true; aimProjectorAt(it, it.target);
-        } else if (state.selectedType === 'projector') { it.trussUid = null; it.z = 0.35; it.mount = 'table'; }
+        } else if (state.selectedType === 'projector') {
+          it.trussUid = null;
+          it.mount = 'table';
+          const m = getProjModel(it.modelId), l = getLens(m, it.lensId);
+          const sp = getProjChassisSpec(it, l, m);
+          it.z = Number(Math.max(0.02, sp.halfZ - sp.ctrOffset[2]).toFixed(3));
+        }
         else if (state.selectedType === 'truss') { it.z = 2.0; }
         else if (state.selectedType === 'observer') { it.z = 1.35; }
         else { it.z = 0; if (state.selectedType === 'surface') rebuildCombinedMesh(); }
@@ -4675,7 +4693,7 @@
                 });
               }
 
-              const scaleLabels = state.selectedType==='projector' ? {x:'TR',y:'--',z:'AF'}
+              const scaleLabels = state.selectedType==='projector' ? {x:'Zoom',y:'--',z:'AF'}
                                 : state.selectedType==='truss' ? {x:'--',y:'Span',z:'H'}
                                 : state.selectedType==='led' ? {x:'--',y:'Cols',z:'Rows'}
                                 : {x:'D',y:'W',z:'H'};
@@ -4913,6 +4931,10 @@
           $('wrap-sf-obj').classList.toggle('hidden', sf.kind!=='obj');
           $('wrap-sf-d').classList.toggle('hidden', ['wall','dome','facade','curved'].includes(sf.kind));
           $('wrap-sf-arc').classList.toggle('hidden', sf.kind!=='curved');
+          if (sf.w > parseFloat($('rng-sf-w').max)) $('rng-sf-w').max = Math.ceil(sf.w * 1.2);
+          if (sf.h > parseFloat($('rng-sf-h').max)) $('rng-sf-h').max = Math.ceil(sf.h * 1.2);
+          if (sf.d > parseFloat($('rng-sf-d').max)) $('rng-sf-d').max = Math.ceil(sf.d * 1.2);
+          if (sf.scale > parseFloat($('rng-sf-sc').max)) $('rng-sf-sc').max = Math.ceil(sf.scale * 1.2);
           $('rng-sf-w').value=sf.w; $('val-sf-w').textContent=fmtLen(sf.w);
           $('rng-sf-h').value=sf.h; $('val-sf-h').textContent=fmtLen(sf.h);
           $('rng-sf-d').value=sf.d; $('val-sf-d').textContent=fmtLen(sf.d);
@@ -5028,7 +5050,7 @@
           $('insp-brand').textContent=`${m.brand} · ${m.tech}`; $('insp-model').textContent=m.model;
           const pDim = getProjDimM(m);
           $('insp-specs-line').textContent=`${m.lumens.toLocaleString()} lm · ${s.resW}×${s.resH} · ${m.weightKg||18}kg · ${m.watts||600}W · 機身 ${pDim.wMm}×${pDim.hMm}×${pDim.dMm}mm`;
-          $('insp-tr-badge').textContent=`TR ${p.tr.toFixed(3)}:1`;
+          $('insp-tr-badge').textContent=`Zoom ${p.tr.toFixed(3)}:1`;
           $('chk-lock-target').checked = !!p.lockTarget;
           $('btn-sel-target').textContent = state.selectedType==='target' ? '返回機身' : '拖曳目標點';
           const ls=getLenses(m), selL=$('sel-insp-lens');
@@ -5256,6 +5278,25 @@
             $('btn-zero-rot').disabled = locked;
             if (hasYaw) setNum('num-tf-yaw', selIt.yawDeg || 0);
             if (hasFullRot) { setNum('num-tf-p', selIt.pitchDeg || 0); setNum('num-tf-r', selIt.rollDeg || 0); }
+          }
+          const isSurfSel = state.selectedType === 'surface';
+          $('npanel-scale-row').classList.toggle('hidden', !isSurfSel);
+          if (isSurfSel) {
+            const isObjSf = selIt.kind === 'obj';
+            const hideD = isObjSf || ['wall','dome','facade','curved'].includes(selIt.kind);
+            $('wrap-num-sf-w').classList.toggle('hidden', isObjSf);
+            $('wrap-num-sf-h').classList.toggle('hidden', isObjSf);
+            $('wrap-num-sf-d').classList.toggle('hidden', hideD);
+            $('num-sf-w').disabled = locked; $('num-sf-h').disabled = locked;
+            $('num-sf-d').disabled = locked; $('num-sf-sc').disabled = locked;
+            if (!isObjSf) {
+              setNum('num-sf-w', selIt.w);
+              setNum('num-sf-h', selIt.h);
+              setNum('num-sf-d', selIt.d);
+              if (document.activeElement !== $('num-sf-sc') && !document.body.classList.contains('scrubbing')) $('num-sf-sc').value = '1';
+            } else {
+              setNum('num-sf-sc', selIt.scale || 1);
+            }
           }
           // Disable viewport quick-rotate bar when locked
           document.querySelectorAll('[data-qrot]').forEach(b => { b.disabled = locked; b.style.opacity = locked ? '0.38' : ''; });
@@ -5787,7 +5828,7 @@
                 const delta = v3.sub(hitPt, gd.startPlanePt);
                 const nx = Number(Math.max(-14, Math.min(22, snapVal(gd.snap.x + delta[0], 0.25, doSnap))).toFixed(2));
                 const ny = Number(Math.max(-14, Math.min(14, snapVal(gd.snap.y + delta[1], 0.25, doSnap))).toFixed(2));
-                const minZ = state.selectedType==='truss'?1.5:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.2:0));
+                const minZ = state.selectedType==='truss'?1.5:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.02:0));
                 const nz = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + delta[2], 0.25, doSnap))).toFixed(2));
                 if (state.selectedType === 'target') {
                   it.target = [nx, ny, nz]; aimProjectorAt(it, it.target);
@@ -5839,7 +5880,7 @@
               } else {
                 if (state.selectedType==='projector' && it.trussUid) { it.trussUid=null; if(!gd.notified){gd.notified=true;showToast('已解除桁架鎖定，進入自由 3D 移動');} }
                 const dv = v3.scale(gd.dir || [ax==='x'?1:0, ax==='y'?1:0, ax==='z'?1:0], dM);
-                const minZ = state.selectedType==='truss'?1.5:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.2:0));
+                const minZ = state.selectedType==='truss'?1.5:(state.selectedType==='observer'?0.8:(state.selectedType==='projector'?0.02:0));
                 it.x = Number(Math.max(-14, Math.min(22, snapVal(gd.snap.x + dv[0], 0.25, doSnap && state.gizmoSpace==='world' && ax==='x'))).toFixed(2));
                 it.y = Number(Math.max(-14, Math.min(14, snapVal(gd.snap.y + dv[1], 0.25, doSnap && state.gizmoSpace==='world' && ax==='y'))).toFixed(2));
                 it.z = Number(Math.max(minZ, Math.min(11, snapVal(gd.snap.z + dv[2], 0.25, doSnap && state.gizmoSpace==='world' && ax==='z'))).toFixed(2));
@@ -5852,12 +5893,11 @@
               const dM = projPx / Math.max(4, gd.pxPerM);
               if (state.selectedType==='surface') {
                 if (it.kind === 'obj') {
-                  it.scale = Number(Math.max(0.2, Math.min(4.0, snapVal(gd.snap.scale + dM * 0.25, 0.1, doSnap))).toFixed(2));
+                  it.scale = Number(Math.max(0.05, Math.min(50.0, snapVal(gd.snap.scale + dM * 0.25, 0.1, doSnap))).toFixed(2));
                   gd.liveText = `Scale: ${it.scale.toFixed(2)}×${snapBadge}`;
                 } else {
                   const key = ax==='y' ? 'w' : (ax==='z' ? 'h' : 'd');
-                  const maxV = key==='w'?24:(key==='h'?12:16);
-                  it[key] = Number(Math.max(0.3, Math.min(maxV, snapVal(gd.snap[key] + dM, 0.25, doSnap))).toFixed(2));
+                  it[key] = Number(Math.max(0.1, Math.min(500, snapVal(gd.snap[key] + dM, 0.25, doSnap))).toFixed(2));
                   gd.liveText = `${key.toUpperCase()}: ${fmtLen(it[key])}${snapBadge}`;
                 }
                 rebuildCombinedMesh();
@@ -5874,7 +5914,7 @@
                 }
               } else if (state.selectedType==='projector') {
                 const m = getProjModel(it.modelId), l = getLens(m, it.lensId);
-                if (ax==='x') { it.tr = Number(Math.max(l.trMin, Math.min(l.trMax, snapVal(gd.snap.tr + dM * 0.12, 0.05, doSnap))).toFixed(2)); gd.liveText = `Throw Ratio: ${it.tr.toFixed(2)}:1${snapBadge}`; }
+                if (ax==='x') { it.tr = Number(Math.max(l.trMin, Math.min(l.trMax, snapVal(gd.snap.tr + dM * 0.12, 0.05, doSnap))).toFixed(2)); gd.liveText = `Zoom: ${it.tr.toFixed(2)}:1${snapBadge}`; }
                 else if (ax==='z') { it.focusDist = Number(Math.max(0.5, Math.min(22, snapVal(gd.snap.focusDist + dM, 0.25, doSnap))).toFixed(1)); gd.liveText = `Focus: ${fmtLen(it.focusDist)}${snapBadge}`; }
               }
             } else if (gd.kind==='rotate') {
@@ -6913,6 +6953,88 @@
         };
         if (lbl) lbl.addEventListener('pointerdown', ev => startScrub(ev, false));
         inp.addEventListener('pointerdown', ev => startScrub(ev, true));
+      });
+
+      // Surface Size (W / H / D) & Uniform Scale (×): editable + up/down/left/right drag-scrub, no restrictive upper limit
+      [['num-sf-w','w',0.02],['num-sf-h','h',0.02],['num-sf-d','d',0.02],['num-sf-sc','scale',0.005]].forEach(([id, k, perPx]) => {
+        const inp = $(id);
+        const applySfDim = (v, commit, baseSnap = null) => {
+          const sf = state.selectedType === 'surface' ? state.surfaces.find(x => x.uid === state.selectedUid) : null;
+          if (!sf || isNaN(v)) return false;
+          if (sf.locked) {
+            if (commit) showToast(`🔒「${sf.name}」已鎖定，請先解鎖再修改`);
+            updateScene(false); return false;
+          }
+          if (k === 'scale') {
+            const fac = Math.max(0.05, v);
+            if (sf.kind === 'obj') {
+              sf.scale = Number(fac.toFixed(3));
+            } else {
+              const b = baseSnap || { w: sf.w, h: sf.h, d: sf.d };
+              sf.w = Number(Math.max(0.1, b.w * fac).toFixed(2));
+              sf.h = Number(Math.max(0.1, b.h * fac).toFixed(2));
+              sf.d = Number(Math.max(0.1, b.d * fac).toFixed(2));
+              if (!baseSnap && commit) {
+                inp.value = '1';
+                showToast(`📐 已等比縮放 ${fac.toFixed(2)}× (${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m)`);
+              }
+            }
+          } else {
+            sf[k] = Number(Math.max(0.1, v).toFixed(2));
+          }
+          rebuildCombinedMesh();
+          updateScene(commit);
+          if (commit) pushHistory();
+          return true;
+        };
+        inp.addEventListener('change', e => applySfDim(parseFloat(e.target.value), true, null));
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+        const lbl = inp.parentElement && inp.parentElement.querySelector('.scrub-lbl');
+        const startSfScrub = (ev, fromInput) => {
+          if (ev.button !== 0 || inp.disabled) return;
+          if (fromInput && document.activeElement === inp) return;
+          const sf = state.selectedType === 'surface' ? state.surfaces.find(x => x.uid === state.selectedUid) : null;
+          if (!sf) return;
+          ev.preventDefault();
+          const capEl = ev.currentTarget, pid = ev.pointerId;
+          try { if (capEl && capEl.setPointerCapture) capEl.setPointerCapture(pid); } catch (_) {}
+          const startX = ev.clientX, startY = ev.clientY;
+          let lastX = ev.clientX, lastY = ev.clientY;
+          const baseSnap = (k === 'scale' && sf.kind !== 'obj') ? { w: sf.w, h: sf.h, d: sf.d } : null;
+          let val = baseSnap ? 1 : (parseFloat(inp.value) || (k === 'scale' ? 1 : 1));
+          let moved = false;
+          const onMove = (me) => {
+            const dx = me.clientX - lastX, dy = me.clientY - lastY;
+            lastX = me.clientX; lastY = me.clientY;
+            if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 3) return;
+            if (!moved) { moved = true; document.body.classList.add('scrubbing'); }
+            document.body.classList.toggle('scrub-v', Math.abs(dy) > Math.abs(dx));
+            const mult = me.shiftKey ? 0.1 : ((me.ctrlKey || me.metaKey) ? 10 : 1);
+            val = Math.max(k === 'scale' ? 0.05 : 0.1, val + (dx - dy) * perPx * mult);
+            const shown = Number(val.toFixed(2));
+            inp.value = shown;
+            applySfDim(shown, false, baseSnap);
+          };
+          const onUp = (ue) => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            try { if (capEl && capEl.releasePointerCapture && capEl.hasPointerCapture(pid)) capEl.releasePointerCapture(pid); } catch (_) {}
+            document.body.classList.remove('scrubbing', 'scrub-v');
+            if (moved) {
+              if (ue && ue.stopPropagation) ue.stopPropagation();
+              if (baseSnap) inp.value = '1';
+              updateScene(true); pushHistory();
+            } else if (ue && ue.type === 'pointerup') {
+              inp.focus(); inp.select();
+            }
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        };
+        if (lbl) lbl.addEventListener('pointerdown', ev => startSfScrub(ev, false));
+        inp.addEventListener('pointerdown', ev => startSfScrub(ev, true));
       });
 
       // Library Custom Tab & Parser
