@@ -5650,14 +5650,6 @@
             const showScale = !isPosLocked && state.gizmoMode === 'scale' && canScale;
             const showRot   = !isPosLocked && state.gizmoMode === 'rotate' && canRotateYaw;
             const builtAxes = [], builtPlanes = [], builtRings = [];
-            if (isPosLocked && s0) {
-              const lockMsg = '🔒 已鎖定位置與旋轉';
-              hctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-              const ltw = hctx.measureText(lockMsg).width + 10;
-              hctx.fillStyle = 'rgba(15,23,42,0.88)'; hctx.strokeStyle = '#f59e0b'; hctx.lineWidth = 1.1;
-              hctx.beginPath(); hctx.roundRect(s0.x - ltw/2, s0.y + 8, ltw, 18, 4); hctx.fill(); hctx.stroke();
-              hctx.fillStyle = '#fbbf24'; hctx.textAlign = 'center'; hctx.fillText(lockMsg, s0.x, s0.y + 20.5);
-            }
 
             // 1. Draw Compact Fine 3D Rotate Rings (Only in Rotate mode)
             if (s0 && showRot) {
