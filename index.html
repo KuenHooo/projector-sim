@@ -1579,9 +1579,15 @@
   <script>
     (function () {
       const $ = (id) => document.getElementById(id);
-      const MAX_PROJ = 6;
-      const PROJ_HEX = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7'];
-      const PROJ_RGB = [[0.23,0.51,0.96],[0.06,0.73,0.51],[0.96,0.62,0.04],[0.93,0.28,0.60],[0.02,0.71,0.83],[0.66,0.33,0.97]];
+      const MAX_PROJ = 16;
+      const PROJ_HEX = [
+        '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7', '#ef4444', '#84cc16',
+        '#14b8a6', '#f97316', '#6366f1', '#e11d48', '#0ea5e9', '#eab308', '#8b5cf6', '#22c55e'
+      ];
+      const PROJ_RGB = [
+        [0.23,0.51,0.96],[0.06,0.73,0.51],[0.96,0.62,0.04],[0.93,0.28,0.60],[0.02,0.71,0.83],[0.66,0.33,0.97],[0.94,0.27,0.27],[0.52,0.80,0.09],
+        [0.08,0.72,0.65],[0.98,0.45,0.09],[0.39,0.40,0.95],[0.88,0.11,0.28],[0.05,0.65,0.91],[0.92,0.70,0.03],[0.55,0.36,0.96],[0.13,0.77,0.37]
+      ];
       const BEAM_COLOR_PRESETS = [
         { hex: '#3b82f6', name: '天藍' }, { hex: '#06b6d4', name: '青光' },
         { hex: '#10b981', name: '翠綠' }, { hex: '#f59e0b', name: '琥珀' },
@@ -3093,9 +3099,9 @@
       // =========================================================================
       // 5. WEBGL 2 ENGINE (+ PATTERN TEXTURE & OPTICAL MIRROR CLIPPING)
       // =========================================================================
-      const SHADOW_RES = 1024;
+      const SHADOW_RES = 768;
       let gl=null, progShadow=null, progMain=null, progLine=null, progSolid=null;
-      let shadowFBOs=[], shadowTexs=[], patternTex=null;
+      let shadowFBOs=[], shadowTexArray=null, patternTex=null;
       let stageVAO=null, stagePosBuf=null, stageNormBuf=null, stageUvBuf=null, stageVertCount=0, stageSlices=[];
       let propVAO=null, propPosBuf=null, propNormBuf=null, propUvBuf=null, propVertCount=0, propSlices=[];
       let mirrorOccVAO=null, mirrorOccPosBuf=null, mirrorOccVertCount=0;
@@ -3125,6 +3131,7 @@
         void main(){ vPos=aPos; vNorm=aNorm; vUV=aUV; gl_Position = uCamVP * vec4(aPos, 1.0); }`;
       const MAIN_FS = `#version 300 es
         precision highp float;
+        precision highp sampler2DArray;
         in vec3 vPos; in vec3 vNorm; in vec2 vUV;
         out vec4 fragColor;
 
@@ -3133,19 +3140,17 @@
         uniform float uGain, uMaxNits, uMaxLux, uMaxPx, uSurfTexScale;
         uniform vec3 uBaseColor, uObsPos;
 
-        uniform mat4 uProjVP[6];
-        uniform vec3 uProjPos[6], uProjFwd[6], uProjColor[6], uProjResK[6];
-        uniform vec4 uProjParams[6];
-        uniform float uProjRear[6];
-        uniform vec3 uMirrorCenter[6], uMirrorNorm[6];
-        uniform vec4 uMirrorRight[6], uMirrorUp[6];
-        uniform sampler2D uShadow0, uShadow1, uShadow2, uShadow3, uShadow4, uShadow5, uPatternTex, uSurfTex;
+        uniform mat4 uProjVP[16];
+        uniform vec3 uProjPos[16], uProjFwd[16], uProjResK[16];
+        uniform vec4 uProjColor[16], uProjParams[16];
+        uniform vec3 uMirrorCenter[16], uMirrorNorm[16];
+        uniform vec4 uMirrorRight[16], uMirrorUp[16];
+        uniform sampler2DArray uShadowArr;
+        uniform sampler2D uPatternTex, uSurfTex;
 
         float unpackD(vec4 c){ return dot(c, vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0)); }
         float sShadow(int i, vec2 uv){
-          if(i==0) return unpackD(texture(uShadow0,uv)); if(i==1) return unpackD(texture(uShadow1,uv));
-          if(i==2) return unpackD(texture(uShadow2,uv)); if(i==3) return unpackD(texture(uShadow3,uv));
-          if(i==4) return unpackD(texture(uShadow4,uv)); return unpackD(texture(uShadow5,uv));
+          return unpackD(texture(uShadowArr, vec3(uv, float(i))));
         }
         vec3 heatRamp(float t){
           float v=clamp(t,0.0,1.0);
@@ -3213,7 +3218,7 @@
           float totalLux=0.0, maxPxCm=0.0, bestBlurPx=999.0, selBlurPx=-1.0;
           int hitCount=0, shadowCount=0; vec3 accumColor=vec3(0.0);
 
-          for (int i=0; i<6; i++) {
+          for (int i=0; i<16; i++) {
             if (i >= uProjCount) break;
             vec4 clip = uProjVP[i] * vec4(vPos, 1.0);
             if (clip.w <= 0.05) continue;
@@ -3235,7 +3240,7 @@
             }
 
             vec3 toP = uProjPos[i]-vPos; float dRay = length(toP), rawNdotl = dot(N, toP/max(dRay,0.001));
-            bool isRear = uProjRear[i] > 0.5;
+            bool isRear = uProjColor[i].a > 0.5;
             float ndotl = isRear ? abs(rawNdotl) : rawNdotl;
             if (ndotl <= 0.02) continue;
             if (uUseShadows == 1) {
@@ -3251,7 +3256,7 @@
             float blurPx = dofK * abs(dAxis-focD) / max(0.05, dAxis*focD);
             bestBlurPx = min(bestBlurPx, blurPx); if (i==uSelectedIdx) selBlurPx = blurPx;
 
-            vec3 pCol = uProjColor[i];
+            vec3 pCol = uProjColor[i].rgb;
             if (uMode==0) {
               float bd=(uv.x<0.015||uv.x>0.985||uv.y<0.018||uv.y>0.982)?1.0:0.0; vec2 cg=abs(fract(uv*vec2(8.0,5.0)-0.5)-0.5);
               accumColor += pCol*(0.48+0.52*bd+((cg.x>0.47||cg.y>0.47)?0.25:0.0))*clamp(ndotl*1.15,0.35,1.0);
@@ -3956,13 +3961,22 @@
         gl = $('gl-canvas').getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
         if (!gl) return false;
         progShadow = mkProg(SHADOW_VS, SHADOW_FS); progMain = mkProg(MAIN_VS, MAIN_FS); progLine = mkProg(LINE_VS, LINE_FS); progSolid = mkProg(SOLID_VS, SOLID_FS);
+        shadowTexArray = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, shadowTexArray);
+        gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, SHADOW_RES, SHADOW_RES, MAX_PROJ, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const sharedShadowRB = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, sharedShadowRB);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW_RES, SHADOW_RES);
         for (let i=0; i<MAX_PROJ; i++) {
-          const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,SHADOW_RES,SHADOW_RES,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
-          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-          const rb=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,rb); gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,SHADOW_RES,SHADOW_RES);
-          const fbo=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
-          shadowFBOs.push(fbo); shadowTexs.push(tex);
+          const fbo = gl.createFramebuffer();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, shadowTexArray, 0, i);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, sharedShadowRB);
+          shadowFBOs.push(fbo);
         }
         patternTex = gl.createTexture();
         updatePatternTexture('testcard');
@@ -4753,30 +4767,29 @@
           gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, patternTex);
           gl.uniform1i(gl.getUniformLocation(progMain,'uPatternTex'), 6);
 
-          const vpArr=new Float32Array(MAX_PROJ*16), posArr=new Float32Array(MAX_PROJ*3), fwdArr=new Float32Array(MAX_PROJ*3), colArr=new Float32Array(MAX_PROJ*3), parArr=new Float32Array(MAX_PROJ*4), resKArr=new Float32Array(MAX_PROJ*3), rearArr=new Float32Array(MAX_PROJ);
+          const vpArr=new Float32Array(MAX_PROJ*16), posArr=new Float32Array(MAX_PROJ*3), fwdArr=new Float32Array(MAX_PROJ*3), colArr=new Float32Array(MAX_PROJ*4), parArr=new Float32Array(MAX_PROJ*4), resKArr=new Float32Array(MAX_PROJ*3);
           const mCenterArr=new Float32Array(MAX_PROJ*3), mNormArr=new Float32Array(MAX_PROJ*3), mRightArr=new Float32Array(MAX_PROJ*4), mUpArr=new Float32Array(MAX_PROJ*4);
           for (let i=0; i<count; i++) {
             const s = solvedList[i];
-            vpArr.set(s.vp,i*16); posArr.set(s.pos,i*3); fwdArr.set(s.fwd,i*3); colArr.set(s.colorRGB,i*3);
+            vpArr.set(s.vp,i*16); posArr.set(s.pos,i*3); fwdArr.set(s.fwd,i*3);
+            colArr.set([s.colorRGB[0], s.colorRGB[1], s.colorRGB[2], (s.p.projMode === 'rear') ? 1.0 : 0.0], i*4);
             parArr.set([s.effLumens, s.p.tr, s.aspect, s.p.focusDist], i*4);
             resKArr.set([s.resW, s.resH, s.dof.K], i*3);
-            rearArr[i] = (s.p.projMode === 'rear') ? 1.0 : 0.0;
             if (s.mirrorInfo) {
               const mi = s.mirrorInfo;
               mCenterArr.set(mi.center, i*3); mNormArr.set(mi.norm, i*3);
               mRightArr.set([mi.right[0], mi.right[1], mi.right[2], mi.halfW], i*4);
               mUpArr.set([mi.up[0], mi.up[1], mi.up[2], mi.halfH], i*4);
             }
-            gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D, shadowTexs[i]);
-            gl.uniform1i(gl.getUniformLocation(progMain,`uShadow${i}`), i);
           }
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, shadowTexArray);
+          gl.uniform1i(gl.getUniformLocation(progMain,'uShadowArr'), 0);
           gl.uniformMatrix4fv(gl.getUniformLocation(progMain,'uProjVP[0]'), false, vpArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uProjPos[0]'), posArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uProjFwd[0]'), fwdArr);
-          gl.uniform3fv(gl.getUniformLocation(progMain,'uProjColor[0]'), colArr);
+          gl.uniform4fv(gl.getUniformLocation(progMain,'uProjColor[0]'), colArr);
           gl.uniform4fv(gl.getUniformLocation(progMain,'uProjParams[0]'), parArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uProjResK[0]'), resKArr);
-          gl.uniform1fv(gl.getUniformLocation(progMain,'uProjRear[0]'), rearArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uMirrorCenter[0]'), mCenterArr);
           gl.uniform3fv(gl.getUniformLocation(progMain,'uMirrorNorm[0]'), mNormArr);
           gl.uniform4fv(gl.getUniformLocation(progMain,'uMirrorRight[0]'), mRightArr);
