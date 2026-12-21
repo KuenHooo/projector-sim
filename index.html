@@ -4531,7 +4531,7 @@
       }
 
       function raycastAll(orig, dir, maxT = 100, includeSpecial = false, blockByMirrors = false, ignoreUid = null, ignoreProjUid = null) {
-        let bestT = maxT, bestN = null, bestTag = null;
+        let bestT = maxT, bestN = null, bestTag = null, bestTri = null;
         const ox = orig[0], oy = orig[1], oz = orig[2];
         const dx = dir[0], dy = dir[1], dz = dir[2];
         const test = (tris, skipUid) => {
@@ -4552,7 +4552,7 @@
             const v = invD * (dx * qx + dy * qy + dz * qz);
             if (v < 0 || u + v > 1) continue;
             const t = invD * (e2x * qx + e2y * qy + e2z * qz);
-            if (t > 0.02 && t < bestT) { bestT = t; bestN = tri[3]; bestTag = tag; }
+            if (t > 0.02 && t < bestT) { bestT = t; bestN = tri[3]; bestTag = tag; bestTri = tri; }
           }
         };
         test(state.combinedMesh.tris, ignoreUid);
@@ -4561,7 +4561,7 @@
         if (includeSpecial && state.specialMesh) test(state.specialMesh.tris, ignoreUid);
         else if (blockByMirrors && state.mirrorOccMesh && state.mirrorOccMesh.tris.length) test(state.mirrorOccMesh.tris, ignoreUid);
         for (let i = 0; i < state.lastLedMeshes.length; i++) test(state.lastLedMeshes[i].tris, ignoreUid);
-        return bestN ? { t: bestT, pos: [ox + dx * bestT, oy + dy * bestT, oz + dz * bestT], norm: bestN, tag: bestTag } : null;
+        return bestN ? { t: bestT, pos: [ox + dx * bestT, oy + dy * bestT, oz + dz * bestT], norm: bestN, tag: bestTag, tri: bestTri } : null;
       }
 
       function evalPoint(pt, norm, solvedList, checkShadow = true) {
@@ -5319,6 +5319,67 @@
               drawLinearRuler(c1, c2, tfDir([1, 0, 0]), W, '↔');
               drawLinearRuler(c0, c1, tfDir([0, -1, 0]), D, '↔');
             }
+          } else if (state.measureMode && (sf.kind === 'box' || sf.kind === 'stage')) {
+            const x0 = sf.kind === 'stage' ? 0 : -D * 0.5, x1 = sf.kind === 'stage' ? D : D * 0.5;
+            const b0 = tf([x0,-hw,0]), b1 = tf([x1,-hw,0]), b2 = tf([x1,hw,0]), b3 = tf([x0,hw,0]);
+            const t0 = tf([x0,-hw,H]), t1 = tf([x1,-hw,H]), t2 = tf([x1,hw,H]), t3 = tf([x0,hw,H]);
+            addSnapQuad(b0, b1, b2, b3, 'model-vert', '模型角', 'model-edge', '模型邊', '模型中點');
+            addSnapQuad(t0, t1, t2, t3, 'model-vert', '模型角', 'model-edge', '模型邊', '模型中點');
+            [[b0,t0],[b1,t1],[b2,t2],[b3,t3]].forEach(([a,b]) => {
+              snapEdges.push({ a, b, kind: 'model-edge', label: '模型邊' });
+              snapPts.push({ pos: [(a[0]+b[0])*0.5,(a[1]+b[1])*0.5,(a[2]+b[2])*0.5], kind: 'mid', label: '模型中點' });
+            });
+          } else if (state.measureMode && sf.kind === 'obj' && sf.rawObj && sf.rawObj.trisNorm) {
+            if (!sf.rawObj._snap) {
+              // Build deduplicated vertices & sharp/boundary edges once per imported 3D model
+              const vMap = new Map(), eMap = new Map(), verts = [];
+              const vKey = (p) => `${Math.round(p[0]*200)}_${Math.round(p[1]*200)}_${Math.round(p[2]*200)}`;
+              const getVi = (p) => {
+                const k = vKey(p);
+                let idx = vMap.get(k);
+                if (idx === undefined) { idx = verts.length; vMap.set(k, idx); verts.push(p); }
+                return idx;
+              };
+              const tris = sf.rawObj.trisNorm;
+              const step = tris.length > 4000 ? Math.ceil(tris.length / 4000) : 1;
+              for (let i = 0; i < tris.length; i += step) {
+                const [a, b, c] = tris[i];
+                const n = v3.norm(v3.cross(v3.sub(b, a), v3.sub(c, a)));
+                const ia = getVi(a), ib = getVi(b), ic = getVi(c);
+                const pairs = [[ia, ib], [ib, ic], [ic, ia]];
+                for (const [u, v] of pairs) {
+                  if (u === v) continue;
+                  const ek = u < v ? `${u}_${v}` : `${v}_${u}`;
+                  const ex = eMap.get(ek);
+                  if (!ex) eMap.set(ek, { u, v, n, count: 1, sharp: true });
+                  else {
+                    ex.count++;
+                    // Mark edge sharp if dihedral angle > 20° (cos < 0.94); hide coplanar internal diagonals!
+                    ex.sharp = Math.abs(v3.dot(ex.n, n)) < 0.94;
+                  }
+                }
+              }
+              const featureEdges = [];
+              for (const ed of eMap.values()) {
+                if (ed.count === 1 || ed.sharp) {
+                  featureEdges.push([verts[ed.u], verts[ed.v]]);
+                  if (featureEdges.length >= 600) break;
+                }
+              }
+              const featVerts = verts.length <= 800 ? verts : verts.filter((_, idx) => idx % Math.ceil(verts.length / 800) === 0);
+              sf.rawObj._snap = { verts: featVerts, edges: featureEdges };
+            }
+            const sc = sf.scale || 1.0, sn = sf.rawObj._snap;
+            for (let i = 0; i < sn.verts.length; i++) {
+              snapPts.push({ pos: tf(v3.scale(sn.verts[i], sc)), kind: 'model-vert', label: '3D頂點' });
+            }
+            for (let i = 0; i < sn.edges.length; i++) {
+              const a = tf(v3.scale(sn.edges[i][0], sc)), b = tf(v3.scale(sn.edges[i][1], sc));
+              snapEdges.push({ a, b, kind: 'model-edge', label: '3D邊線' });
+              if (sn.edges.length <= 250) {
+                snapPts.push({ pos: [(a[0]+b[0])*0.5,(a[1]+b[1])*0.5,(a[2]+b[2])*0.5], kind: 'mid', label: '3D邊中點' });
+              }
+            }
           }
         });
 
@@ -5505,7 +5566,7 @@
             if (sp) {
               const sk = state.measurePreview.snapKind;
               hctx.save();
-              if (sk === 'proj-corner' || sk === 'wall-corner' || sk === 'led-corner' || sk === 'tape-end') {
+              if (sk === 'proj-corner' || sk === 'wall-corner' || sk === 'led-corner' || sk === 'tape-end' || sk === 'model-vert') {
                 // Vivid green CAD Diamond snap indicator
                 hctx.fillStyle = 'rgba(34,197,94,0.28)'; hctx.strokeStyle = '#22c55e'; hctx.lineWidth = 2;
                 hctx.beginPath(); hctx.moveTo(sp.x, sp.y - 7); hctx.lineTo(sp.x + 7, sp.y); hctx.lineTo(sp.x, sp.y + 7); hctx.lineTo(sp.x - 7, sp.y); hctx.closePath(); hctx.fill(); hctx.stroke();
@@ -5515,7 +5576,7 @@
                 hctx.fillStyle = 'rgba(6,182,212,0.28)'; hctx.strokeStyle = '#06b6d4'; hctx.lineWidth = 2;
                 hctx.beginPath(); hctx.moveTo(sp.x, sp.y - 7); hctx.lineTo(sp.x + 6.5, sp.y + 5.5); hctx.lineTo(sp.x - 6.5, sp.y + 5.5); hctx.closePath(); hctx.fill(); hctx.stroke();
                 drawDimPill({ x: sp.x + 26, y: sp.y - 12 }, state.measurePreview.snapLabel || '中點', null, '#06b6d4', 'rgba(15,23,42,0.90)', '#22d3ee');
-              } else if (sk === 'proj-edge' || sk === 'wall-edge' || sk === 'led-edge') {
+              } else if (sk === 'proj-edge' || sk === 'wall-edge' || sk === 'led-edge' || sk === 'model-edge') {
                 // Sky-blue CAD Edge snap ring
                 hctx.strokeStyle = '#0f172a'; hctx.lineWidth = 3.2;
                 hctx.beginPath(); hctx.arc(sp.x, sp.y, 5.5, 0, Math.PI * 2); hctx.stroke();
@@ -6708,11 +6769,11 @@
             if (gPt) pos = [gPt[0], gPt[1], 0.014];
           }
 
-          // 1. Magnetic CAD Snap: Corners / Endpoints -> Midpoints -> Projection & Wall Edges
+          // 1. Magnetic CAD Snap: Corners / Endpoints / 3D Model Vertices -> Midpoints -> Projection, Wall & 3D Model Edges
           if (state.measureSnap && state.snapCache) {
             let bestPt = null, bestScore = Infinity;
-            for (const sp of state.snapCache.pts) {
-              const sc = toScrM(sp.pos); if (!sc) continue;
+            const testSnapPt = (sp) => {
+              const sc = toScrM(sp.pos); if (!sc) return;
               const d = Math.hypot(mx - sc.x, my - sc.y);
               const isMid = sp.kind === 'mid';
               const rad = isMid ? 12 : 16;
@@ -6721,6 +6782,16 @@
                 const score = d + prio;
                 if (score < bestScore) { bestScore = score; bestPt = sp; }
               }
+            };
+            for (const sp of state.snapCache.pts) testSnapPt(sp);
+            if (hit && hit.tri) {
+              const [ta, tb, tc] = hit.tri;
+              testSnapPt({ pos: ta, kind: 'model-vert', label: '3D頂點' });
+              testSnapPt({ pos: tb, kind: 'model-vert', label: '3D頂點' });
+              testSnapPt({ pos: tc, kind: 'model-vert', label: '3D頂點' });
+              testSnapPt({ pos: [(ta[0]+tb[0])*0.5,(ta[1]+tb[1])*0.5,(ta[2]+tb[2])*0.5], kind: 'mid', label: '3D邊中點' });
+              testSnapPt({ pos: [(tb[0]+tc[0])*0.5,(tb[1]+tc[1])*0.5,(tb[2]+tc[2])*0.5], kind: 'mid', label: '3D邊中點' });
+              testSnapPt({ pos: [(tc[0]+ta[0])*0.5,(tc[1]+ta[1])*0.5,(tc[2]+ta[2])*0.5], kind: 'mid', label: '3D邊中點' });
             }
             if (bestPt) {
               pos = [...bestPt.pos];
@@ -6728,9 +6799,9 @@
               snapLabel = bestPt.label;
             } else {
               let bestEdge = null, bestEd = Infinity;
-              for (const ed of state.snapCache.edges) {
+              const testSnapEdge = (ed) => {
                 const sa = toScrM(ed.a), sb = toScrM(ed.b);
-                if (!sa || !sb) continue;
+                if (!sa || !sb) return;
                 const d = distSeg(mx, my, sa.x, sa.y, sb.x, sb.y);
                 const rad = ed.kind === 'proj-edge' ? 11 : 9;
                 const prio = ed.kind === 'proj-edge' ? 0 : 2;
@@ -6738,6 +6809,13 @@
                   bestEd = d + prio;
                   bestEdge = ed;
                 }
+              };
+              for (const ed of state.snapCache.edges) testSnapEdge(ed);
+              if (hit && hit.tri) {
+                const [ta, tb, tc] = hit.tri;
+                testSnapEdge({ a: ta, b: tb, kind: 'model-edge', label: '3D邊線' });
+                testSnapEdge({ a: tb, b: tc, kind: 'model-edge', label: '3D邊線' });
+                testSnapEdge({ a: tc, b: ta, kind: 'model-edge', label: '3D邊線' });
               }
               if (bestEdge) {
                 pos = closestPtOnSegToRay(ray, bestEdge.a, bestEdge.b);
