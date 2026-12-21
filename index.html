@@ -4413,7 +4413,8 @@
         if (canvas.width!==pixW || canvas.height!==pixH) { canvas.width=pixW; canvas.height=pixH; hud.width=pixW; hud.height=pixH; }
         const count = Math.min(MAX_PROJ, solvedList.length);
 
-        if (state.showShadows && count > 0 && (stageVertCount > 0 || propVertCount > 0 || mirrorOccVertCount > 0 || projBodySlices.length > 0 || ledMeshes.length > 0)) {
+        if (state.showShadows && state.shadowDirty !== false && count > 0 && (stageVertCount > 0 || propVertCount > 0 || mirrorOccVertCount > 0 || projBodySlices.length > 0 || ledMeshes.length > 0)) {
+          state.shadowDirty = false;
           gl.useProgram(progShadow); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0,0,SHADOW_RES,SHADOW_RES);
           const uVP = gl.getUniformLocation(progShadow,'uVP');
           const uHasClip = gl.getUniformLocation(progShadow,'uHasClip');
@@ -6091,6 +6092,7 @@
       }
 
       function updateScene(recompute = true) {
+        state.shadowDirty = true;
         let hungSurfMoved = false;
         state.surfaces.forEach(sf => { if (sf.trussUid && syncSurfaceToTruss(sf)) hungSurfMoved = true; });
         if (hungSurfMoved) rebuildCombinedMesh();
@@ -7356,7 +7358,7 @@
             ctx.clearRect(0, 0, outW, outH);
             ctx.drawImage(glC, 0, 0, outW, outH);
             ctx.drawImage(hudC, 0, 0, outW, outH);
-            shots.push({ id: vw.id, title: vw.title, dataUrl: off.toDataURL('image/png') });
+            shots.push({ id: vw.id, title: vw.title, dataUrl: off.toDataURL('image/jpeg', 0.90) });
           });
         } finally {
           state.cam = savedCam;
@@ -7386,10 +7388,13 @@
           const botZ = Math.max(0, bCtr[2] - (s.spec ? s.spec.halfZ : 0.13));
           const lensZ = Math.max(0, s.pos[2]);
           const trObj = p.trussUid ? state.trusses.find(t => t.uid === p.trussUid) : null;
-          const hm = trObj ? ({ inv: '反吊', upright: '正吊', top: '桁架頂', floor: '直吊打地' }[getTrussHangMode(p)] || '吊掛') : (p.mount === 'ceiling' ? '倒吊' : '正放');
-          const rotInfo = isRotatableLens(l) ? ` · 扭鏡 伸${p.lensArmDeg ?? 90}°/頭${p.lensHeadDeg ?? 0}°` : '';
+          const hm = trObj ? ({ inv: '反吊', upright: '正吊', top: '桁架頂', floor: '直吊打地' }[getTrussHangMode(p)] || '吊掛') : (p.mount === 'ceiling' ? 'Ceiling 吊裝' : 'Floor 正放');
+          const pmTag = p.projMode === 'rear' ? 'Rear 背投' : 'Front 正投';
+          const rotInfo = isRotatableLens(l)
+            ? ` · 扭鏡 伸${p.lensArmDeg ?? 90}°/頭${p.lensHeadDeg ?? 0}°`
+            : (isLShapeLens(l) ? ` · L型鏡 ${Math.round((((p.lShapeDeg ?? (p.mount === 'ceiling' ? 180 : 0)) % 360) + 360) % 360)}°` : '');
           return {
-            name: p.name, brandModel: `${m.brand} ${m.model}`, res: `${s.resW}×${s.resH}`,
+            name: p.name, brandModel: `${m.brand} ${m.model} (${pmTag})`, res: `${s.resW}×${s.resH}`,
             dimMm: `${dim.wMm}×${dim.hMm}×${dim.dMm} mm`,
             lens: `${l.id} (Zoom ${p.tr.toFixed(2)}:1 · f/${s.fNum.toFixed(1)})${rotInfo}`,
             shift: `V ${p.vShiftPct >= 0 ? '+' : ''}${p.vShiftPct}% / H ${p.hShiftPct >= 0 ? '+' : ''}${p.hShiftPct}%`,
@@ -8199,7 +8204,8 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       // Library Custom Tab & Parser
       $('ltab-browse').addEventListener('click', () => { $('lib-pane-browse').classList.remove('hidden'); $('lib-pane-custom').classList.add('hidden'); $('ltab-browse').style.borderBottomColor='var(--primary)'; $('ltab-custom').style.borderBottomColor='transparent'; });
       $('ltab-custom').addEventListener('click', () => { $('lib-pane-browse').classList.add('hidden'); $('lib-pane-custom').classList.remove('hidden'); $('ltab-custom').style.borderBottomColor='var(--primary)'; $('ltab-browse').style.borderBottomColor='transparent'; });
-      ['lib-search','lib-filter-lumens','lib-filter-res','lib-filter-lens'].forEach(id => { if($(id)) { $(id).addEventListener('input', renderProjLib); $(id).addEventListener('change', renderProjLib); } });
+      if ($('lib-search')) $('lib-search').addEventListener('input', renderProjLib);
+      ['lib-filter-lumens','lib-filter-res','lib-filter-lens'].forEach(id => { if($(id)) $(id).addEventListener('change', renderProjLib); });
       if ($('lib-filter-brand')) $('lib-filter-brand').addEventListener('change', e => { state.libBrand = e.target.value === 'all' ? '__all__' : e.target.value; if ($('lib-cards')) $('lib-cards').scrollTop = 0; renderProjLib(); });
       if ($('btn-lib-back-brands')) $('btn-lib-back-brands').addEventListener('click', resetProjLibToBrands);
       if ($('lib-step-1')) $('lib-step-1').addEventListener('click', resetProjLibToBrands);
