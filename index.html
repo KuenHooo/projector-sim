@@ -1323,9 +1323,9 @@
           <input id="inp-surf-img-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
         </label>
         <label class="rounded-xl bg-[var(--background)] border border-dashed border-[var(--primary)] hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
-          <div class="text-sm font-semibold text-[var(--primary)]">⬆ 匯入自訂 .OBJ 模型</div>
-          <div class="text-[var(--muted-foreground)]">載入 Blender / Rhino / SketchUp 模型</div>
-          <input id="inp-obj-file" type="file" accept=".obj" class="hidden" />
+          <div class="text-sm font-semibold text-[var(--primary)]">匯入 3D 模型 (.OBJ / .DAE)</div>
+          <div class="text-[var(--muted-foreground)]">載入 SketchUp / Blender / Rhino / C4D 模型（.DAE 自動讀真實米制尺寸）</div>
+          <input id="inp-obj-file" type="file" accept=".obj,.dae" class="hidden" />
         </label>
       </div>
     </div>
@@ -2317,6 +2317,278 @@
         const sc = 5.0 / (Math.max(maxX-minX,maxY-minY,maxZ-minZ)||1), cx=(minX+maxX)/2, cz=(minZ+maxZ)/2;
         const nV = (v) => [(v[2]-cz)*sc, (v[0]-cx)*sc, (v[1]-minY)*sc];
         return { name: filename.replace(/\.obj$/i,''), trisNorm: trisRaw.map(([a,b,c]) => [nV(a), nV(b), nV(c)]) };
+      }
+
+      function parseDAERaw(text, filename) {
+        let doc;
+        try {
+          doc = new DOMParser().parseFromString(text, 'application/xml');
+        } catch (_) { return null; }
+        if (!doc || doc.getElementsByTagName('parsererror').length) return null;
+
+        const byLocal = (el, tag) => Array.from(el.children || []).filter(c => c.localName === tag);
+        const allByLocal = (root, tag) => Array.from(root.getElementsByTagName('*')).filter(el => el.localName === tag);
+        const parseNums = (str) => {
+          const s = (str || '').trim();
+          if (!s) return [];
+          const parts = s.split(/\s+/), out = new Float64Array(parts.length);
+          let n = 0;
+          for (let i = 0; i < parts.length; i++) {
+            const v = +parts[i];
+            if (!isNaN(v)) out[n++] = v;
+          }
+          return n === out.length ? out : out.subarray(0, n);
+        };
+
+        // 1. Asset metadata: unit (meters) & up_axis (Z_UP / Y_UP / X_UP)
+        let unitMeter = 1.0, upAxis = 'Y_UP';
+        const unitEls = allByLocal(doc, 'unit');
+        if (unitEls.length) {
+          const m = parseFloat(unitEls[0].getAttribute('meter'));
+          if (m > 0 && isFinite(m)) unitMeter = m;
+        }
+        const upEls = allByLocal(doc, 'up_axis');
+        if (upEls.length && upEls[0].textContent) upAxis = upEls[0].textContent.trim().toUpperCase();
+
+        // Row-major 4x4 matrix helpers (COLLADA <matrix> is natively row-major)
+        const mId = () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+        const mMul = (A, B) => {
+          const O = new Array(16);
+          for (let r = 0; r < 4; r++) {
+            const r4 = r * 4;
+            for (let c = 0; c < 4; c++) {
+              O[r4 + c] = A[r4]*B[c] + A[r4+1]*B[4+c] + A[r4+2]*B[8+c] + A[r4+3]*B[12+c];
+            }
+          }
+          return O;
+        };
+        const mTrans = (x, y, z) => [1,0,0,x, 0,1,0,y, 0,0,1,z, 0,0,0,1];
+        const mScale = (x, y, z) => [x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1];
+        const mRot = (ax, ay, az, deg) => {
+          const l = Math.hypot(ax, ay, az); if (l < 1e-8) return mId();
+          const x = ax/l, y = ay/l, z = az/l, rad = deg * Math.PI / 180;
+          const c = Math.cos(rad), s = Math.sin(rad), t = 1 - c;
+          return [
+            t*x*x+c,   t*x*y-s*z, t*x*z+s*y, 0,
+            t*x*y+s*z, t*y*y+c,   t*y*z-s*x, 0,
+            t*x*z-s*y, t*y*z+s*x, t*z*z+c,   0,
+            0,         0,         0,         1
+          ];
+        };
+        const mDet3 = (M) => (
+          M[0]*(M[5]*M[10] - M[6]*M[9]) -
+          M[1]*(M[4]*M[10] - M[6]*M[8]) +
+          M[2]*(M[4]*M[9]  - M[5]*M[8])
+        );
+        const xformPt = (M, p) => [
+          M[0]*p[0] + M[1]*p[1] + M[2]*p[2] + M[3],
+          M[4]*p[0] + M[5]*p[1] + M[6]*p[2] + M[7],
+          M[8]*p[0] + M[9]*p[1] + M[10]*p[2] + M[11]
+        ];
+
+        // 2. Parse <library_geometries> -> Map(geomId -> Array of [p0, p1, p2])
+        const geomMap = new Map();
+        for (const gEl of allByLocal(doc, 'geometry')) {
+          const gid = gEl.getAttribute('id'); if (!gid) continue;
+          const meshEls = byLocal(gEl, 'mesh'); if (!meshEls.length) continue;
+          const meshEl = meshEls[0];
+
+          const sources = new Map();
+          for (const srcEl of byLocal(meshEl, 'source')) {
+            const sid = srcEl.getAttribute('id'); if (!sid) continue;
+            const fa = byLocal(srcEl, 'float_array')[0];
+            if (!fa) continue;
+            let stride = 3;
+            const acc = allByLocal(srcEl, 'accessor')[0];
+            if (acc) { const st = parseInt(acc.getAttribute('stride'), 10); if (st > 0) stride = st; }
+            sources.set(sid, { data: parseNums(fa.textContent), stride });
+          }
+          const vertMap = new Map();
+          for (const vEl of byLocal(meshEl, 'vertices')) {
+            const vid = vEl.getAttribute('id'); if (!vid) continue;
+            for (const inp of byLocal(vEl, 'input')) {
+              if (inp.getAttribute('semantic') === 'POSITION') {
+                const ref = (inp.getAttribute('source') || '').replace(/^#/, '');
+                if (sources.has(ref)) vertMap.set(vid, sources.get(ref));
+              }
+            }
+          }
+
+          const gTris = [];
+          const primTags = new Set(['triangles', 'polylist', 'polygons']);
+          for (const pr of Array.from(meshEl.children || [])) {
+            if (!primTags.has(pr.localName)) continue;
+            const inputs = byLocal(pr, 'input');
+            let vOff = -1, vSrc = null, maxOff = 0;
+            for (const inp of inputs) {
+              const off = parseInt(inp.getAttribute('offset') || '0', 10) || 0;
+              if (off > maxOff) maxOff = off;
+              const sem = inp.getAttribute('semantic');
+              const ref = (inp.getAttribute('source') || '').replace(/^#/, '');
+              if (sem === 'VERTEX') { vOff = off; vSrc = vertMap.get(ref) || sources.get(ref) || null; }
+              else if (sem === 'POSITION' && !vSrc) { vOff = off; vSrc = sources.get(ref) || null; }
+            }
+            if (vOff < 0 || !vSrc) continue;
+            const stride = maxOff + 1;
+            const vData = vSrc.data, vStr = vSrc.stride || 3;
+            const getV = (idx) => {
+              const o = idx * vStr;
+              if (o < 0 || o + 2 >= vData.length) return null;
+              return [vData[o], vData[o + 1], vData[o + 2]];
+            };
+            const pushPoly = (idxs) => {
+              if (idxs.length < 3) return;
+              const p0 = getV(idxs[0]); if (!p0) return;
+              for (let k = 1; k < idxs.length - 1; k++) {
+                const p1 = getV(idxs[k]), p2 = getV(idxs[k + 1]);
+                if (p1 && p2) gTris.push([p0, p1, p2]);
+              }
+            };
+
+            if (pr.localName === 'triangles') {
+              const pEl = byLocal(pr, 'p')[0]; if (!pEl) continue;
+              const pArr = parseNums(pEl.textContent);
+              const step = stride * 3;
+              for (let i = 0; i + step <= pArr.length; i += step) {
+                const p0 = getV(pArr[i + vOff]);
+                const p1 = getV(pArr[i + stride + vOff]);
+                const p2 = getV(pArr[i + stride * 2 + vOff]);
+                if (p0 && p1 && p2) gTris.push([p0, p1, p2]);
+              }
+            } else if (pr.localName === 'polylist') {
+              const vcEl = byLocal(pr, 'vcount')[0], pEl = byLocal(pr, 'p')[0];
+              if (!vcEl || !pEl) continue;
+              const vc = parseNums(vcEl.textContent), pArr = parseNums(pEl.textContent);
+              let cursor = 0;
+              for (let i = 0; i < vc.length; i++) {
+                const cnt = vc[i] | 0;
+                const poly = [];
+                for (let k = 0; k < cnt; k++) {
+                  const posIdx = cursor + vOff;
+                  if (posIdx < pArr.length) poly.push(pArr[posIdx]);
+                  cursor += stride;
+                }
+                pushPoly(poly);
+              }
+            } else if (pr.localName === 'polygons') {
+              for (const pEl of byLocal(pr, 'p')) {
+                const pArr = parseNums(pEl.textContent);
+                const poly = [];
+                for (let i = 0; i + stride <= pArr.length; i += stride) poly.push(pArr[i + vOff]);
+                pushPoly(poly);
+              }
+            }
+          }
+          if (gTris.length) geomMap.set(gid, gTris);
+        }
+        if (!geomMap.size) return null;
+
+        // 3. Index <library_nodes> for <instance_node> component reuse (SketchUp!)
+        const nodeLib = new Map();
+        for (const ln of allByLocal(doc, 'library_nodes')) {
+          for (const nd of allByLocal(ln, 'node')) {
+            const nid = nd.getAttribute('id');
+            if (nid) nodeLib.set(nid, nd);
+          }
+        }
+
+        // 4. Traverse <visual_scene> hierarchy with accumulated 4x4 transforms
+        const trisWorld = [];
+        const nodeLocalMat = (nd) => {
+          let M = mId();
+          for (const ch of Array.from(nd.children || [])) {
+            const tag = ch.localName;
+            if (tag === 'matrix') {
+              const n = parseNums(ch.textContent);
+              if (n.length >= 16) M = mMul(M, Array.from(n.subarray(0, 16)));
+            } else if (tag === 'translate') {
+              const n = parseNums(ch.textContent);
+              if (n.length >= 3) M = mMul(M, mTrans(n[0], n[1], n[2]));
+            } else if (tag === 'rotate') {
+              const n = parseNums(ch.textContent);
+              if (n.length >= 4) M = mMul(M, mRot(n[0], n[1], n[2], n[3]));
+            } else if (tag === 'scale') {
+              const n = parseNums(ch.textContent);
+              if (n.length >= 3) M = mMul(M, mScale(n[0], n[1], n[2]));
+            }
+          }
+          return M;
+        };
+
+        const visitNode = (nd, parentM, depth = 0) => {
+          if (depth > 32) return;
+          const M = mMul(parentM, nodeLocalMat(nd));
+          const negFlip = mDet3(M) < 0;
+          for (const ch of Array.from(nd.children || [])) {
+            if (ch.localName === 'instance_geometry') {
+              const ref = (ch.getAttribute('url') || '').replace(/^#/, '');
+              const gTris = geomMap.get(ref);
+              if (gTris) {
+                for (let i = 0; i < gTris.length; i++) {
+                  const t = gTris[i];
+                  const a = xformPt(M, t[0]), b = xformPt(M, t[1]), c = xformPt(M, t[2]);
+                  trisWorld.push(negFlip ? [a, c, b] : [a, b, c]);
+                }
+              }
+            } else if (ch.localName === 'instance_node') {
+              const ref = (ch.getAttribute('url') || '').replace(/^#/, '');
+              const refNd = nodeLib.get(ref);
+              if (refNd) visitNode(refNd, M, depth + 1);
+            } else if (ch.localName === 'node') {
+              visitNode(ch, M, depth + 1);
+            }
+          }
+        };
+
+        const vScenes = allByLocal(doc, 'visual_scene');
+        if (vScenes.length) {
+          for (const nd of byLocal(vScenes[0], 'node')) visitNode(nd, mId(), 0);
+        }
+        // Fallback if DAE has geometries without a visual_scene instance
+        if (!trisWorld.length) {
+          for (const gTris of geomMap.values()) {
+            for (let i = 0; i < gTris.length; i++) trisWorld.push(gTris[i]);
+          }
+        }
+        if (!trisWorld.length) return null;
+
+        // 5. Convert up_axis + unitMeter into simulator Z-up coordinates (right-handed, preserving winding)
+        const toSim = (v) => {
+          const x = v[0] * unitMeter, y = v[1] * unitMeter, z = v[2] * unitMeter;
+          if (upAxis === 'Z_UP') return [-y, x, z];
+          if (upAxis === 'X_UP') return [z, -y, x];
+          return [z, x, y]; // Y_UP
+        };
+
+        let minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9, minZ=1e9, maxZ=-1e9;
+        const simTris = trisWorld.map(([a, b, c]) => {
+          const sa = toSim(a), sb = toSim(b), sc = toSim(c);
+          for (const p of [sa, sb, sc]) {
+            if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+            if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+            if (p[2] < minZ) minZ = p[2]; if (p[2] > maxZ) maxZ = p[2];
+          }
+          return [sa, sb, sc];
+        });
+
+        const spanX = maxX - minX, spanY = maxY - minY, spanZ = maxZ - minZ;
+        const maxSpan = Math.max(spanX, spanY, spanZ) || 1;
+        // Preserve exact real-world meter scale unless model has absurd/missing units (<0.05m or >300m)
+        const autoFit = (maxSpan < 0.05 || maxSpan > 300);
+        const sc = autoFit ? (5.0 / maxSpan) : 1.0;
+        const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5;
+        const normPt = (p) => [(p[0] - cx) * sc, (p[1] - cy) * sc, (p[2] - minZ) * sc];
+        const trisNorm = simTris.map(([a, b, c]) => [normPt(a), normPt(b), normPt(c)]);
+        return {
+          name: filename.replace(/\.dae$/i, ''),
+          format: 'dae',
+          w: Number(Math.max(0.1, spanY * sc).toFixed(2)),
+          h: Number(Math.max(0.1, spanZ * sc).toFixed(2)),
+          d: Number(Math.max(0.1, spanX * sc).toFixed(2)),
+          unitMeter, upAxis, autoFit,
+          triCount: trisNorm.length,
+          trisNorm
+        };
       }
 
       function buildLedQuadMesh(led) {
@@ -7018,14 +7290,23 @@
       document.querySelectorAll('.surf-pick').forEach(btn => btn.addEventListener('click', () => addSurfaceKind(btn.dataset.skind)));
 
       $('inp-obj-file').addEventListener('change', e => {
-        const f=e.target.files[0]; if(!f) return;
-        const fr=new FileReader(); fr.onload=()=>{
-          const raw=parseOBJRaw(fr.result,f.name); if(!raw){showToast('OBJ 解析失敗');return;}
-          const sf = makeSurface('obj', { name: raw.name, rawObj: raw });
-          state.surfaces.push(sf); state.selectedType='surface'; state.selectedUid=sf.uid;
+        const f = e.target.files[0]; if (!f) return;
+        const isDae = /\.dae$/i.test(f.name);
+        const fr = new FileReader(); fr.onload = () => {
+          const raw = isDae ? parseDAERaw(fr.result, f.name) : parseOBJRaw(fr.result, f.name);
+          if (!raw) { showToast(isDae ? 'DAE (COLLADA) 解析失敗：請確認檔案包含有效網格幾何' : 'OBJ 解析失敗'); return; }
+          const ov = { name: raw.name, rawObj: raw };
+          if (raw.w && raw.h && raw.d) { ov.w = raw.w; ov.h = raw.h; ov.d = raw.d; }
+          const sf = makeSurface('obj', ov);
+          state.surfaces.push(sf); state.selectedType = 'surface'; state.selectedUid = sf.uid;
           closeSurfaceModal(); rebuildCombinedMesh(); updateScene(true); pushHistory();
-          showToast(`已匯入 OBJ 模型：${sf.name}`);
-        }; fr.readAsText(f); e.target.value='';
+          if (isDae) {
+            const scTag = raw.autoFit ? '已自動縮放至 5m' : `原比例 1:1 (${raw.w}×${raw.h}×${raw.d}m)`;
+            showToast(`已匯入 DAE 模型：${sf.name} · ${raw.triCount.toLocaleString()} 面 · ${scTag}`);
+          } else {
+            showToast(`已匯入 OBJ 模型：${sf.name}`);
+          }
+        }; fr.readAsText(f); e.target.value = '';
       });
 
       const trussDraft = { profile: 'box300', finish: 'silver', diamond: false };
