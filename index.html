@@ -178,6 +178,7 @@
         <span class="w-px h-3 bg-[var(--border)] mx-0.5"></span>
         <button id="btn-open-report" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)]" title="匯出投影規劃報告">報告</button>
         <button id="btn-export-csv" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)]" title="匯出設備清單 CSV">CSV</button>
+        <button id="btn-export-dae" class="px-1.5 py-0.5 rounded hover:bg-[var(--secondary)] font-medium text-[var(--primary)]" title="匯出整個 3D 環境成 COLLADA (.dae)">DAE</button>
       </div>
       <div class="inline-flex rounded-md bg-[var(--background)] border border-[var(--border)] p-0.5 text-[11.5px]">
         <button id="unit-metric" class="btn-active px-1.5 py-0.5 rounded font-medium" data-active="true">m</button>
@@ -3581,9 +3582,19 @@
         return rem > 0.05 ? `${seg2}×2m + ${rem}m 節` : `${seg2}×2m 節`;
       }
 
-      function buildRiggingSolid(solvedList, stats) {
+      function buildRiggingSolid(solvedList, stats, collectGroups = false) {
         const pos = [], norm = [], col = [];
         const pickBoxes = [];
+        const groups = collectGroups ? [] : null;
+        let curGrp = null;
+        const beginGroup = (id, name) => {
+          if (!collectGroups) return;
+          curGrp = { id, name, start: pos.length / 3, count: 0 };
+          groups.push(curGrp);
+        };
+        const endGroup = () => {
+          if (curGrp) { curGrp.count = pos.length / 3 - curGrp.start; curGrp = null; }
+        };
         const pushTri = (a, b, c, na, nb, nc, rgba) => {
           pos.push(...a, ...b, ...c);
           norm.push(...na, ...nb, ...nc);
@@ -3630,8 +3641,9 @@
         };
 
         state.trusses.filter(t => t.visible).forEach(tr => {
+          beginGroup(`truss_${tr.uid}`, tr.name || `Truss_${tr.uid}`);
           const pf = getTrussProfile(tr.profile);
-          const isSel = state.selectedType === 'truss' && state.selectedUid === tr.uid;
+          const isSel = !collectGroups && state.selectedType === 'truss' && state.selectedUid === tr.uid;
           const load = stats.trussLoads.get(tr.uid) || 0;
           const over = load > tr.swlKg;
           const isBlack = tr.finish === 'black';
@@ -3979,6 +3991,7 @@
             const pickHalfX = isDiam ? pf.sizeM * 0.8 : pf.sizeM * 0.6;
             pickBoxes.push({ uid: tr.uid, tr, minL: [-pickHalfX, -hs - pf.sizeM*0.5, tr.z - 0.05], maxL: [pickHalfX, hs + pf.sizeM*0.5, tr.z + beamTopH + 0.08] });
           }
+          endGroup();
         });
 
         // 3D Projector Truss Clamps, Drop Pipes, Upright Cradle Frames & Top Risers
@@ -3986,6 +3999,7 @@
           if (s.isMirrorBounce || !s.p.trussUid) return;
           const tr = state.trusses.find(t => t.uid === s.p.trussUid);
           if (!tr || !tr.visible) return;
+          beginGroup(`clamp_proj_${s.p.uid}`, `${s.p.name}_Clamp`);
           const pf = getTrussProfile(tr.profile);
           const isDiam = pf.chords === 4 && !!tr.diamond;
           const yR = (tr.yawDeg || 0) * Math.PI / 180, cs = Math.cos(yR), sn = Math.sin(yR);
@@ -4090,6 +4104,7 @@
               addBox(pTf, 0, 0, plateZ, Math.max(0.20, spec.dim.d * 0.45), Math.max(0.20, spec.dim.w * 0.48), 0.03, couplerCol);
             }
           }
+          endGroup();
         });
 
         // 3D Projection Screen / Surface Truss Clamps & Suspension Cables
@@ -4097,6 +4112,7 @@
           if (!sf.visible || !sf.trussUid) return;
           const tr = state.trusses.find(t => t.uid === sf.trussUid);
           if (!tr || !tr.visible) return;
+          beginGroup(`clamp_surf_${sf.uid}`, `${sf.name}_Clamp`);
           const pf = getTrussProfile(tr.profile);
           const isDiam = pf.chords === 4 && !!tr.diamond;
           const yR = (tr.yawDeg || 0) * Math.PI / 180, cs = Math.cos(yR), sn = Math.sin(yR);
@@ -4125,11 +4141,13 @@
           // Top steel header batten along screen top edge
           const hw = (sf.w || 4) * 0.5;
           addTube(tf(0, cy - hw, topEdgeZ + 0.012), tf(0, cy + hw, topEdgeZ + 0.012), 0.018, 6, clampCol, true);
+          endGroup();
         });
 
         // 3D Solid Opaque Projector Chassis + L-Shaped / Folded / Straight Lens Barrels
         solvedList.forEach(s => {
           if (s.isMirrorBounce) return;
+          beginGroup(`proj_${s.p.uid}`, `${s.p.name} (${s.model.model})`);
           const barrelCol = [0.16, 0.18, 0.22, 0.72];
           const ringCol   = [0.95, 0.78, 0.22, 0.94];
           const mirrorCol = [0.35, 0.85, 0.98, 0.96];
@@ -4142,7 +4160,7 @@
             const plBody = rgB
               ? (fx, ry, uz) => v3.add(rgB.bodyCtr, v3.add(v3.scale(rgB.bodyFwd, fx), v3.add(v3.scale(rgB.bodyRight, ry), v3.scale(rgB.bodyUp, uz))))
               : (fx, ry, uz) => v3.add(s.pos, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
-            const isSel = (state.selectedType === 'projector' || state.selectedType === 'target') && state.selectedUid === s.p.uid;
+            const isSel = !collectGroups && (state.selectedType === 'projector' || state.selectedType === 'target') && state.selectedUid === s.p.uid;
             const [cr, cg, cb] = s.colorRGB || [0.22, 0.74, 0.97];
             const bodyCol = isSel
               ? [Math.min(1, cr * 1.06 + 0.08), Math.min(1, cg * 1.06 + 0.08), Math.min(1, cb * 1.06 + 0.08), 0.45]
@@ -4228,14 +4246,16 @@
             }
             addTube(pl(Math.max(0.01, pLen - 0.018)), pl(pLen + 0.006), rB * 0.95, 12, mirrorCol, true);
           }
+          endGroup();
         });
 
-        trussPickBoxes = pickBoxes;
+        if (!collectGroups) trussPickBoxes = pickBoxes;
         return {
           positions: new Float32Array(pos),
           normals: new Float32Array(norm),
           colors: new Float32Array(col),
-          vertCount: pos.length / 3
+          vertCount: pos.length / 3,
+          groups
         };
       }
 
@@ -10259,6 +10279,300 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})); a.download='av_previs_scene.csv'; a.click();
         showToast('已匯出場景 CSV 清單');
       });
+
+      function exportSceneToDAE() {
+        const escXml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const fmtF = (n) => {
+          if (!isFinite(n) || Math.abs(n) < 1e-6) return '0';
+          return Number(n.toFixed(4)).toString();
+        };
+
+        const matMap = new Map();
+        const effectsXml = [];
+        const materialsXml = [];
+        const getMat = (r, g, b, alpha = 1.0, shine = 32) => {
+          const qr = Math.max(0, Math.min(1, Math.round(r * 25) / 25));
+          const qg = Math.max(0, Math.min(1, Math.round(g * 25) / 25));
+          const qb = Math.max(0, Math.min(1, Math.round(b * 25) / 25));
+          const qa = Math.max(0.05, Math.min(1, Math.round(alpha * 20) / 20));
+          const qs = Math.round(shine);
+          const key = `${Math.round(qr*100)}_${Math.round(qg*100)}_${Math.round(qb*100)}_${Math.round(qa*100)}_${qs}`;
+          if (matMap.has(key)) return matMap.get(key);
+          const id = `mat_${key}`;
+          const effId = `eff_${key}`;
+          const spec = qs > 40 ? '0.45 0.45 0.45 1' : '0.18 0.18 0.18 1';
+          const transBlock = qa < 0.99
+            ? `\n          <transparent opaque="A_ONE"><color>1 1 1 1</color></transparent>\n          <transparency><float>${fmtF(qa)}</float></transparency>`
+            : '';
+          effectsXml.push(
+`    <effect id="${effId}">
+      <profile_COMMON>
+        <technique sid="common">
+          <phong>
+            <ambient><color>${fmtF(qr*0.25)} ${fmtF(qg*0.25)} ${fmtF(qb*0.25)} 1</color></ambient>
+            <diffuse><color>${fmtF(qr)} ${fmtF(qg)} ${fmtF(qb)} 1</color></diffuse>
+            <specular><color>${spec}</color></specular>
+            <shininess><float>${qs}</float></shininess>${transBlock}
+          </phong>
+        </technique>
+      </profile_COMMON>
+    </effect>`);
+          materialsXml.push(
+`    <material id="${id}" name="${id}">
+      <instance_effect url="#${effId}"/>
+    </material>`);
+          matMap.set(key, id);
+          return id;
+        };
+
+        const geomsXml = [];
+        const nodesXml = [];
+        let totalTris = 0;
+        let objCount = 0;
+
+        // submeshes: Array<{ matId, pos: number[], norm: number[], uv?: number[] }>
+        const addGeomNode = (idBase, displayName, submeshes) => {
+          const validSubs = submeshes.filter(sm => sm.pos && sm.pos.length >= 9);
+          if (!validSubs.length) return;
+          const gid = `geom_${idBase}`;
+          const nid = `node_${idBase}`;
+          const allPos = [], allNorm = [], allUv = [];
+          const hasUv = validSubs.every(sm => sm.uv && sm.uv.length === (sm.pos.length / 3) * 2);
+          const triBlocks = [];
+          const usedMats = new Set();
+          let vOff = 0;
+          for (const sm of validSubs) {
+            const vCnt = Math.floor(sm.pos.length / 3);
+            const tCnt = Math.floor(vCnt / 3);
+            if (tCnt <= 0) continue;
+            usedMats.add(sm.matId);
+            const pIdx = [];
+            for (let i = 0; i < tCnt * 3; i++) {
+              allPos.push(fmtF(sm.pos[i*3]), fmtF(sm.pos[i*3+1]), fmtF(sm.pos[i*3+2]));
+              allNorm.push(fmtF(sm.norm[i*3]), fmtF(sm.norm[i*3+1]), fmtF(sm.norm[i*3+2]));
+              if (hasUv) allUv.push(fmtF(sm.uv[i*2]), fmtF(sm.uv[i*2+1]));
+              const vi = vOff + i;
+              if (hasUv) pIdx.push(vi, vi, vi);
+              else pIdx.push(vi, vi);
+            }
+            vOff += tCnt * 3;
+            totalTris += tCnt;
+            triBlocks.push(
+`        <triangles material="${sm.matId}" count="${tCnt}">
+          <input semantic="VERTEX" source="#${gid}-verts" offset="0"/>
+          <input semantic="NORMAL" source="#${gid}-norm" offset="1"/>${hasUv ? `\n          <input semantic="TEXCOORD" source="#${gid}-uv" offset="2" set="0"/>` : ''}
+          <p>${pIdx.join(' ')}</p>
+        </triangles>`);
+          }
+          if (!triBlocks.length) return;
+          const vTotal = vOff;
+          const uvSrcXml = hasUv ? `
+        <source id="${gid}-uv">
+          <float_array id="${gid}-uv-arr" count="${vTotal * 2}">${allUv.join(' ')}</float_array>
+          <technique_common><accessor source="#${gid}-uv-arr" count="${vTotal}" stride="2"><param name="S" type="float"/><param name="T" type="float"/></accessor></technique_common>
+        </source>` : '';
+          geomsXml.push(
+`    <geometry id="${gid}" name="${escXml(displayName)}">
+      <mesh>
+        <source id="${gid}-pos">
+          <float_array id="${gid}-pos-arr" count="${vTotal * 3}">${allPos.join(' ')}</float_array>
+          <technique_common><accessor source="#${gid}-pos-arr" count="${vTotal}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common>
+        </source>
+        <source id="${gid}-norm">
+          <float_array id="${gid}-norm-arr" count="${vTotal * 3}">${allNorm.join(' ')}</float_array>
+          <technique_common><accessor source="#${gid}-norm-arr" count="${vTotal}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common>
+        </source>${uvSrcXml}
+        <vertices id="${gid}-verts">
+          <input semantic="POSITION" source="#${gid}-pos"/>
+        </vertices>
+${triBlocks.join('\n')}
+      </mesh>
+    </geometry>`);
+          const matBinds = Array.from(usedMats).map(m =>
+            `              <instance_material symbol="${m}" target="#${m}"/>`
+          ).join('\n');
+          nodesXml.push(
+`      <node id="${nid}" name="${escXml(displayName)}" type="NODE">
+        <instance_geometry url="#${gid}">
+          <bind_material>
+            <technique_common>
+${matBinds}
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>`);
+          objCount++;
+        };
+
+        // 1. Visible 3D Surfaces (Walls, Floors, Stages, Curved Walls, Props, Mirrors, Glass, Imported OBJ/DAE)
+        state.surfaces.filter(s => s.visible).forEach(sf => {
+          const mb = createMeshBuilder();
+          appendSurfaceToBuilder(mb, sf);
+          const built = mb.build();
+          if (!built.positions.length) return;
+          const om = sf.optMode || 'normal';
+          const matId = om === 'mirror' ? getMat(0.68, 0.86, 0.96, 1.0, 90)
+            : om === 'transparent' ? getMat(0.45, 0.85, 0.92, 0.35, 64)
+            : om === 'prop' ? getMat(0.84, 0.62, 0.28, 1.0, 24)
+            : getMat(0.84, 0.86, 0.90, 1.0, 16);
+          addGeomNode(`surf_${sf.uid}`, sf.name || `Surface_${sf.uid}`, [{
+            matId, pos: built.positions, norm: built.normals, uv: built.uvs
+          }]);
+        });
+
+        // 2. Visible LED Walls (Front Screen + 8cm Back Cabinet Box)
+        state.leds.filter(l => l.visible).forEach(led => {
+          const lm = buildLedQuadMesh(led);
+          if (!lm || !lm.corners) return;
+          const [bl, br, tr, tl] = lm.corners;
+          const yR = (led.yawDeg || 0) * Math.PI / 180;
+          const bx = -Math.cos(yR) * 0.08, by = -Math.sin(yR) * 0.08;
+          const off = p => [p[0] + bx, p[1] + by, p[2]];
+          const bl2 = off(bl), br2 = off(br), tr2 = off(tr), tl2 = off(tl);
+          const cabPos = [], cabNorm = [];
+          const pushQ = (a, b, c, d) => {
+            const fn = v3.norm(v3.cross(v3.sub(b, a), v3.sub(c, a)));
+            cabPos.push(...a, ...b, ...c, ...a, ...c, ...d);
+            cabNorm.push(...fn, ...fn, ...fn, ...fn, ...fn, ...fn);
+          };
+          pushQ(br2, bl2, tl2, tr2); // back
+          pushQ(tl, tr, tr2, tl2);   // top
+          pushQ(bl2, br2, br, bl);   // bottom
+          pushQ(bl2, bl, tl, tl2);   // left
+          pushQ(br, br2, tr2, tr);   // right
+          const screenMat = getMat(0.10, 0.14, 0.20, 1.0, 48);
+          const cabMat = getMat(0.18, 0.20, 0.24, 1.0, 24);
+          addGeomNode(`led_${led.uid}`, led.name || `LED_${led.uid}`, [
+            { matId: screenMat, pos: lm.positions, norm: lm.normals },
+            { matId: cabMat, pos: cabPos, norm: cabNorm }
+          ]);
+        });
+
+        // 3. Visible Trusses, Layher, Ground Support, Tables, Clamps & Solid 3D Projectors
+        const solvedList = state.lastSolved || [];
+        const rig = buildRiggingSolid(solvedList, state.stats || { trussLoads: new Map() }, true);
+        if (rig && rig.groups && rig.groups.length) {
+          for (const g of rig.groups) {
+            if (!g.count || g.count < 3) continue;
+            const byMat = new Map();
+            const endV = g.start + g.count;
+            for (let v = g.start; v + 2 < endV; v += 3) {
+              const ci = v * 4;
+              const r = rig.colors[ci], gr = rig.colors[ci+1], b = rig.colors[ci+2], gloss = rig.colors[ci+3];
+              const mId = getMat(r, gr, b, 1.0, gloss > 0.7 ? 64 : 28);
+              let bucket = byMat.get(mId);
+              if (!bucket) { bucket = { matId: mId, pos: [], norm: [] }; byMat.set(mId, bucket); }
+              const pi = v * 3;
+              for (let k = 0; k < 9; k++) {
+                bucket.pos.push(rig.positions[pi + k]);
+                bucket.norm.push(rig.normals[pi + k]);
+              }
+            }
+            addGeomNode(g.id, g.name, Array.from(byMat.values()));
+          }
+        }
+
+        // 4. Visible Projection Light Beams (when 光束 is enabled)
+        if (state.showBeams && solvedList.length) {
+          solvedList.forEach((s, idx) => {
+            const [cr, cg, cb] = s.colorRGB || [0.22, 0.74, 0.97];
+            const bPos = [], bNorm = [];
+            const pushBeamTri = (a, b, c) => {
+              const fn = v3.norm(v3.cross(v3.sub(b, a), v3.sub(c, a)));
+              bPos.push(...a, ...b, ...c);
+              bNorm.push(...fn, ...fn, ...fn);
+            };
+            if (s.isMirrorBounce && s.mirrorInfo) {
+              const mi = s.mirrorInfo;
+              for (let k = 0; k < 4; k++) {
+                pushBeamTri(mi.mirrorCorners[k], mi.bounceEnds[k], mi.bounceEnds[(k+1)%4]);
+              }
+              addGeomNode(`beam_bounce_${s.p.uid}_${idx}`, `Beam_Bounce_${s.p.name}`, [{
+                matId: getMat(cr, cg, cb, 0.24, 12), pos: bPos, norm: bNorm
+              }]);
+            } else {
+              const loop = s.beamLoop || { pts: s.coneCorners, breaks: [] };
+              const pts = loop.pts || [], brks = loop.breaks || [], nPts = pts.length;
+              for (let k = 0; k < nPts; k++) {
+                if (brks[k]) continue;
+                const kn = (k + 1) % nPts;
+                if (pts[k] && pts[kn]) pushBeamTri(s.pos, pts[k], pts[kn]);
+              }
+              addGeomNode(`beam_${s.p.uid}`, `Beam_${s.p.name}`, [{
+                matId: getMat(cr, cg, cb, 0.22, 12), pos: bPos, norm: bNorm
+              }]);
+            }
+          });
+        }
+
+        // 5. Visible Observers (3D Eye Position Markers)
+        state.observers.filter(o => o.visible).forEach(o => {
+          const hs = 0.14;
+          const p = (dx, dy, dz) => [o.x + dx, o.y + dy, o.z + dz];
+          const faces = [
+            [p(-hs,-hs,-hs), p( hs,-hs,-hs), p( hs, hs,-hs), p(-hs, hs,-hs)],
+            [p(-hs,-hs, hs), p(-hs, hs, hs), p( hs, hs, hs), p( hs,-hs, hs)],
+            [p(-hs,-hs,-hs), p(-hs,-hs, hs), p( hs,-hs, hs), p( hs,-hs,-hs)],
+            [p(-hs, hs,-hs), p( hs, hs,-hs), p( hs, hs, hs), p(-hs, hs, hs)],
+            [p(-hs,-hs,-hs), p(-hs, hs,-hs), p(-hs, hs, hs), p(-hs,-hs, hs)],
+            [p( hs,-hs,-hs), p( hs,-hs, hs), p( hs, hs, hs), p( hs, hs,-hs)]
+          ];
+          const oPos = [], oNorm = [];
+          faces.forEach(([a, b, c, d]) => {
+            const fn = v3.norm(v3.cross(v3.sub(b, a), v3.sub(c, a)));
+            oPos.push(...a, ...b, ...c, ...a, ...c, ...d);
+            oNorm.push(...fn, ...fn, ...fn, ...fn, ...fn, ...fn);
+          });
+          addGeomNode(`obs_${o.uid}`, o.name || `Observer_${o.uid}`, [{
+            matId: getMat(0.06, 0.72, 0.50, 1.0, 32), pos: oPos, norm: oNorm
+          }]);
+        });
+
+        if (objCount === 0 || totalTris === 0) {
+          showToast('場景目前沒有可匯出的 3D 物件');
+          return null;
+        }
+
+        const nowIso = new Date().toISOString();
+        const daeXml = `<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <authoring_tool>AV Pre-Vis 3D Projector Simulator</authoring_tool>
+    </contributor>
+    <created>${nowIso}</created>
+    <modified>${nowIso}</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+${effectsXml.join('\n')}
+  </library_effects>
+  <library_materials>
+${materialsXml.join('\n')}
+  </library_materials>
+  <library_geometries>
+${geomsXml.join('\n')}
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="AV_PreVis_Scene">
+${nodesXml.join('\n')}
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene"/>
+  </scene>
+</COLLADA>
+`;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([daeXml], { type: 'model/vnd.collada+xml;charset=utf-8' }));
+        a.download = 'av_previs_scene.dae';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        showToast(`已匯出 COLLADA 3D 環境 (av_previs_scene.dae · ${objCount} 個物件 · ${totalTris.toLocaleString()} 面)`);
+        return { xml: daeXml, objCount, totalTris };
+      }
+      $('btn-export-dae').addEventListener('click', exportSceneToDAE);
 
       // Standalone & Studio Light / Dark Theme Toggle
       const THEME_KEY = 'av_previs_theme_v1';
