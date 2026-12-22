@@ -290,7 +290,6 @@
         <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-md shadow-md text-[11px] z-10">
           <button id="rail-add-menu" class="px-2 py-1.5 rounded-lg flex items-center justify-center font-semibold text-[var(--primary)] hover:bg-[var(--secondary)]" title="快速新增選單 Add Menu (Shift+A)">+ 新增</button>
           <button id="rail-optics-pop" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] font-medium" title="開啟 / 隱藏 投影控制浮動視窗：鏡頭、位移、對準、反射鏡、配色與對焦 (L)">投影控制</button>
-          <button id="rail-floor-snap" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="貼齊地面 Y=0">貼地</button>
           <button id="rail-shortcuts" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="快捷鍵一覽 (?)">快捷鍵</button>
         </div>
 
@@ -9452,7 +9451,6 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       $('btn-del-sel').addEventListener('click', deleteSelected);
       $('btn-frame-sel').addEventListener('click', frameSelected);
       $('rail-add-menu').addEventListener('click', () => openCtxMenu(72, 48, true));
-      $('rail-floor-snap').addEventListener('click', snapSelectedToFloor);
       $('btn-npanel-floor').addEventListener('click', snapSelectedToFloor);
       $('rail-shortcuts').addEventListener('click', () => $('shortcuts-pop').classList.toggle('hidden'));
       $('btn-close-sc').addEventListener('click', () => $('shortcuts-pop').classList.add('hidden'));
