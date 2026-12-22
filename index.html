@@ -246,7 +246,8 @@
           <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示或隱藏 3D 畫面中所有物件（投影機、表面、桁架、LED 牆、觀眾）嘅名稱標籤"><input id="chk-obj-names" type="checkbox" checked class="accent-[var(--primary)]" /><span>物件名稱</span></label>
           <span class="w-px h-3.5 bg-[var(--border)] mx-0.5 hidden md:inline-block"></span>
           <div class="flex items-center gap-1">
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="iso" title="透視 (5)">透視</button>
+            <button id="btn-cam-proj" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium" data-active="false" title="切換透視 (Perspective) / 正交 (Orthographic) 視角 (快捷鍵 P)">透視 Persp</button>
+            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="iso" title="立體斜視 (5)">立體</button>
             <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="front" title="正面 (1)">正視</button>
             <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="side" title="側視 (3)">側視</button>
             <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="top" title="俯視 (7)">俯視</button>
@@ -2144,6 +2145,10 @@
       function m4Frustum(l, r, b, t, n, f) {
         const o = new Float32Array(16), rl=1/(r-l), tb=1/(t-b), fn=1/(n-f);
         o[0]=2*n*rl; o[5]=2*n*tb; o[8]=(r+l)*rl; o[9]=(t+b)*tb; o[10]=(f+n)*fn; o[11]=-1; o[14]=2*f*n*fn; return o;
+      }
+      function m4Ortho(l, r, b, t, n, f) {
+        const o = new Float32Array(16), rl=1/(r-l), tb=1/(t-b), fn=1/(n-f);
+        o[0]=2*rl; o[5]=2*tb; o[10]=2*fn; o[12]=-(r+l)*rl; o[13]=-(t+b)*tb; o[14]=(f+n)*fn; o[15]=1; return o;
       }
       function m4LookAt(eye, tgt, up) {
         const z = v3.norm(v3.sub(eye, tgt)), x = v3.norm(v3.cross(up, z)), y = v3.cross(z, x), o = new Float32Array(16);
@@ -4119,7 +4124,7 @@
         viewCubeGeom: null, viewCubeHover: null,
         selectedType: 'env', selectedUid: 0, multiSel: [], libMode: 'add', libBrand: null, ledLibMode: 'add',
         dockTab: 'scene', dockOpen: true, projSubTab: 'optics', opticsPopOpen: false, opticsPopAuto: false, lastOpticsProjUid: null,
-        cam: { yaw: -0.58, pitch: 0.36, dist: 12.8, target: [1.5, 0, 1.4] },
+        cam: { yaw: -0.58, pitch: 0.36, dist: 12.8, target: [1.5, 0, 1.4], ortho: false },
         camAnim: null,
         lastCamVP: null, lastSolved: [], lastLedMeshes: [], hoverHit: null,
         undoStack: [], redoStack: [],
@@ -4572,7 +4577,7 @@
         }
       }
 
-      function raycastAll(orig, dir, maxT = 100, includeSpecial = false, blockByMirrors = false, ignoreUid = null, ignoreProjUid = null) {
+      function raycastAll(orig, dir, maxT = 250, includeSpecial = false, blockByMirrors = false, ignoreUid = null, ignoreProjUid = null) {
         let bestT = maxT, bestN = null, bestTag = null, bestTri = null;
         const ox = orig[0], oy = orig[1], oz = orig[2];
         const dx = dir[0], dy = dir[1], dz = dir[2];
@@ -4765,7 +4770,11 @@
 
         const { yaw, pitch, dist, target } = state.cam;
         const camPos = [target[0]+dist*Math.cos(pitch)*Math.cos(yaw), target[1]+dist*Math.cos(pitch)*Math.sin(yaw), target[2]+dist*Math.sin(pitch)];
-        const camVP = m4Mul(m4Perspective(45*Math.PI/180, cssW/cssH, 0.15, 140), m4LookAt(camPos, target, [0,0,1]));
+        const asp = cssW / Math.max(1, cssH);
+        const camProj = state.cam.ortho
+          ? (() => { const hh = Math.max(0.25, dist * Math.tan(22.5 * Math.PI / 180)); const hw = hh * asp; return m4Ortho(-hw, hw, -hh, hh, -40, 160); })()
+          : m4Perspective(45 * Math.PI / 180, asp, 0.15, 140);
+        const camVP = m4Mul(camProj, m4LookAt(camPos, target, [0,0,1]));
         state.lastCamVP = camVP;
 
         const de = document.documentElement;
@@ -5687,7 +5696,7 @@
           }
 
           if (gOrig) {
-            const s0 = toScr(gOrig), camD = Math.max(1.2, v3.len(v3.sub(camPos, gOrig))), wLen = camD * 0.048;
+            const s0 = toScr(gOrig), camD = state.cam.ortho ? Math.max(1.2, dist) : Math.max(1.2, v3.len(v3.sub(camPos, gOrig))), wLen = camD * 0.048;
             const selObj = getSelectedItem();
             const isPosLocked = !!(selObj && selObj.locked);
             const showTrans = !isPosLocked && state.gizmoMode === 'translate';
@@ -5698,7 +5707,7 @@
             // 1. Draw Compact Fine 3D Rotate Rings (Only in Rotate mode)
             if (s0 && showRot) {
               const R = wLen * 1.75, SEGS = 56;
-              const viewDir = v3.norm(v3.sub(gOrig, camPos));
+              const viewDir = state.cam.ortho ? v3.norm(v3.sub(target, camPos)) : v3.norm(v3.sub(gOrig, camPos));
               const yawRotAxis = state.selectedType === 'projector' ? [0, 0, -1] : [0, 0, 1];
               const ringsSpec = [{ axis:'yaw', label:'Pan', short:'P', col:'#3b82f6', uVec:[1,0,0], vVec:[0,1,0], rotAxis: yawRotAxis, lpIdx: 0.14 }];
               if (canRotateFull && gSolved && !gSolved.sfAx) {
@@ -5755,7 +5764,7 @@
               const isScale = showScale;
               if (!isScale) {
                 const pScale = wLen * 0.24;
-                const vDirPl = v3.norm(v3.sub(gOrig, camPos));
+                const vDirPl = state.cam.ortho ? v3.norm(v3.sub(target, camPos)) : v3.norm(v3.sub(gOrig, camPos));
                 [
                   { plane:'xy', u:bx, v:by, n:bz, col:'rgba(34,197,94,0.14)',  stroke:'rgba(34,197,94,0.52)' },
                   { plane:'xz', u:bx, v:bz, n:by, col:'rgba(239,68,68,0.14)',  stroke:'rgba(239,68,68,0.52)' },
@@ -6797,7 +6806,7 @@
             return p[3] > 0.05 ? { x: (p[0]*0.5 + 0.5) * rect.width, y: (1 - (p[1]*0.5 + 0.5)) * rect.height } : null;
           };
 
-          const hit = raycastAll(ray.orig, ray.dir, 100, true);
+          const hit = raycastAll(ray.orig, ray.dir, 250, true);
           let pos = null, norm = [0, 0, 1], snapKind = null, snapLabel = null;
           if (hit) {
             norm = hit.norm || [0, 0, 1];
@@ -8642,6 +8651,18 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       function setGizmoMode(gm) { state.gizmoMode=gm; document.querySelectorAll('.gizmo-btn').forEach(b=>b.dataset.active=String(b.dataset.gmode===gm)); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); }
       document.querySelectorAll('.gizmo-btn').forEach(b => b.addEventListener('click', () => setGizmoMode(b.dataset.gmode)));
 
+      function setCamOrtho(isOrtho, silent = false) {
+        state.cam.ortho = !!isOrtho;
+        const btn = $('btn-cam-proj');
+        if (btn) {
+          btn.dataset.active = String(state.cam.ortho);
+          btn.textContent = state.cam.ortho ? '正交 Ortho' : '透視 Persp';
+        }
+        renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
+        if (!silent) showToast(state.cam.ortho ? '已切換至 正交視角 (Orthographic)' : '已切換至 透視視角 (Perspective)');
+      }
+      $('btn-cam-proj').addEventListener('click', () => setCamOrtho(!state.cam.ortho));
+
       function jumpCam(mode) {
         const obs = getPrimaryObsPos(), t = state.cam.target, d = Math.max(8, state.cam.dist);
         if (mode==='iso') animateCamTo({ yaw:-0.58, pitch:0.36, dist:13.0, target:[1.5,0,1.4] });
@@ -8651,7 +8672,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         else if (mode==='side' || mode==='left') animateCamTo({ yaw:-Math.PI/2, pitch:0.03, dist:d, target:t });
         else if (mode==='top')   animateCamTo({ yaw:0, pitch:1.47, dist:Math.max(12, d), target:t });
         else if (mode==='bot')   animateCamTo({ yaw:0, pitch:-0.24, dist:d, target:t });
-        else if (mode==='obs')   animateCamTo({ yaw:0, pitch:0.02, dist:0.6, target:[Math.max(0.6,obs[0]-0.6), obs[1], obs[2]] });
+        else if (mode==='obs') { if (state.cam.ortho) setCamOrtho(false, true); animateCamTo({ yaw:0, pitch:0.02, dist:0.6, target:[Math.max(0.6,obs[0]-0.6), obs[1], obs[2]] }); }
       }
       document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => jumpCam(b.dataset.cam)));
       $('btn-jump-obs').addEventListener('click', () => jumpCam('obs'));
@@ -8687,6 +8708,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         else if (k==='l') openOpticsPop(true);
         else if (k==='m') setMeasureMode(!state.measureMode);
         else if (k==='s' && state.measureMode) toggleMeasureSnap();
+        else if (k==='p') setCamOrtho(!state.cam.ortho);
         else if (k==='x') toggleSpace();
         else if (k==='z') toggleWireframe();
         else if (k==='f') frameSelected();
