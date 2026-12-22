@@ -3691,13 +3691,40 @@
           addTube(tf(0, cy - hw, topEdgeZ + 0.012), tf(0, cy + hw, topEdgeZ + 0.012), 0.018, 6, clampCol, true);
         });
 
-        // 3D Solid L-Shaped Snorkel UST Lenses & Fujifilm 2-Axis Rotatable Folded Lenses!
+        // 3D Solid Opaque Projector Chassis + L-Shaped / Folded / Straight Lens Barrels
         solvedList.forEach(s => {
           if (s.isMirrorBounce) return;
           const barrelCol = [0.16, 0.18, 0.22, 0.72];
           const ringCol   = [0.95, 0.78, 0.22, 0.94];
           const mirrorCol = [0.35, 0.85, 0.98, 0.96];
           const spec = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+          // Solid 6-face shaded projector body (exact match with buildProjBodyOccluders)
+          {
+            const bw = spec.bw, bh = spec.bh, bd = spec.bd;
+            const isRev = isReverseLens(s.lens), zDir = s.p.mount === 'ceiling' ? 1 : -1;
+            const rgB = s.rotLensGeom;
+            const plBody = rgB
+              ? (fx, ry, uz) => v3.add(rgB.bodyCtr, v3.add(v3.scale(rgB.bodyFwd, fx), v3.add(v3.scale(rgB.bodyRight, ry), v3.scale(rgB.bodyUp, uz))))
+              : (fx, ry, uz) => v3.add(s.pos, v3.add(v3.scale(s.fwd, fx), v3.add(v3.scale(s.right, ry), v3.scale(s.up, uz))));
+            const isSel = (state.selectedType === 'projector' || state.selectedType === 'target') && state.selectedUid === s.p.uid;
+            const [cr, cg, cb] = s.colorRGB || [0.22, 0.74, 0.97];
+            const bodyCol = isSel
+              ? [Math.min(1, cr * 1.06 + 0.08), Math.min(1, cg * 1.06 + 0.08), Math.min(1, cb * 1.06 + 0.08), 0.45]
+              : [cr * 0.90, cg * 0.90, cb * 0.90, 0.32];
+            const bezelCol = [0.11, 0.13, 0.17, 0.55];
+            const rearCol  = [0.14, 0.16, 0.20, 0.40];
+            let cx = -bd, cz = 0, frontX = 0, backX = -bd * 2, frontSign = 1;
+            if (rgB) {
+              cx = 0; cz = 0; frontX = bd; backX = -bd; frontSign = 1;
+            } else if (isRev) {
+              cx = 0.04 + bd; cz = zDir * (bh + 0.09); frontX = 0.04; backX = 0.04 + bd * 2; frontSign = -1;
+            }
+            // Main opaque solid projector chassis
+            addBox(plBody, cx, 0, cz, bd * 2, bw * 2, bh * 2, bodyCol);
+            // Dark front lens bezel plate & rear I/O panel for crisp 3D depth
+            addBox(plBody, frontX + frontSign * 0.004, 0, cz, 0.008, bw * 1.72, bh * 1.62, bezelCol);
+            addBox(plBody, backX - frontSign * 0.003, 0, cz, 0.006, bw * 1.64, bh * 1.48, rearCol);
+          }
           if (s.rotLensGeom && !s.rotLensGeom.isLShape) {
             // Fujifilm Z-Series Articulated Two-Axial Rotatable Folded Lens!
             const rg = s.rotLensGeom;
@@ -4842,7 +4869,7 @@
         {
           const visT = state.trusses.filter(t => t.visible);
           const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
-                       + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.lShapeDeg??''}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
+                       + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${s.p.beamColor||''}:${(state.selectedType==='projector'||state.selectedType==='target')&&state.selectedUid===s.p.uid?1:0}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.lShapeDeg??''}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
                        + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
             lastRigSig = rigSig;
@@ -4941,24 +4968,24 @@
           const pl = rgB
             ? (fx,ry,uz)=>v3.add(rgB.bodyCtr,v3.add(v3.scale(rgB.bodyFwd,fx),v3.add(v3.scale(rgB.bodyRight,ry),v3.scale(rgB.bodyUp,uz))))
             : (fx,ry,uz)=>v3.add(orig,v3.add(v3.scale(s.fwd,fx),v3.add(v3.scale(s.right,ry),v3.scale(s.up,uz))));
-          let b0,b1,b2,b3,k0,k1,k2,k3;
-          if (rgB) {
-            // Fujifilm Z-Series: stationary chassis centred on p.x/y/z (real W×H×D)
-            b0=pl(bd,-bw,-bh); b1=pl(bd,bw,-bh); b2=pl(bd,bw,bh); b3=pl(bd,-bw,bh);
-            k0=pl(-bd,-bw,-bh); k1=pl(-bd,bw,-bh); k2=pl(-bd,bw,bh); k3=pl(-bd,-bw,bh);
-          } else if (isRev) {
-            // Reverse-Throw UST: Projector chassis flipped 180°, tucked FORWARD (+fwd) above/below the beam!
-            const oz = zDir * (bh + 0.09);
-            b0=pl(0.04,-bw,oz-bh); b1=pl(0.04,bw,oz-bh); b2=pl(0.04,bw,oz+bh); b3=pl(0.04,-bw,oz+bh);
-            k0=pl(0.04+bd*2,-bw,oz-bh); k1=pl(0.04+bd*2,bw,oz-bh); k2=pl(0.04+bd*2,bw,oz+bh); k3=pl(0.04+bd*2,-bw,oz+bh);
-          } else {
-            b0=pl(0,-bw,-bh); b1=pl(0,bw,-bh); b2=pl(0,bw,bh); b3=pl(0,-bw,bh);
-            k0=pl(-bd*2,-bw,-bh); k1=pl(-bd*2,bw,-bh); k2=pl(-bd*2,bw,bh); k3=pl(-bd*2,-bw,bh);
+          if (isSel) {
+            const pad = 0.003;
+            const bwS = bw + pad, bhS = bh + pad, bdS = bd + pad;
+            let sb0,sb1,sb2,sb3,sk0,sk1,sk2,sk3;
+            if (rgB) {
+              sb0=pl(bdS,-bwS,-bhS); sb1=pl(bdS,bwS,-bhS); sb2=pl(bdS,bwS,bhS); sb3=pl(bdS,-bwS,bhS);
+              sk0=pl(-bdS,-bwS,-bhS); sk1=pl(-bdS,bwS,-bhS); sk2=pl(-bdS,bwS,bhS); sk3=pl(-bdS,-bwS,bhS);
+            } else if (isRev) {
+              const oz = zDir * (bh + 0.09);
+              sb0=pl(0.04-pad,-bwS,oz-bhS); sb1=pl(0.04-pad,bwS,oz-bhS); sb2=pl(0.04-pad,bwS,oz+bhS); sb3=pl(0.04-pad,-bwS,oz+bhS);
+              sk0=pl(0.04+bd*2+pad,-bwS,oz-bhS); sk1=pl(0.04+bd*2+pad,bwS,oz-bhS); sk2=pl(0.04+bd*2+pad,bwS,oz+bhS); sk3=pl(0.04+bd*2+pad,-bwS,oz+bhS);
+            } else {
+              sb0=pl(pad,-bwS,-bhS); sb1=pl(pad,bwS,-bhS); sb2=pl(pad,bwS,bhS); sb3=pl(pad,-bwS,bhS);
+              sk0=pl(-bd*2-pad,-bwS,-bhS); sk1=pl(-bd*2-pad,bwS,-bhS); sk2=pl(-bd*2-pad,bwS,bhS); sk3=pl(-bd*2-pad,-bwS,bhS);
+            }
+            const sc = [1, 1, 1, 0.92];
+            [[sb0,sb1],[sb1,sb2],[sb2,sb3],[sb3,sb0],[sk0,sk1],[sk1,sk2],[sk2,sk3],[sk3,sk0],[sb0,sk0],[sb1,sk1],[sb2,sk2],[sb3,sk3]].forEach(([a,b])=>pL(a,b,sc));
           }
-          const bc=isSel?[1,1,1,0.95]:[cr,cg,cb,0.92];
-          [[b0,b1],[b1,b2],[b2,b3],[b3,b0],[k0,k1],[k1,k2],[k2,k3],[k3,k0],[b0,k0],[b1,k1],[b2,k2],[b3,k3]].forEach(([a,b])=>pL(a,b,bc));
-          const bf=[cr,cg,cb,isSel?0.85:0.65];
-          pT(b0,b1,b2,bf); pT(b0,b2,b3,bf); pT(b3,b2,k2,bf); pT(b3,k2,k3,bf);
           if (rgB) {
             // Optical path inside folded 2-axis / 90° L-shape lens: chassis -> mount/hinge -> elbow -> exit pupil
             pL(rgB.isLShape ? pl(bd*0.5, 0, 0) : pl(bd*0.6, bw*0.56, 0), rgB.jointPos, [0.98, 0.85, 0.22, 0.95]);
