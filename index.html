@@ -1665,15 +1665,19 @@
         <button id="btn-close-truss-lib" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
       </div>
       <div class="p-3.5 overflow-y-auto space-y-3">
-        <!-- 0. Clean 2-Category Selector -->
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" class="tm-cat-btn rounded-lg border-2 border-[var(--primary)] bg-[var(--secondary)] px-3 py-2 text-left" data-tmcat="truss">
+        <!-- 0. Clean 3-Category Selector -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" class="tm-cat-btn rounded-lg border-2 border-[var(--primary)] bg-[var(--secondary)] px-2.5 py-2 text-left" data-tmcat="truss">
             <div class="font-semibold text-xs">桁架 Truss</div>
-            <div class="text-[10px] text-[var(--muted-foreground)]">單條橫樑 / 多樑 / 龍門 / GS</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">橫樑 / 多樑 / 龍門 / GS</div>
           </button>
-          <button type="button" class="tm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-left" data-tmcat="stand">
-            <div class="font-semibold text-xs">立架與桌面 Stand &amp; Table</div>
-            <div class="text-[10px] text-[var(--muted-foreground)]">單柱立架 Tower / 普通桌面（可放投影機）</div>
+          <button type="button" class="tm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-left" data-tmcat="stand">
+            <div class="font-semibold text-xs">立架與桌面</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">單柱立架 / 普通桌面</div>
+          </button>
+          <button type="button" class="tm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-left" data-tmcat="layher">
+            <div class="font-semibold text-xs">Layher 架</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">自由組合鋼管投影塔</div>
           </button>
         </div>
 
@@ -1683,6 +1687,23 @@
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" class="tm-stand-btn py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmstand="tower">單柱立架 Tower</button>
             <button type="button" class="tm-stand-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmstand="table">普通桌面 Table</button>
+          </div>
+        </div>
+
+        <!-- 0c. Layher Standalone Config (Layher tab only) -->
+        <div id="wrap-tm-layher-cfg" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+          <div class="grid grid-cols-4 gap-2">
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)] font-medium">左右格 Cols</span><input id="tm-lcols" type="number" value="2" min="1" max="8" step="1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 font-mono text-center outline-none" /></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)] font-medium">前後格 Rows</span><input id="tm-lrows" type="number" value="1" min="1" max="6" step="1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 font-mono text-center outline-none" /></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)] font-medium">總層數 Lvl</span><input id="tm-llvls" type="number" value="2" min="1" max="8" step="1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 font-mono text-center outline-none" /></label>
+            <label class="space-y-1"><span class="text-[var(--muted-foreground)] font-medium">層高 (m)</span><input id="tm-llvlh" type="number" value="2.0" min="0.5" max="3.0" step="0.1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 font-mono text-center outline-none" /></label>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/60">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+              <input id="chk-tm-lrail" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>包含頂部圍欄（取消即無圍欄）</span>
+            </label>
+            <span class="text-[10.5px] text-[var(--muted-foreground)]">加入後可喺右側逐格／逐層自由組合</span>
           </div>
         </div>
 
@@ -1735,7 +1756,7 @@
         </div>
 
         <!-- 3. Dimensions -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div id="wrap-tm-dims-row" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div id="wrap-tm-span-box" class="space-y-1">
             <label id="lbl-tm-span" class="text-[var(--muted-foreground)] font-medium">桁架長度 Length (m)</label>
             <input id="tm-span" type="number" value="8.0" min="0.4" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
@@ -8525,6 +8546,7 @@
 
       const trussDraft = { cat: 'truss', standType: 'tower', shape: 'line', lineStyle: 'beam', boxStyle: 'box', profile: 'box300', finish: 'silver', diamond: false };
       function getTrussDraftStyle() {
+        if (trussDraft.cat === 'layher') return 'layher';
         if (trussDraft.cat === 'stand') return trussDraft.standType;
         return trussDraft.shape === 'box' ? trussDraft.boxStyle : trussDraft.lineStyle;
       }
@@ -8533,6 +8555,7 @@
         const st = getTrussDraftStyle();
         const isTrussCat = trussDraft.cat === 'truss';
         const isStandCat = trussDraft.cat === 'stand';
+        const isLayher = st === 'layher';
         const isTower = st === 'tower';
         const isTable = st === 'table';
         const isBox = st === 'box' || st === 'box_hoist' || st === 'box_ground' || st === 'ground_support';
@@ -8545,31 +8568,41 @@
         const rawZ = parseFloat($('tm-z').value);
         const hz = Math.max(0, Math.min(12, isNaN(rawZ) ? (isTable ? 0.75 : 4) : rawZ));
         const tH = Math.max(2, Math.min(14, parseFloat($('tm-towerh').value) || 6.0));
+        const lCols = Math.max(1, Math.min(8, parseInt($('tm-lcols').value, 10) || 2));
+        const lRows = Math.max(1, Math.min(6, parseInt($('tm-lrows').value, 10) || 1));
+        const lLvls = Math.max(1, Math.min(8, parseInt($('tm-llvls').value, 10) || 2));
+        const lLvlH = Math.max(0.5, Math.min(3.0, parseFloat($('tm-llvlh').value) || 2.0));
+        const lRail = $('chk-tm-lrail') ? $('chk-tm-lrail').checked : true;
         const isDiam = pf.chords === 4 && isTrussCat && !isBox && !!trussDraft.diamond;
-        const kg = calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, depth: dep, crossX: cx, crossY: cy, z: hz, towerH: tH });
+        const kg = isLayher
+          ? calcTrussSelfWeightKg({ style: 'layher', layherCols: lCols, layherRows: lRows, layherLevels: lLvls, layherLevelH: lLvlH, layherRail: lRail })
+          : calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, depth: dep, crossX: cx, crossY: cy, z: hz, towerH: tH });
         const gLbl = getBoxGridLabel({ crossX: cx, crossY: cy });
-        const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架(有葫蘆)' : (st === 'beam' ? '無葫蘆橫樑' : (st === 'box' ? `多樑 ${gLbl}字(無葫蘆)` : (st === 'box_hoist' ? `多樑 ${gLbl}字(有葫蘆)` : (st === 'box_ground' ? `多樑 ${gLbl}字(4立柱)` : (isGS ? `多樑可升降 GS ${gLbl}字` : (isTable ? '普通桌面（可放投影機）' : '單柱立架')))))));
+        const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架(有葫蘆)' : (st === 'beam' ? '無葫蘆橫樑' : (st === 'box' ? `多樑 ${gLbl}字(無葫蘆)` : (st === 'box_hoist' ? `多樑 ${gLbl}字(有葫蘆)` : (st === 'box_ground' ? `多樑 ${gLbl}字(4立柱)` : (isGS ? `多樑可升降 GS ${gLbl}字` : (isLayher ? `Layher ${lCols}×${lRows}格 · ${lLvls}層` : (isTable ? '普通桌面（可放投影機）' : '單柱立架'))))))));
 
         // Visibility by category & shape
         $('wrap-tm-stand-cfg').classList.toggle('hidden', !isStandCat);
-        $('wrap-tm-prof').classList.toggle('hidden', isTable);
+        $('wrap-tm-layher-cfg').classList.toggle('hidden', !isLayher);
+        $('wrap-tm-prof').classList.toggle('hidden', isTable || isLayher);
         $('wrap-tm-truss-cfg').classList.toggle('hidden', !isTrussCat);
         $('wrap-tm-sup-line').classList.toggle('hidden', isBox);
         $('wrap-tm-sup-box').classList.toggle('hidden', !isBox);
+        $('wrap-tm-dims-row').classList.toggle('hidden', isLayher);
         $('wrap-tm-span-box').classList.toggle('hidden', isTower);
         $('wrap-tm-depth-inline').classList.toggle('hidden', !hasDepth);
         $('wrap-tm-depth').classList.toggle('hidden', !isBox);
         $('wrap-tm-towerh').classList.toggle('hidden', !isGS);
-        $('wrap-tm-lens').classList.toggle('hidden', isTower || isTable);
+        $('wrap-tm-lens').classList.toggle('hidden', isTower || isTable || isLayher);
         $('wrap-tm-diamond').classList.toggle('hidden', pf.chords !== 4 || !isTrussCat || isBox);
 
         if ($('lbl-tm-span')) $('lbl-tm-span').textContent = isTable ? '桌面闊度 Width (m)' : (isBox ? '多樑闊度 Width (m)' : '桁架長度 Length (m)');
         if ($('lbl-tm-depth')) $('lbl-tm-depth').textContent = isTable ? '桌面深度 Depth (m)' : '前後深度 Depth (m)';
         if ($('lbl-tm-z')) $('lbl-tm-z').textContent = isTable ? '桌面高度 Height (m)' : (isTower ? '立柱高度 Height (m)' : (isGS ? '橫樑初始高度 Trim (m)' : '下弦高度 Trim Height (m)'));
 
-        const sizeTxt = isTower ? `高 ${hz}m` : (isTable ? `${sp}×${dep}m · 桌高 ${hz}m` : (isGS ? `${gLbl} ${sp}×${dep}m · 塔高 ${tH}m · 樑高 ${hz}m` : (isBox ? `${gLbl} ${sp}×${dep}m` : `長 ${sp}m (${formatTrussSegments(sp)})`)));
-        $('tm-summary').textContent = `${isTable ? '金屬腳架桌面' : pf.label}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${sizeTxt} · 自重 ~${kg}kg${isTable?'':` · SWL ${pf.defSwl}kg`}`;
-        $('btn-confirm-add-truss').textContent = isTable ? '+ 加入普通桌面' : (isTower ? '+ 加入單柱立架' : '+ 加入 3D 桁架');
+        const sizeTxt = isLayher ? `${(lCols*2.07).toFixed(2)}×${(lRows*2.07).toFixed(2)}m · 平台高 ${(lLvls*lLvlH).toFixed(1)}m · ${lRail?'含圍欄':'無圍欄'}`
+          : (isTower ? `高 ${hz}m` : (isTable ? `${sp}×${dep}m · 桌高 ${hz}m` : (isGS ? `${gLbl} ${sp}×${dep}m · 塔高 ${tH}m · 樑高 ${hz}m` : (isBox ? `${gLbl} ${sp}×${dep}m` : `長 ${sp}m (${formatTrussSegments(sp)})`))));
+        $('tm-summary').textContent = `${isLayher ? 'Layher Allround Ø48.3mm' : (isTable ? '金屬腳架桌面' : pf.label)}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${sizeTxt} · 自重 ~${kg}kg${isTable||isLayher?'':` · SWL ${pf.defSwl}kg`}`;
+        $('btn-confirm-add-truss').textContent = isLayher ? '+ 加入 Layher 架' : (isTable ? '+ 加入普通桌面' : (isTower ? '+ 加入單柱立架' : '+ 加入 3D 桁架'));
 
         document.querySelectorAll('.tm-cat-btn').forEach(b => {
           const on = b.dataset.tmcat === trussDraft.cat;
@@ -8622,7 +8655,7 @@
       const applyStandDefaults = () => {
         if (trussDraft.cat === 'stand' && trussDraft.standType === 'table') {
           $('tm-span').value = '1.8'; $('tm-depth').value = '0.8'; $('tm-z').value = '0.75';
-        } else {
+        } else if (trussDraft.cat !== 'layher') {
           if (parseFloat($('tm-span').value) <= 2.5) $('tm-span').value = '8.0';
           if (parseFloat($('tm-depth').value) <= 2.5) $('tm-depth').value = '6.0';
           if (parseFloat($('tm-z').value) <= 1.2) $('tm-z').value = '4.0';
@@ -8658,13 +8691,38 @@
       document.querySelectorAll('.tm-len-btn').forEach(b => b.addEventListener('click', () => { $('tm-span').value = Number(b.dataset.tmlen).toFixed(1); syncTrussModalSummary(); }));
       document.querySelectorAll('.tm-dep-btn').forEach(b => b.addEventListener('click', () => { $('tm-depth').value = Number(b.dataset.tmdep).toFixed(1); syncTrussModalSummary(); }));
       document.querySelectorAll('.tm-grid-btn').forEach(b => b.addEventListener('click', () => { $('tm-cx').value = b.dataset.tmcx; $('tm-cy').value = b.dataset.tmcy; syncTrussModalSummary(); }));
-      ['tm-span','tm-depth','tm-cx','tm-cy','tm-z','tm-towerh'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
+      ['tm-span','tm-depth','tm-cx','tm-cy','tm-z','tm-towerh','tm-lcols','tm-lrows','tm-llvls','tm-llvlh'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
+      $('chk-tm-lrail').addEventListener('change', syncTrussModalSummary);
       $('btn-close-truss-lib').addEventListener('click', closeTrussModal);
       $('modal-truss-lib').addEventListener('click', e => { if (e.target === $('modal-truss-lib')) closeTrussModal(); });
       $('btn-confirm-add-truss').addEventListener('click', () => {
         const pf = getTrussProfile(trussDraft.profile);
         const off = state.trusses.length * 1.5;
         const style = getTrussDraftStyle();
+        if (style === 'layher') {
+          const cols = Math.max(1, Math.min(8, parseInt($('tm-lcols').value, 10) || 2));
+          const rows = Math.max(1, Math.min(6, parseInt($('tm-lrows').value, 10) || 1));
+          const lvls = Math.max(1, Math.min(8, parseInt($('tm-llvls').value, 10) || 2));
+          const lvlH = Number(Math.max(0.5, Math.min(3.0, parseFloat($('tm-llvlh').value) || 2.0)).toFixed(2));
+          const rOn = $('chk-tm-lrail').checked;
+          const tr = makeTruss({
+            name: `Layher 架 ${nextUid}`,
+            style: 'layher', finish: trussDraft.finish,
+            layherCols: cols, layherRows: rows, layherLevels: lvls,
+            layherBayW: 2.07, layherBayD: 2.07, layherLevelH: lvlH,
+            layherColWs: new Array(cols).fill(2.07), layherRowDs: new Array(rows).fill(2.07),
+            layherCells: new Array(rows * cols).fill(lvls),
+            layherDeckLvls: Array.from({ length: lvls }, (_, i) => i === lvls - 1),
+            layherRail: rOn, layherRails: { f: rOn, b: rOn, l: rOn, r: rOn },
+            x: 4.8 + off, y: 0, swlKg: 1500
+          });
+          applyLayherDims(tr);
+          state.trusses.push(tr); state.selectedType = 'truss'; state.selectedUid = tr.uid;
+          state.layherSelCell = { uid: tr.uid, r: 0, c: 0 };
+          closeTrussModal(); setDockTab('insp'); updateScene(true); pushHistory();
+          showToast(`已加入 Layher 架（${cols}×${rows}格 · ${lvls}層 · ${tr.span}×${tr.depth}m）`);
+          return;
+        }
         const isBox = style === 'box' || style === 'box_hoist' || style === 'box_ground' || style === 'ground_support';
         const isGS = style === 'ground_support';
         const isTable = style === 'table';
