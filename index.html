@@ -243,6 +243,7 @@
           <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="光柱自動貼合投影面截斷，唔會穿牆"><input id="chk-beam-clip" type="checkbox" checked class="accent-[var(--primary)]" /><span>貼面光柱</span></label>
           <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]"><input id="chk-shadows" type="checkbox" checked class="accent-[var(--primary)]" /><span>陰影</span></label>
           <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="喺牆面顯示刻度尺同每個投影光區嘅實測闊高尺寸"><input id="chk-wall-rulers" type="checkbox" checked class="accent-[var(--primary)]" /><span>牆面刻度</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示或隱藏 3D 畫面中嘅投影機名稱標籤"><input id="chk-proj-names" type="checkbox" checked class="accent-[var(--primary)]" /><span>投影機名</span></label>
           <span class="w-px h-3.5 bg-[var(--border)] mx-0.5 hidden md:inline-block"></span>
           <div class="flex items-center gap-1">
             <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="iso" title="透視 (5)">透視</button>
@@ -4112,7 +4113,7 @@
         specialMesh: { tris: [] },
         overlay: 'id', patternKind: 'testcard', customPatternImg: null,
         focusMode: 0, showBeams: true, clipBeamToSurface: true, showShadows: true, wireframe: false, aimPick: false,
-        showWallRulers: true, measureMode: false, measureSnap: true, measureStart: null, measurePreview: null, measures: [], measureDelTargets: [], snapCache: { pts: [], edges: [] },
+        showWallRulers: true, showProjNames: true, measureMode: false, measureSnap: true, measureStart: null, measurePreview: null, measures: [], measureDelTargets: [], snapCache: { pts: [], edges: [] },
         gizmoMode: 'translate', gizmoSpace: 'world', snap: false,
         gizmoHover: null, gizmoDrag: null, gizmoGeom: null, pickTargets: [],
         viewCubeGeom: null, viewCubeHover: null,
@@ -5089,7 +5090,7 @@
           const chH = s.spec ? s.spec.bh : 0.13;
           const tagZOff = isRotL ? chH + 0.20 : (isRev ? (s.p.mount === 'ceiling' ? chH * 2 + 0.26 : 0.30) : Math.max(0.30, chH + 0.17));
           const bSc = toScr([s.p.x,s.p.y,s.p.z]); if (bSc) state.pickTargets.push({ type:'projector', uid:s.p.uid, x:bSc.x, y:bSc.y, r:22 });
-          if (!s.p.locked) drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${isRotL?' 🔄':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
+          if (!s.p.locked && state.showProjNames) drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${isRotL?' 🔄':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
 
           // Projector-to-floor vertical drop-line & height clearance pill (for selected projector)
           if (isSel || isTgtSel) {
@@ -5147,7 +5148,7 @@
             hctx.fillStyle = isTgtSel ? '#fde047' : hex;
             hctx.beginPath(); hctx.arc(tSc.x, tSc.y, 2.8, 0, Math.PI*2); hctx.fill();
             state.pickTargets.push({ type:'target', uid:s.p.uid, x:tSc.x, y:tSc.y, r:16 });
-            if (!s.p.locked && (isSel || isTgtSel || s.p.lockTarget)) {
+            if (!s.p.locked && state.showProjNames && (isSel || isTgtSel || s.p.lockTarget)) {
               drawTag([s.targetPos[0], s.targetPos[1], s.targetPos[2]+0.22], `🎯 ${s.p.name}${s.p.lockTarget?'🔒':''}`, isTgtSel?'#eab308':hex, isTgtSel, { type:'target', uid:s.p.uid });
             }
           }
@@ -5485,7 +5486,7 @@
                 if (isKeystone) {
                   drawDimPill(toScr(midBot), `下${fmtShort(wBot)} · ${diagIn}" · Z${botZ.toFixed(2)}`, null, hex, dimBg, dimTxt);
                 } else if (isSel || solvedList.length <= 4) {
-                  drawDimPill(toScr(midBot), `${s.p.name} ${diagIn}" · Z${botZ.toFixed(2)}`, null, hex, dimBg, dimTxt);
+                  drawDimPill(toScr(midBot), `${state.showProjNames ? s.p.name + ' ' : ''}${diagIn}" · Z${botZ.toFixed(2)}`, null, hex, dimBg, dimTxt);
                 }
               }
             }
@@ -5515,7 +5516,7 @@
                 const spanW = maxU - minU, spanH = maxZ - minZ;
                 if (spanW > 0.15 && spanH > 0.15) {
                   const ctr = [cx / hPts.length, cy / hPts.length, maxZ + 0.10];
-                  drawDimPill(toScr(ctr), `${s.p.name} ≈${fmtShort(spanW)}×${fmtShort(spanH)} (溢出)`, null, hex, dimBg, dimTxt);
+                  drawDimPill(toScr(ctr), `${state.showProjNames ? s.p.name + ' ' : ''}≈${fmtShort(spanW)}×${fmtShort(spanH)} (溢出)`, null, hex, dimBg, dimTxt);
                 }
               }
             }
@@ -8630,6 +8631,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       $('chk-beams').addEventListener('change', e => { state.showBeams=e.target.checked; renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
       $('chk-shadows').addEventListener('change', e => { state.showShadows=e.target.checked; updateScene(true); });
       $('chk-wall-rulers').addEventListener('change', e => { state.showWallRulers=e.target.checked; renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
+      $('chk-proj-names').addEventListener('change', e => { state.showProjNames=e.target.checked; renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
       $('btn-measure').addEventListener('click', () => setMeasureMode(!state.measureMode));
       $('btn-measure-snap').addEventListener('click', toggleMeasureSnap);
       $('btn-clear-measures').addEventListener('click', clearAllMeasures);
