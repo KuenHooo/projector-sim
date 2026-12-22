@@ -898,25 +898,35 @@
                     <div class="text-[11px]">三角</div><div class="text-[9px] text-[var(--muted-foreground)] font-mono">300</div>
                   </button>
                 </div>
-                <div class="grid grid-cols-[1fr_88px] gap-1.5 items-end">
-                  <div id="wrap-t-style-select" class="space-y-0.5">
-                    <label class="text-[10px] text-[var(--muted-foreground)]">搭建形式</label>
-                    <select id="sel-t-style" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-[11px] outline-none">
-                      <option value="beam">懸空橫樑（無葫蘆）</option>
-                      <option value="span">懸空吊架（有葫蘆）</option>
-                      <option value="goalpost">龍門架</option>
-                      <option value="box">口字框（懸空）</option>
-                      <option value="box_ground">口字地架（4立柱）</option>
-                      <option value="ground_support">Ground Support（可升降）</option>
-                      <option value="layher">Layher 架（鋼管投影塔）</option>
-                      <option value="table">普通桌面（可放投影機）</option>
-                      <option value="tower">單柱立架</option>
-                    </select>
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span id="wrap-t-layher-fin-lbl" class="text-[10.5px] text-[var(--muted-foreground)]">外觀塗裝</span>
+                    <div class="grid grid-cols-2 gap-1 w-[112px]">
+                      <button class="truss-fin-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="silver">銀鋁</button>
+                      <button class="truss-fin-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="black">黑鋁</button>
+                    </div>
                   </div>
-                  <div id="wrap-t-layher-fin-lbl" class="hidden text-[10.5px] text-[var(--muted-foreground)] self-center">鋼管外觀</div>
-                  <div class="grid grid-cols-2 gap-1">
-                    <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="silver">銀鋁</button>
-                    <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="black">黑鋁</button>
+                  <div id="wrap-t-style-select" class="space-y-1.5 pt-1 border-t border-[var(--border)]/60">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">結構形狀</span>
+                      <div class="grid grid-cols-2 gap-1 w-[144px]">
+                        <button type="button" class="truss-shape-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tshape="line">單條橫樑</button>
+                        <button type="button" class="truss-shape-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tshape="box">口字框</button>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10.5px] text-[var(--muted-foreground)]">搭建方式</span>
+                      <div id="wrap-t-sup-line" class="grid grid-cols-3 gap-1 flex-1 max-w-[176px]">
+                        <button type="button" class="truss-sup-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[10.5px]" data-tstyle="beam">無葫蘆</button>
+                        <button type="button" class="truss-sup-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[10.5px]" data-tstyle="span">有葫蘆</button>
+                        <button type="button" class="truss-sup-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[10.5px]" data-tstyle="goalpost">龍門架</button>
+                      </div>
+                      <div id="wrap-t-sup-box" class="hidden grid grid-cols-3 gap-1 flex-1 max-w-[176px]">
+                        <button type="button" class="truss-sup-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[10.5px]" data-tstyle="box">懸空</button>
+                        <button type="button" class="truss-sup-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[10.5px]" data-tstyle="box_ground">4立柱</button>
+                        <button type="button" class="truss-sup-btn py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[10.5px]" data-tstyle="ground_support">可升降GS</button>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div id="wrap-t-layher-rail" class="hidden pt-1.5 border-t border-[var(--border)]/70 space-y-2">
@@ -1063,7 +1073,7 @@
                     </div>
                   </div>
                   <input id="rng-t-span" type="range" min="0.4" max="30" step="0.1" />
-                  <div class="flex items-center justify-between gap-1">
+                  <div id="wrap-t-len-chips" class="flex items-center justify-between gap-1">
                     <button class="truss-len-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[10px]" data-tlen="3">3m</button>
                     <button class="truss-len-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[10px]" data-tlen="6">6m</button>
                     <button class="truss-len-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[10px]" data-tlen="8">8m</button>
@@ -1639,112 +1649,137 @@
     <div class="w-full max-w-xl max-h-[88vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden text-xs">
       <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
         <div>
-          <h2 class="text-sm font-semibold">新增鋁合金桁架 · 3D Rigging Truss</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">選擇規格、搭建形式（含無葫蘆橫樑）、長度與高度</p>
+          <h2 class="text-sm font-semibold">新增支架與桁架 · Rigging &amp; Support</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">選擇類型後喺下方自由配置規格、形狀（單條／口字）與搭建方式</p>
         </div>
         <button id="btn-close-truss-lib" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
       </div>
       <div class="p-3.5 overflow-y-auto space-y-3">
-        <div class="space-y-1">
-          <div class="font-medium text-[var(--muted-foreground)]">1. 桁架規格 Truss Series</div>
+        <!-- 0. Clean 3-Category Selector -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" class="tm-cat-btn rounded-lg border-2 border-[var(--primary)] bg-[var(--secondary)] px-2.5 py-2 text-left" data-tmcat="truss">
+            <div class="font-semibold text-xs">桁架 Truss</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">橫樑 / 口字 / 龍門 / GS</div>
+          </button>
+          <button type="button" class="tm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-left" data-tmcat="tower">
+            <div class="font-semibold text-xs">單柱立架 Tower</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">獨立直立桁架柱</div>
+          </button>
+          <button type="button" class="tm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-left" data-tmcat="table">
+            <div class="font-semibold text-xs">普通桌面 Table</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">鋼腳工作桌（可放投影機）</div>
+          </button>
+        </div>
+
+        <!-- 1. Truss Series (Truss & Tower only) -->
+        <div id="wrap-tm-prof" class="space-y-1">
+          <div class="font-medium text-[var(--muted-foreground)]">桁架規格 Series</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-            <button class="tm-prof-card rounded-lg bg-[var(--background)] border-2 border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="box300" title="Prolyte H30V / F34 · 290×290mm · Ø50mm 主管 · SWL 500kg">
+            <button type="button" class="tm-prof-card rounded-lg bg-[var(--background)] border-2 border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="box300" title="Prolyte H30V / F34 · 290×290mm · Ø50mm 主管 · SWL 500kg">
               <div class="font-semibold">300 Box</div>
               <div class="text-[10px] text-[var(--muted-foreground)] font-mono">290mm · 500kg</div>
             </button>
-            <button class="tm-prof-card rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="box400" title="Prolyte H40V / F44P · 400×400mm · Ø50×3mm · SWL 1000kg">
+            <button type="button" class="tm-prof-card rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="box400" title="Prolyte H40V / F44P · 400×400mm · Ø50×3mm · SWL 1000kg">
               <div class="font-semibold">400 Heavy</div>
               <div class="text-[10px] text-[var(--muted-foreground)] font-mono">400mm · 1000kg</div>
             </button>
-            <button class="tm-prof-card rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="box520" title="Prolyte S52SV · 520×520mm · Ø50×4mm · SWL 1600kg">
+            <button type="button" class="tm-prof-card rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="box520" title="Prolyte S52SV · 520×520mm · Ø50×4mm · SWL 1600kg">
               <div class="font-semibold">520 Touring</div>
               <div class="text-[10px] text-[var(--muted-foreground)] font-mono">520mm · 1600kg</div>
             </button>
-            <button class="tm-prof-card rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="tri300" title="Prolyte H30D / F33 · 290mm 三管三角 · SWL 350kg">
+            <button type="button" class="tm-prof-card rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] px-2.5 py-1.5 text-left" data-tmprof="tri300" title="Prolyte H30D / F33 · 290mm 三管三角 · SWL 350kg">
               <div class="font-semibold">300 三角</div>
               <div class="text-[10px] text-[var(--muted-foreground)] font-mono">290mm · 350kg</div>
             </button>
           </div>
         </div>
+
+        <!-- 2. Unified Truss Shape & Support Config (Truss only) -->
+        <div id="wrap-tm-truss-cfg" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="space-y-1">
+            <div class="text-[11px] font-medium text-[var(--muted-foreground)]">結構形狀 Shape</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="tm-shape-btn py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmshape="line">單條橫樑</button>
+              <button type="button" class="tm-shape-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmshape="box">口字框（多樑）</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-medium text-[var(--muted-foreground)]">搭建方式 Support</div>
+            <div id="wrap-tm-sup-line" class="grid grid-cols-3 gap-1.5">
+              <button type="button" class="tm-sup-btn py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmstyle="beam">無葫蘆</button>
+              <button type="button" class="tm-sup-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmstyle="span">有葫蘆</button>
+              <button type="button" class="tm-sup-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmstyle="goalpost">龍門架</button>
+            </div>
+            <div id="wrap-tm-sup-box" class="hidden grid grid-cols-3 gap-1.5">
+              <button type="button" class="tm-sup-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmstyle="box">懸空吊掛</button>
+              <button type="button" class="tm-sup-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmstyle="box_ground">4立柱地架</button>
+              <button type="button" class="tm-sup-btn py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium" data-tmstyle="ground_support">可升降 GS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Dimensions -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="space-y-1">
-            <label class="text-[var(--muted-foreground)] font-medium">2. 搭建形式 Structure</label>
-            <select id="tm-style" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 outline-none">
-              <option value="beam" selected>懸空橫樑（無葫蘆）</option>
-              <option value="span">懸空吊架（有葫蘆）</option>
-              <option value="goalpost">龍門架（帶立柱+底座）</option>
-              <option value="box">口字框（懸空口字）</option>
-              <option value="box_ground">口字地架（4立柱+底座）</option>
-              <option value="ground_support">Ground Support（可升降）</option>
-              <option value="layher">Layher 架（鋼管投影塔）</option>
-              <option value="table">普通桌面（可放投影機）</option>
-              <option value="tower">單柱立架</option>
-            </select>
+          <div id="wrap-tm-span-box" class="space-y-1">
+            <label id="lbl-tm-span" class="text-[var(--muted-foreground)] font-medium">桁架長度 Length (m)</label>
+            <input id="tm-span" type="number" value="8.0" min="0.4" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+          </div>
+          <div id="wrap-tm-depth-inline" class="hidden space-y-1">
+            <label id="lbl-tm-depth" class="text-[var(--muted-foreground)] font-medium">前後深度 Depth (m)</label>
+            <input id="tm-depth" type="number" value="6.0" min="0.4" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
           </div>
           <div class="space-y-1">
-            <label id="lbl-tm-span" class="text-[var(--muted-foreground)] font-medium">3. 桁架長度 Length (m)</label>
-            <input id="tm-span" type="number" value="8.0" min="0.5" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
-          </div>
-          <div class="space-y-1">
-            <label id="lbl-tm-z" class="text-[var(--muted-foreground)] font-medium">4. 下弦高度 Trim Height (m)</label>
+            <label id="lbl-tm-z" class="text-[var(--muted-foreground)] font-medium">下弦高度 Trim Height (m)</label>
             <input id="tm-z" type="number" value="4.0" min="0" max="12" step="0.05" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
           </div>
         </div>
-        <div id="wrap-tm-layher-rail" class="hidden flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
-          <span class="text-[var(--muted-foreground)] font-medium">Layher 頂部安全圍欄</span>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
-            <input id="chk-tm-layher-rail" type="checkbox" checked class="accent-[var(--primary)]" />
-            <span>包含頂部圍欄（取消即無圍欄）</span>
-          </label>
-        </div>
+
+        <!-- Ground Support Tower Height -->
         <div id="wrap-tm-towerh" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="space-y-1">
             <label class="text-[var(--muted-foreground)] font-medium">塔柱總高 Tower H (m)</label>
             <input id="tm-towerh" type="number" value="6.0" min="2" max="14" step="0.5" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
           </div>
           <div class="sm:col-span-2 flex items-end pb-2 text-[11px] text-[var(--muted-foreground)]">
-            加入後可喺右側屬性直接拉動「橫樑升降高度」自由升降頂框同所掛投影機
+            加入後可喺右側屬性拉動「橫樑升降高度」自由升降頂框同所掛投影機
           </div>
         </div>
-        <div id="wrap-tm-depth" class="hidden space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="space-y-1">
-              <label id="lbl-tm-depth" class="text-[var(--muted-foreground)] font-medium">前後深度 Depth (m)</label>
-              <input id="tm-depth" type="number" value="6.0" min="0.4" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
-            </div>
-            <div class="sm:col-span-2 flex items-end gap-1.5 pb-1">
-              <span class="text-[var(--muted-foreground)]">常用深度：</span>
-              <button type="button" class="tm-dep-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="4">4m</button>
-              <button type="button" class="tm-dep-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="6">6m</button>
-              <button type="button" class="tm-dep-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="8">8m</button>
-              <button type="button" class="tm-dep-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="10">10m</button>
-              <button type="button" class="tm-dep-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="12">12m</button>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/60">
+
+        <!-- Box Grid Interior Cross-Trusses (Box only) -->
+        <div id="wrap-tm-depth" class="hidden space-y-2 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <span class="text-[var(--muted-foreground)]">中間結構：</span>
+              <span class="text-[var(--muted-foreground)]">中間桁架：</span>
               <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmcx="0" data-tmcy="0">口字</button>
-              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmcx="1" data-tmcy="0">日字</button>
-              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmcx="0" data-tmcy="1">目字</button>
-              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmcx="1" data-tmcy="1">田字</button>
-              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmcx="2" data-tmcy="2">井字</button>
+              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-tmcx="1" data-tmcy="0">日字</button>
+              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-tmcx="0" data-tmcy="1">目字</button>
+              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-tmcx="1" data-tmcy="1">田字</button>
+              <button type="button" class="tm-grid-btn px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-tmcx="2" data-tmcy="2">井字</button>
             </div>
             <div class="flex items-center gap-2 text-[11px]">
-              <label class="flex items-center gap-1"><span class="text-[var(--muted-foreground)]">橫樑</span><input id="tm-cx" type="number" value="0" min="0" max="5" step="1" class="w-12 bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-right outline-none" /></label>
-              <label class="flex items-center gap-1"><span class="text-[var(--muted-foreground)]">縱樑</span><input id="tm-cy" type="number" value="0" min="0" max="5" step="1" class="w-12 bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-right outline-none" /></label>
+              <label class="flex items-center gap-1"><span class="text-[var(--muted-foreground)]">橫樑</span><input id="tm-cx" type="number" value="0" min="0" max="5" step="1" class="w-12 bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-right outline-none" /></label>
+              <label class="flex items-center gap-1"><span class="text-[var(--muted-foreground)]">縱樑</span><input id="tm-cy" type="number" value="0" min="0" max="5" step="1" class="w-12 bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-right outline-none" /></label>
             </div>
           </div>
+          <div class="flex items-center gap-1.5 pt-1 border-t border-[var(--border)]/60">
+            <span class="text-[var(--muted-foreground)]">常用深度：</span>
+            <button type="button" class="tm-dep-btn px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="4">4m</button>
+            <button type="button" class="tm-dep-btn px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="6">6m</button>
+            <button type="button" class="tm-dep-btn px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="8">8m</button>
+            <button type="button" class="tm-dep-btn px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="10">10m</button>
+            <button type="button" class="tm-dep-btn px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmdep="12">12m</button>
+          </div>
         </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-1.5">
+          <div id="wrap-tm-lens" class="flex items-center gap-1.5">
             <span class="text-[var(--muted-foreground)]">常用長度：</span>
-            <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="4">4m</button>
-            <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="6">6m</button>
-            <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="8">8m</button>
-            <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="10">10m</button>
-            <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="12">12m</button>
-            <button class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="16">16m</button>
+            <button type="button" class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="4">4m</button>
+            <button type="button" class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="6">6m</button>
+            <button type="button" class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="8">8m</button>
+            <button type="button" class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="10">10m</button>
+            <button type="button" class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="12">12m</button>
+            <button type="button" class="tm-len-btn px-2 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-tmlen="16">16m</button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div id="wrap-tm-diamond" class="flex items-center gap-1">
@@ -1754,14 +1789,14 @@
             </div>
             <div class="flex items-center gap-1">
               <span class="text-[var(--muted-foreground)]">塗裝：</span>
-              <button class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmfin="silver">銀鋁 Silver</button>
-              <button class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmfin="black">消光黑 Black</button>
+              <button type="button" class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium" data-tmfin="silver">銀鋁 Silver</button>
+              <button type="button" class="tm-fin-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium" data-tmfin="black">消光黑 Black</button>
             </div>
           </div>
         </div>
         <div class="flex items-center justify-between pt-3 border-t border-[var(--border)]">
           <div id="tm-summary" class="font-mono text-[var(--muted-foreground)]">鋁合金桁架 · 8.0m (4×2m節) · 自重 ~60kg</div>
-          <button id="btn-confirm-add-truss" class="px-4 py-2 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ 加入 3D 桁架</button>
+          <button id="btn-confirm-add-truss" class="px-4 py-2 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ 加入</button>
         </div>
       </div>
     </div>
@@ -6847,14 +6882,31 @@
             :(isGS?`${pf.label} · 塔柱高 ${fmtLen(tH)} · 橫樑高 ${fmtLen(tr.z)} · 自重 ~${selfKg}kg`
             :`${pf.label} (${pf.spec})${pf.chords===4&&!isBox&&tr.diamond?' · 菱形 45°':''} · 自重 ~${selfKg}kg`));
           $('truss-load-line').textContent=isLayher?`台上設備荷載 ${ld.toFixed(1)} kg`:`掛載荷載 ${ld.toFixed(1)} / ${tr.swlKg} kg (${Math.round(ld/Math.max(1,tr.swlKg)*100)}%)`;
+          const isTower = tr.style === 'tower';
+          const isStdTruss = !isLayher && !isTable && !isTower;
           $('val-t-prof').textContent=isLayher?'Ø48.3mm 鋼管':(isTable?'鋼腳桌面':pf.spec);
-          if ($('lbl-t-struct-sec')) $('lbl-t-struct-sec').textContent = isLayher ? 'Layher 格位與層板' : '規格與結構';
+          if ($('lbl-t-struct-sec')) $('lbl-t-struct-sec').textContent = isLayher ? 'Layher 格位與層板' : (isTable ? '桌面尺寸與外觀' : '規格與結構');
           if ($('lbl-t-mounted-sec')) $('lbl-t-mounted-sec').textContent = (isLayher || isTable) ? '台上投影機' : '已掛載投影機';
           $('wrap-t-prof-grid').classList.toggle('hidden', isLayher || isTable);
-          $('wrap-t-style-select').classList.toggle('hidden', isLayher);
-          $('wrap-t-layher-fin-lbl').classList.toggle('hidden', !isLayher);
-          $('wrap-t-truss-dims').classList.toggle('hidden', isLayher);
+          $('wrap-t-style-select').classList.toggle('hidden', !isStdTruss);
+          $('wrap-t-layher-fin-lbl').textContent = isLayher ? '鋼管外觀' : (isTable ? '桌面塗裝' : '桁架塗裝');
+          $('wrap-t-truss-dims').classList.toggle('hidden', isLayher || isTower);
+          $('wrap-t-len-chips').classList.toggle('hidden', isTable);
           $('wrap-t-swl-acc').classList.toggle('hidden', isLayher);
+          if (isStdTruss) {
+            $('wrap-t-sup-line').classList.toggle('hidden', isBox);
+            $('wrap-t-sup-box').classList.toggle('hidden', !isBox);
+            document.querySelectorAll('.truss-shape-btn').forEach(b => {
+              const on = (b.dataset.tshape === 'box') === isBox;
+              b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+              b.style.background = on ? 'var(--secondary)' : 'var(--background)';
+            });
+            document.querySelectorAll('.truss-sup-btn').forEach(b => {
+              const on = b.dataset.tstyle === tr.style;
+              b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+              b.style.background = on ? 'var(--secondary)' : 'var(--background)';
+            });
+          }
           document.querySelectorAll('.truss-prof-btn').forEach(b => {
             const on = b.dataset.tprof === (tr.profile || 'box300');
             b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -7037,7 +7089,6 @@
             b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
             b.style.background = on ? 'var(--secondary)' : 'var(--background)';
           });
-          $('sel-t-style').value=tr.style;
           $('rng-t-x').value=tr.x; $('val-t-x').textContent=fmtLen(tr.x);
           $('rng-t-y').value=tr.y; $('val-t-y').textContent=fmtLen(tr.y);
           $('rng-t-z').value=tr.z; $('val-t-z').textContent=fmtLen(tr.z);
@@ -8440,37 +8491,69 @@
         }; fr.readAsText(f); e.target.value = '';
       });
 
-      const trussDraft = { profile: 'box300', finish: 'silver', diamond: false };
+      const trussDraft = { cat: 'truss', shape: 'line', lineStyle: 'beam', boxStyle: 'box', profile: 'box300', finish: 'silver', diamond: false };
+      function getTrussDraftStyle() {
+        if (trussDraft.cat === 'tower') return 'tower';
+        if (trussDraft.cat === 'table') return 'table';
+        return trussDraft.shape === 'box' ? trussDraft.boxStyle : trussDraft.lineStyle;
+      }
       function syncTrussModalSummary() {
         const pf = getTrussProfile(trussDraft.profile);
-        const st = $('tm-style').value;
+        const st = getTrussDraftStyle();
+        const isTrussCat = trussDraft.cat === 'truss';
+        const isTower = st === 'tower';
+        const isTable = st === 'table';
         const isBox = st === 'box' || st === 'box_ground' || st === 'ground_support';
         const isGS = st === 'ground_support';
-        const isLayher = st === 'layher';
-        const isTable = st === 'table';
-        const hasDepth = isBox || isLayher || isTable;
-        const sp = Math.max(0.4, Math.min(30, parseFloat($('tm-span').value) || (isLayher ? 2.1 : (isTable ? 1.8 : 8))));
-        const dep = Math.max(0.4, Math.min(30, parseFloat($('tm-depth').value) || (isLayher ? 2.1 : (isTable ? 0.8 : 6))));
+        const hasDepth = isBox || isTable;
+        const sp = Math.max(0.4, Math.min(30, parseFloat($('tm-span').value) || (isTable ? 1.8 : 8)));
+        const dep = Math.max(0.4, Math.min(30, parseFloat($('tm-depth').value) || (isTable ? 0.8 : 6)));
         const cx = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cx').value, 10) || 0)) : 0;
         const cy = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cy').value, 10) || 0)) : 0;
         const rawZ = parseFloat($('tm-z').value);
         const hz = Math.max(0, Math.min(12, isNaN(rawZ) ? (isTable ? 0.75 : 4) : rawZ));
         const tH = Math.max(2, Math.min(14, parseFloat($('tm-towerh').value) || 6.0));
-        const layherRail = $('chk-tm-layher-rail') ? $('chk-tm-layher-rail').checked : true;
-        const isDiam = pf.chords === 4 && !hasDepth && st !== 'tower' && !!trussDraft.diamond;
-        const kg = calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, depth: dep, crossX: cx, crossY: cy, z: hz, towerH: tH, layherRail });
+        const isDiam = pf.chords === 4 && isTrussCat && !isBox && !!trussDraft.diamond;
+        const kg = calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, depth: dep, crossX: cx, crossY: cy, z: hz, towerH: tH });
         const gLbl = getBoxGridLabel({ crossX: cx, crossY: cy });
-        const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架' : (st === 'beam' ? '無葫蘆橫樑' : (st === 'box' ? `${gLbl}字框` : (st === 'box_ground' ? `${gLbl}字地架` : (isGS ? `Ground Support ${gLbl}字` : (isLayher ? `Layher 架 (${layherRail?'含圍欄':'無圍欄'})` : (isTable ? '普通桌面（可放投影機）' : '單柱立架')))))));
-        $('wrap-tm-depth').classList.toggle('hidden', !hasDepth);
-        $('wrap-tm-layher-rail').classList.toggle('hidden', !isLayher);
+        const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架' : (st === 'beam' ? '無葫蘆橫樑' : (st === 'box' ? `${gLbl}字框` : (st === 'box_ground' ? `${gLbl}字地架` : (isGS ? `可升降 GS ${gLbl}字` : (isTable ? '普通桌面（可放投影機）' : '單柱立架'))))));
+
+        // Visibility by category & shape
+        $('wrap-tm-prof').classList.toggle('hidden', isTable);
+        $('wrap-tm-truss-cfg').classList.toggle('hidden', !isTrussCat);
+        $('wrap-tm-sup-line').classList.toggle('hidden', isBox);
+        $('wrap-tm-sup-box').classList.toggle('hidden', !isBox);
+        $('wrap-tm-span-box').classList.toggle('hidden', isTower);
+        $('wrap-tm-depth-inline').classList.toggle('hidden', !hasDepth);
+        $('wrap-tm-depth').classList.toggle('hidden', !isBox);
         $('wrap-tm-towerh').classList.toggle('hidden', !isGS);
-        const tmGridBar = $('tm-cx') ? $('tm-cx').closest('.border-t') : null;
-        if (tmGridBar) tmGridBar.classList.toggle('hidden', !isBox);
-        if ($('lbl-tm-span')) $('lbl-tm-span').textContent = isLayher ? '3. Layher 左右闊度 Width (m)' : (isTable ? '3. 桌面闊度 Width (m)' : (isBox ? '3. 口字左右闊度 Width (m)' : '3. 桁架長度 Length (m)'));
-        if ($('lbl-tm-z')) $('lbl-tm-z').textContent = isLayher ? '4. 平台高度 Height (m)' : (isTable ? '4. 桌面高度 Height (m)' : (isGS ? '4. 橫樑初始高度 Trim (m)' : '4. 下弦高度 Trim Height (m)'));
-        if ($('lbl-tm-depth')) $('lbl-tm-depth').textContent = isTable ? '桌面深度 Depth (m)' : (isLayher ? 'Layher 前後深度 Depth (m)' : '口字前後深度 Depth (m)');
-        const sizeTxt = st === 'tower' ? `高 ${hz}m` : (isLayher ? `${sp}×${dep}m · 平台高 ${hz}m` : (isTable ? `${sp}×${dep}m · 桌高 ${hz}m` : (isGS ? `${gLbl} ${sp}×${dep}m · 塔高 ${tH}m · 樑高 ${hz}m` : (isBox ? `${gLbl} ${sp}×${dep}m` : `長 ${sp}m (${formatTrussSegments(sp)})`))));
-        $('tm-summary').textContent = `${isLayher ? 'Layher Allround Ø48.3mm' : (isTable ? '金屬腳架桌面' : pf.label)}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${sizeTxt} · 自重 ~${kg}kg${isLayher||isTable?'':` · SWL ${pf.defSwl}kg`}`;
+        $('wrap-tm-lens').classList.toggle('hidden', isTower || isTable);
+        $('wrap-tm-diamond').classList.toggle('hidden', pf.chords !== 4 || !isTrussCat || isBox);
+
+        if ($('lbl-tm-span')) $('lbl-tm-span').textContent = isTable ? '桌面闊度 Width (m)' : (isBox ? '口字闊度 Width (m)' : '桁架長度 Length (m)');
+        if ($('lbl-tm-depth')) $('lbl-tm-depth').textContent = isTable ? '桌面深度 Depth (m)' : '前後深度 Depth (m)';
+        if ($('lbl-tm-z')) $('lbl-tm-z').textContent = isTable ? '桌面高度 Height (m)' : (isTower ? '立柱高度 Height (m)' : (isGS ? '橫樑初始高度 Trim (m)' : '下弦高度 Trim Height (m)'));
+
+        const sizeTxt = isTower ? `高 ${hz}m` : (isTable ? `${sp}×${dep}m · 桌高 ${hz}m` : (isGS ? `${gLbl} ${sp}×${dep}m · 塔高 ${tH}m · 樑高 ${hz}m` : (isBox ? `${gLbl} ${sp}×${dep}m` : `長 ${sp}m (${formatTrussSegments(sp)})`)));
+        $('tm-summary').textContent = `${isTable ? '金屬腳架桌面' : pf.label}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${sizeTxt} · 自重 ~${kg}kg${isTable?'':` · SWL ${pf.defSwl}kg`}`;
+        $('btn-confirm-add-truss').textContent = isTable ? '+ 加入普通桌面' : (isTower ? '+ 加入單柱立架' : '+ 加入 3D 桁架');
+
+        document.querySelectorAll('.tm-cat-btn').forEach(b => {
+          const on = b.dataset.tmcat === trussDraft.cat;
+          b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+          b.style.borderWidth = on ? '2px' : '1px';
+          b.style.background = on ? 'var(--secondary)' : 'var(--background)';
+        });
+        document.querySelectorAll('.tm-shape-btn').forEach(b => {
+          const on = b.dataset.tmshape === trussDraft.shape;
+          b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+          b.style.background = on ? 'var(--secondary)' : 'var(--card)';
+        });
+        document.querySelectorAll('.tm-sup-btn').forEach(b => {
+          const on = b.dataset.tmstyle === st;
+          b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+          b.style.background = on ? 'var(--secondary)' : 'var(--card)';
+        });
         document.querySelectorAll('.tm-prof-card').forEach(c => {
           const on = c.dataset.tmprof === trussDraft.profile;
           c.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -8484,9 +8567,8 @@
         document.querySelectorAll('.tm-grid-btn').forEach(b => {
           const on = parseInt(b.dataset.tmcx, 10) === cx && parseInt(b.dataset.tmcy, 10) === cy;
           b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
-          b.style.background = on ? 'var(--secondary)' : 'var(--background)';
+          b.style.background = on ? 'var(--secondary)' : 'var(--card)';
         });
-        $('wrap-tm-diamond').classList.toggle('hidden', pf.chords !== 4 || hasDepth || st === 'tower');
         document.querySelectorAll('.tm-diam-btn').forEach(b => {
           const on = (b.dataset.tmdiam === '1') === !!trussDraft.diamond;
           b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -8499,58 +8581,65 @@
         syncTrussModalSummary();
         $('modal-truss-lib').classList.remove('hidden'); $('modal-truss-lib').classList.add('flex');
       }
-      document.querySelectorAll('.tm-prof-card').forEach(c => c.addEventListener('click', () => { trussDraft.profile = c.dataset.tmprof; syncTrussModalSummary(); }));
-      document.querySelectorAll('.tm-fin-btn').forEach(b => b.addEventListener('click', () => { trussDraft.finish = b.dataset.tmfin; syncTrussModalSummary(); }));
-      document.querySelectorAll('.tm-diam-btn').forEach(b => b.addEventListener('click', () => { trussDraft.diamond = b.dataset.tmdiam === '1'; syncTrussModalSummary(); }));
-      document.querySelectorAll('.tm-len-btn').forEach(b => b.addEventListener('click', () => { $('tm-span').value = Number(b.dataset.tmlen).toFixed(1); syncTrussModalSummary(); }));
-      document.querySelectorAll('.tm-dep-btn').forEach(b => b.addEventListener('click', () => { $('tm-depth').value = Number(b.dataset.tmdep).toFixed(1); syncTrussModalSummary(); }));
-      document.querySelectorAll('.tm-grid-btn').forEach(b => b.addEventListener('click', () => { $('tm-cx').value = b.dataset.tmcx; $('tm-cy').value = b.dataset.tmcy; syncTrussModalSummary(); }));
-      $('tm-style').addEventListener('change', () => {
-        const st = $('tm-style').value;
-        if (st === 'layher') { $('tm-span').value = '2.1'; $('tm-depth').value = '2.1'; $('tm-z').value = '4.0'; }
-        else if (st === 'table') { $('tm-span').value = '1.8'; $('tm-depth').value = '0.8'; $('tm-z').value = '0.75'; }
-        else if (st === 'ground_support') {
-          if (parseFloat($('tm-span').value) <= 2.5) $('tm-span').value = '8.0';
-          if (parseFloat($('tm-depth').value) <= 2.5) $('tm-depth').value = '6.0';
-          if (parseFloat($('tm-z').value) <= 1.2) $('tm-z').value = '4.0';
-          $('tm-towerh').value = '6.0';
+      document.querySelectorAll('.tm-cat-btn').forEach(b => b.addEventListener('click', () => {
+        const nextCat = b.dataset.tmcat;
+        trussDraft.cat = nextCat;
+        if (nextCat === 'table') {
+          $('tm-span').value = '1.8'; $('tm-depth').value = '0.8'; $('tm-z').value = '0.75';
         } else {
           if (parseFloat($('tm-span').value) <= 2.5) $('tm-span').value = '8.0';
           if (parseFloat($('tm-depth').value) <= 2.5) $('tm-depth').value = '6.0';
           if (parseFloat($('tm-z').value) <= 1.2) $('tm-z').value = '4.0';
         }
         syncTrussModalSummary();
-      });
-      ['tm-style','tm-span','tm-depth','tm-cx','tm-cy','tm-z','tm-towerh'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
-      $('chk-tm-layher-rail').addEventListener('change', syncTrussModalSummary);
+      }));
+      document.querySelectorAll('.tm-shape-btn').forEach(b => b.addEventListener('click', () => {
+        trussDraft.shape = b.dataset.tmshape;
+        syncTrussModalSummary();
+      }));
+      document.querySelectorAll('.tm-sup-btn').forEach(b => b.addEventListener('click', () => {
+        const s = b.dataset.tmstyle;
+        if (s === 'box' || s === 'box_ground' || s === 'ground_support') {
+          trussDraft.shape = 'box'; trussDraft.boxStyle = s;
+          if (s === 'ground_support' && parseFloat($('tm-towerh').value) < parseFloat($('tm-z').value) + 0.5) $('tm-towerh').value = '6.0';
+        } else {
+          trussDraft.shape = 'line'; trussDraft.lineStyle = s;
+        }
+        syncTrussModalSummary();
+      }));
+      document.querySelectorAll('.tm-prof-card').forEach(c => c.addEventListener('click', () => { trussDraft.profile = c.dataset.tmprof; syncTrussModalSummary(); }));
+      document.querySelectorAll('.tm-fin-btn').forEach(b => b.addEventListener('click', () => { trussDraft.finish = b.dataset.tmfin; syncTrussModalSummary(); }));
+      document.querySelectorAll('.tm-diam-btn').forEach(b => b.addEventListener('click', () => { trussDraft.diamond = b.dataset.tmdiam === '1'; syncTrussModalSummary(); }));
+      document.querySelectorAll('.tm-len-btn').forEach(b => b.addEventListener('click', () => { $('tm-span').value = Number(b.dataset.tmlen).toFixed(1); syncTrussModalSummary(); }));
+      document.querySelectorAll('.tm-dep-btn').forEach(b => b.addEventListener('click', () => { $('tm-depth').value = Number(b.dataset.tmdep).toFixed(1); syncTrussModalSummary(); }));
+      document.querySelectorAll('.tm-grid-btn').forEach(b => b.addEventListener('click', () => { $('tm-cx').value = b.dataset.tmcx; $('tm-cy').value = b.dataset.tmcy; syncTrussModalSummary(); }));
+      ['tm-span','tm-depth','tm-cx','tm-cy','tm-z','tm-towerh'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
       $('btn-close-truss-lib').addEventListener('click', closeTrussModal);
       $('modal-truss-lib').addEventListener('click', e => { if (e.target === $('modal-truss-lib')) closeTrussModal(); });
       $('btn-confirm-add-truss').addEventListener('click', () => {
         const pf = getTrussProfile(trussDraft.profile);
         const off = state.trusses.length * 1.5;
-        const style = $('tm-style').value;
+        const style = getTrussDraftStyle();
         const isBox = style === 'box' || style === 'box_ground' || style === 'ground_support';
         const isGS = style === 'ground_support';
-        const isLayher = style === 'layher';
         const isTable = style === 'table';
-        const span = Number(Math.max(0.4, Math.min(30, parseFloat($('tm-span').value) || (isLayher ? 2.1 : (isTable ? 1.8 : 8)))).toFixed(2));
-        const depth = Number(Math.max(0.4, Math.min(30, parseFloat($('tm-depth').value) || (isLayher ? 2.1 : (isTable ? 0.8 : 6)))).toFixed(2));
+        const span = Number(Math.max(0.4, Math.min(30, parseFloat($('tm-span').value) || (isTable ? 1.8 : 8))).toFixed(2));
+        const depth = Number(Math.max(0.4, Math.min(30, parseFloat($('tm-depth').value) || (isTable ? 0.8 : 6))).toFixed(2));
         const rawZ = parseFloat($('tm-z').value);
         const towerH = Number(Math.max(2, Math.min(14, parseFloat($('tm-towerh').value) || 6.0)).toFixed(2));
         const maxTrimZ = isGS ? Math.max(0.5, towerH - pf.sizeM - 0.15) : 12;
         const z = Number(Math.max(0, Math.min(maxTrimZ, isNaN(rawZ) ? (isTable ? 0.75 : 4) : rawZ)).toFixed(2));
-        const layherRail = $('chk-tm-layher-rail') ? $('chk-tm-layher-rail').checked : true;
         const crossX = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cx').value, 10) || 0)) : 0;
         const crossY = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cy').value, 10) || 0)) : 0;
-        const diamond = pf.chords === 4 && !isBox && !isLayher && !isTable && style !== 'tower' && !!trussDraft.diamond;
-        const defName = isLayher ? `Layher 架 ${nextUid}` : (isTable ? `普通桌面 ${nextUid}` : (isGS ? `Ground Support ${nextUid}` : undefined));
-        const tr = makeTruss({ name: defName, profile: trussDraft.profile, finish: trussDraft.finish, diamond, style, span, depth, crossX, crossY, z, towerH, layherRail, x: 4.8 + off, y: 0, swlKg: isLayher ? 1500 : (isTable ? 120 : (isGS ? Math.max(pf.defSwl, 1500) : pf.defSwl)) });
+        const diamond = pf.chords === 4 && !isBox && !isTable && style !== 'tower' && !!trussDraft.diamond;
+        const defName = isTable ? `普通桌面 ${nextUid}` : (isGS ? `Ground Support ${nextUid}` : (style === 'tower' ? `單柱立架 ${nextUid}` : undefined));
+        const tr = makeTruss({ name: defName, profile: trussDraft.profile, finish: trussDraft.finish, diamond, style, span, depth, crossX, crossY, z, towerH, x: 4.8 + off, y: 0, swlKg: isTable ? 120 : (isGS ? Math.max(pf.defSwl, 1500) : pf.defSwl) });
         state.trusses.push(tr); state.selectedType = 'truss'; state.selectedUid = tr.uid;
         closeTrussModal(); updateScene(true); pushHistory();
         const gLbl = getBoxGridLabel(tr);
-        const stLbl = style === 'beam' ? ' (無葫蘆)' : (style === 'box' ? ` ${gLbl}字框` : (style === 'box_ground' ? ` ${gLbl}字地架` : (isGS ? ` Ground Support ${gLbl}字` : (isLayher ? ' Layher 架' : (isTable ? ' 普通桌面' : '')))));
-        const szLbl = style === 'tower' ? `高 ${z}m` : ((isBox || isLayher || isTable) ? `${span}×${depth}m` : `長 ${span}m`);
-        showToast(`已加入 ${isLayher ? 'Layher 架' : (isTable ? '普通桌面（可放投影機）' : pf.label)}${diamond?' 菱形 45°':''}${isLayher||isTable?'':stLbl} · ${szLbl}`);
+        const stLbl = style === 'beam' ? ' (無葫蘆)' : (style === 'box' ? ` ${gLbl}字框` : (style === 'box_ground' ? ` ${gLbl}字地架` : (isGS ? ` Ground Support ${gLbl}字` : (isTable ? ' 普通桌面' : ''))));
+        const szLbl = style === 'tower' ? `高 ${z}m` : ((isBox || isTable) ? `${span}×${depth}m` : `長 ${span}m`);
+        showToast(`已加入 ${isTable ? '普通桌面（可放投影機）' : pf.label}${diamond?' 菱形 45°':''}${isTable?'':stLbl} · ${szLbl}`);
       });
 
       function addNewObserver() {
@@ -9993,15 +10082,28 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
 
       const selTr = () => state.trusses.find(x=>x.uid===state.selectedUid);
       $('btn-del-truss').addEventListener('click', deleteSelected);
-      $('sel-t-style').addEventListener('change', e => {
+      document.querySelectorAll('.truss-shape-btn').forEach(btn => btn.addEventListener('click', () => {
         const t = selTr(); if (!t) return;
-        t.style = e.target.value;
+        const wantBox = btn.dataset.tshape === 'box';
+        const isBox = t.style === 'box' || t.style === 'box_ground' || t.style === 'ground_support';
+        if (wantBox === isBox) return;
+        if (wantBox) {
+          t.style = t.style === 'goalpost' ? 'box_ground' : 'box';
+          if (!t.depth || t.depth < 1.5) t.depth = 6.0;
+        } else {
+          t.style = (t.style === 'box_ground' || t.style === 'ground_support') ? 'goalpost' : 'beam';
+        }
+        updateScene(true); pushHistory();
+      }));
+      document.querySelectorAll('.truss-sup-btn').forEach(btn => btn.addEventListener('click', () => {
+        const t = selTr(); if (!t) return;
+        t.style = btn.dataset.tstyle;
         if (t.style === 'ground_support') {
           const pf = getTrussProfile(t.profile);
           t.towerH = Math.max(t.towerH || 6.0, Number((t.z + pf.sizeM + 0.35).toFixed(1)));
         }
         updateScene(true); pushHistory();
-      });
+      }));
       $('btn-add-layher').addEventListener('click', () => {
         closeCtxMenu();
         const off = state.trusses.length * 1.5;
