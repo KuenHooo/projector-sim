@@ -1460,81 +1460,116 @@
     </aside>
   </div>
 
-  <!-- MODAL 0: 3D Surface Library (+ Custom .OBJ) -->
+  <!-- MODAL 0: 3D Surface Library (+ Custom .OBJ / .DAE) -->
   <div id="modal-surf-lib" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-[2px]">
     <div class="w-full max-w-3xl max-h-[84vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
         <div>
           <h2 class="text-base font-semibold">加入 3D 表面模型 · Surface Library</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">可自由疊加多面牆、弧形幕、穹頂、展體或匯入自訂 .OBJ 模型</p>
+          <p class="text-xs text-[var(--muted-foreground)]">先揀大項分類，再揀細項加入牆面、幾何體、光學件或匯入貼圖／3D 模型</p>
         </div>
         <button id="btn-close-surf-lib" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
       </div>
-      <div class="p-3 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="wall">
-          <div class="text-sm font-semibold">平面展牆 Flat Wall</div><div class="text-[var(--muted-foreground)]">可調闊度與高度的垂直投影幕／牆面</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="curved">
-          <div class="text-sm font-semibold">弧形環幕 Cyclorama</div><div class="text-[var(--muted-foreground)]">45°–260° 曲面投影幕，適合多機融合</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="floor">
-          <div class="text-sm font-semibold">地面投影幕 Floor Screen</div><div class="text-[var(--muted-foreground)]">水平地面投影面，專為直吊打地下／互動地幕設計</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="lcorner">
-          <div class="text-sm font-semibold">L 型轉角牆 L-Corner</div><div class="text-[var(--muted-foreground)]">雙垂直轉角展牆，評估角位拼接</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="uroom">
-          <div class="text-sm font-semibold">沉浸式 U 型三面牆</div><div class="text-[var(--muted-foreground)]">主牆＋左右側牆＋地面一體化空間</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="dome">
-          <div class="text-sm font-semibold">半球穹頂 Fulldome</div><div class="text-[var(--muted-foreground)]">球幕內壁投影幾何，模擬天象廳/展館</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="facade">
-          <div class="text-sm font-semibold">建築立面 3D Facade</div><div class="text-[var(--muted-foreground)]">帶立柱、挑簷與凹牆，測試遮擋陰影</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="box">
-          <div class="text-sm font-semibold">立方體 Cube</div><div class="text-[var(--muted-foreground)]">正方體／長方體展台，可投影或設為障礙物</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="sphere">
-          <div class="text-sm font-semibold">球體 Sphere (波)</div><div class="text-[var(--muted-foreground)]">360° 球面投影球／懸吊波體，支援多機球幕映射</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="cylinder">
-          <div class="text-sm font-semibold">圓柱體 Cylinder (直柱)</div><div class="text-[var(--muted-foreground)]">場館圓柱／立柱投影或遮擋柱體</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="stage">
-          <div class="text-sm font-semibold">舞台地台 Stage Deck</div><div class="text-[var(--muted-foreground)]">標準展演舞台台階與地台面</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="table">
-          <div class="text-sm font-semibold">普通桌面 AV Table</div><div class="text-[var(--muted-foreground)]">標準 1.8×0.8×0.75m 投影／控台桌，可自由調整長闊高</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="mirror">
-          <div class="text-sm font-semibold text-[var(--primary)]">🪞 光學反射鏡 Optical Mirror</div><div class="text-[var(--muted-foreground)]">SimProj 折返光路鏡面，真實折射投影光束</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="glass">
-          <div class="text-sm font-semibold">🪟 透光玻璃隔板 Glass</div><div class="text-[var(--muted-foreground)]">光線直接穿透不產生陰影遮擋，模擬展櫃/玻璃牆</div>
-        </button>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="prop">
-          <div class="text-sm font-semibold text-amber-400">🚧 障礙物 Prop (遮擋不投影)</div><div class="text-[var(--muted-foreground)]">唔受投影，但會擋住投影光柱同喺牆面投出真實陰影</div>
-        </button>
-        <label class="rounded-xl bg-[var(--background)] border border-dashed border-emerald-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
-          <div class="text-sm font-semibold text-emerald-400">匯入地面平面圖 Floor Mark (貼地下)</div>
-          <div class="text-[var(--muted-foreground)]">JPG / PNG 直接鋪平貼地做 Floor Mark 畫野，可自由縮放不改高度</div>
-          <input id="inp-surf-floorplan-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-        </label>
-        <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="floormark">
-          <div class="text-sm font-semibold text-amber-400">預設 Floor Mark 標記底圖 (貼地下)</div>
-          <div class="text-[var(--muted-foreground)]">內置 1m 標尺格線、中軸線與舞台標記貼地，方便即場擺位</div>
-        </button>
-        <label class="rounded-xl bg-[var(--background)] border border-dashed border-sky-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
-          <div class="text-sm font-semibold text-sky-400">匯入 JPG / PNG 貼圖牆面</div>
-          <div class="text-[var(--muted-foreground)]">按圖片原比例自動畫出直立 3D 牆面，亦可一鍵鋪地</div>
-          <input id="inp-surf-img-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-        </label>
-        <label class="rounded-xl bg-[var(--background)] border border-dashed border-[var(--primary)] hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
-          <div class="text-sm font-semibold text-[var(--primary)]">匯入 3D 模型 (.OBJ / .DAE)</div>
-          <div class="text-[var(--muted-foreground)]">載入 SketchUp / Blender / Rhino / C4D 模型（.DAE 自動讀真實米制尺寸）</div>
-          <input id="inp-obj-file" type="file" accept=".obj,.dae" class="hidden" />
-        </label>
+      <div class="p-3.5 overflow-y-auto space-y-3 text-xs">
+        <!-- Top-level 4-Category Selector -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button type="button" class="sm-cat-btn rounded-lg border-2 border-[var(--primary)] bg-[var(--secondary)] px-2.5 py-2 text-left" data-smcat="screens">
+            <div class="font-semibold text-xs">投影幕與牆面</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">平面 / 弧形 / 地幕 / 穹頂</div>
+          </button>
+          <button type="button" class="sm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/60 px-2.5 py-2 text-left" data-smcat="shapes">
+            <div class="font-semibold text-xs">3D 幾何與舞台</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">方塊 / 球 / 圓柱 / 舞台</div>
+          </button>
+          <button type="button" class="sm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/60 px-2.5 py-2 text-left" data-smcat="optics">
+            <div class="font-semibold text-xs">光學與遮擋</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">反射鏡 / 玻璃 / 障礙物</div>
+          </button>
+          <button type="button" class="sm-cat-btn rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/60 px-2.5 py-2 text-left" data-smcat="import">
+            <div class="font-semibold text-xs">貼圖與匯入</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">Floor Mark / 貼圖 / OBJ·DAE</div>
+          </button>
+        </div>
+
+        <!-- Pane 1: Screens & Walls -->
+        <div id="sm-pane-screens" class="sm-pane grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="wall">
+            <div class="text-sm font-semibold">平面展牆 Flat Wall</div><div class="text-[var(--muted-foreground)]">可調闊度與高度的垂直投影幕／牆面</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="curved">
+            <div class="text-sm font-semibold">弧形環幕 Cyclorama</div><div class="text-[var(--muted-foreground)]">45°–260° 曲面投影幕，適合多機融合</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="floor">
+            <div class="text-sm font-semibold">地面投影幕 Floor Screen</div><div class="text-[var(--muted-foreground)]">水平地面投影面，專為直吊打地下／互動地幕設計</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="lcorner">
+            <div class="text-sm font-semibold">L 型轉角牆 L-Corner</div><div class="text-[var(--muted-foreground)]">雙垂直轉角展牆，評估角位拼接</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="uroom">
+            <div class="text-sm font-semibold">沉浸式 U 型三面牆</div><div class="text-[var(--muted-foreground)]">主牆＋左右側牆＋地面一體化空間</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="dome">
+            <div class="text-sm font-semibold">半球穹頂 Fulldome</div><div class="text-[var(--muted-foreground)]">球幕內壁投影幾何，模擬天象廳/展館</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="facade">
+            <div class="text-sm font-semibold">建築立面 3D Facade</div><div class="text-[var(--muted-foreground)]">帶立柱、挑簷與凹牆，測試遮擋陰影</div>
+          </button>
+        </div>
+
+        <!-- Pane 2: 3D Shapes & Stage -->
+        <div id="sm-pane-shapes" class="sm-pane hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="box">
+            <div class="text-sm font-semibold">立方體 Cube</div><div class="text-[var(--muted-foreground)]">正方體／長方體展台，可投影或設為障礙物</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="sphere">
+            <div class="text-sm font-semibold">球體 Sphere (波)</div><div class="text-[var(--muted-foreground)]">360° 球面投影球／懸吊波體，支援多機球幕映射</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="cylinder">
+            <div class="text-sm font-semibold">圓柱體 Cylinder (直柱)</div><div class="text-[var(--muted-foreground)]">場館圓柱／立柱投影或遮擋柱體</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="stage">
+            <div class="text-sm font-semibold">舞台地台 Stage Deck</div><div class="text-[var(--muted-foreground)]">標準展演舞台台階與地台面</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="table">
+            <div class="text-sm font-semibold">普通桌面 AV Table</div><div class="text-[var(--muted-foreground)]">標準 1.8×0.8×0.75m 投影／控台桌，可自由調整長闊高</div>
+          </button>
+        </div>
+
+        <!-- Pane 3: Optics & Obstacles -->
+        <div id="sm-pane-optics" class="sm-pane hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="mirror">
+            <div class="text-sm font-semibold text-[var(--primary)]">光學反射鏡 Optical Mirror</div><div class="text-[var(--muted-foreground)]">SimProj 折返光路鏡面，真實折射投影光束</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="glass">
+            <div class="text-sm font-semibold">透光玻璃隔板 Glass</div><div class="text-[var(--muted-foreground)]">光線直接穿透不產生陰影遮擋，模擬展櫃/玻璃牆</div>
+          </button>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="prop">
+            <div class="text-sm font-semibold text-amber-400">障礙物 Prop (遮擋不投影)</div><div class="text-[var(--muted-foreground)]">唔受投影，但會擋住投影光柱同喺牆面投出真實陰影</div>
+          </button>
+        </div>
+
+        <!-- Pane 4: Floor Mark, Textures & 3D Import -->
+        <div id="sm-pane-import" class="sm-pane hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="rounded-xl bg-[var(--background)] border border-dashed border-emerald-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
+            <div class="text-sm font-semibold text-emerald-400">匯入地面平面圖 Floor Mark (貼地下)</div>
+            <div class="text-[var(--muted-foreground)]">JPG / PNG 直接鋪平貼地做 Floor Mark 畫野，可自由縮放不改高度</div>
+            <input id="inp-surf-floorplan-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="floormark">
+            <div class="text-sm font-semibold text-amber-400">預設 Floor Mark 標記底圖 (貼地下)</div>
+            <div class="text-[var(--muted-foreground)]">內置 1m 標尺格線、中軸線與舞台標記貼地，方便即場擺位</div>
+          </button>
+          <label class="rounded-xl bg-[var(--background)] border border-dashed border-sky-500/70 hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
+            <div class="text-sm font-semibold text-sky-400">匯入 JPG / PNG 貼圖牆面</div>
+            <div class="text-[var(--muted-foreground)]">按圖片原比例自動畫出直立 3D 牆面，亦可一鍵鋪地</div>
+            <input id="inp-surf-img-new" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+          <label class="rounded-xl bg-[var(--background)] border border-dashed border-[var(--primary)] hover:bg-[var(--secondary)] p-3 text-left space-y-1 cursor-pointer block">
+            <div class="text-sm font-semibold text-[var(--primary)]">匯入 3D 模型 (.OBJ / .DAE)</div>
+            <div class="text-[var(--muted-foreground)]">載入 SketchUp / Blender / Rhino / C4D 模型（.DAE 自動讀真實米制尺寸）</div>
+            <input id="inp-obj-file" type="file" accept=".obj,.dae" class="hidden" />
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -8474,7 +8509,25 @@
       let toastT=null;
       function showToast(msg) { const el=$('toast'); el.textContent=msg; el.style.opacity='1'; clearTimeout(toastT); toastT=setTimeout(()=>el.style.opacity='0',2300); }
 
-      function openSurfaceModal() { closeCtxMenu(); $('modal-surf-lib').classList.remove('hidden'); $('modal-surf-lib').classList.add('flex'); }
+      let surfModalCat = 'screens';
+      function setSurfModalCat(cat) {
+        surfModalCat = cat || 'screens';
+        document.querySelectorAll('.sm-cat-btn').forEach(btn => {
+          const on = btn.dataset.smcat === surfModalCat;
+          btn.classList.toggle('border-2', on);
+          btn.classList.toggle('border-[var(--primary)]', on);
+          btn.classList.toggle('bg-[var(--secondary)]', on);
+          btn.classList.toggle('border', !on);
+          btn.classList.toggle('border-[var(--border)]', !on);
+          btn.classList.toggle('bg-[var(--background)]', !on);
+        });
+        document.querySelectorAll('.sm-pane').forEach(pane => {
+          pane.classList.toggle('hidden', pane.id !== `sm-pane-${surfModalCat}`);
+        });
+      }
+      document.querySelectorAll('.sm-cat-btn').forEach(btn => btn.addEventListener('click', () => setSurfModalCat(btn.dataset.smcat)));
+
+      function openSurfaceModal(cat) { closeCtxMenu(); setSurfModalCat(typeof cat === 'string' ? cat : surfModalCat); $('modal-surf-lib').classList.remove('hidden'); $('modal-surf-lib').classList.add('flex'); }
       function closeSurfaceModal() { $('modal-surf-lib').classList.add('hidden'); $('modal-surf-lib').classList.remove('flex'); }
 
       function createFloorMarkCanvas(wM = 10, dM = 8) {
