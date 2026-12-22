@@ -134,8 +134,11 @@
       <button id="btn-add-surface" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 flex items-center gap-0.5" title="新增 3D 表面 / 牆面 / 鏡面 (Shift+A)">
         <span>+</span><span id="txt-add-surf">表面</span>
       </button>
-      <button id="btn-add-truss" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="新增鋁合金桁架">
+      <button id="btn-add-truss" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="新增鋁合金桁架 / Ground Support / 桌面">
         <span>+</span><span id="txt-add-truss">桁架</span>
+      </button>
+      <button id="btn-add-layher" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="新增自由組合 Layher 鋼管架">
+        <span>+</span><span id="txt-add-layher">Layher</span>
       </button>
       <button id="btn-add-proj" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="開啟投影機與鏡頭庫">
         <span>+</span><span id="txt-add-proj">投影機</span>
@@ -877,11 +880,11 @@
             </div>
             <details class="insp-acc" open>
               <summary>
-                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>規格與結構</span></span>
+                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span id="lbl-t-struct-sec">規格與結構</span></span>
                 <span id="val-t-prof" class="font-mono text-[10px] text-[var(--primary)] font-normal">290×290mm</span>
               </summary>
               <div class="acc-body space-y-2">
-                <div class="grid grid-cols-4 gap-1">
+                <div id="wrap-t-prof-grid" class="grid grid-cols-4 gap-1">
                   <button class="truss-prof-btn px-1 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium text-center" data-tprof="box300">
                     <div class="text-[11px]">300</div><div class="text-[9px] text-[var(--muted-foreground)] font-mono">方管</div>
                   </button>
@@ -896,7 +899,7 @@
                   </button>
                 </div>
                 <div class="grid grid-cols-[1fr_88px] gap-1.5 items-end">
-                  <div class="space-y-0.5">
+                  <div id="wrap-t-style-select" class="space-y-0.5">
                     <label class="text-[10px] text-[var(--muted-foreground)]">搭建形式</label>
                     <select id="sel-t-style" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1 text-[11px] outline-none">
                       <option value="beam">懸空橫樑（無葫蘆）</option>
@@ -910,6 +913,7 @@
                       <option value="tower">單柱立架</option>
                     </select>
                   </div>
+                  <div id="wrap-t-layher-fin-lbl" class="hidden text-[10.5px] text-[var(--muted-foreground)] self-center">鋼管外觀</div>
                   <div class="grid grid-cols-2 gap-1">
                     <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="silver">銀鋁</button>
                     <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="black">黑鋁</button>
@@ -918,62 +922,111 @@
                 <div id="wrap-t-layher-rail" class="hidden pt-1.5 border-t border-[var(--border)]/70 space-y-2">
                   <div class="flex items-center justify-between">
                     <span class="font-medium text-[11px] text-[var(--primary)]">Layher 自由組合</span>
-                    <span id="val-t-layher-info" class="font-mono text-[10px] text-[var(--muted-foreground)]">1×1格 · 2層</span>
+                    <span id="val-t-layher-info" class="font-mono text-[10px] text-[var(--muted-foreground)]">2×1格 · 2層</span>
                   </div>
-                  <div class="grid grid-cols-3 gap-1 text-[10px]">
-                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">左右格 Cols</span><input id="num-t-lcols" type="number" min="1" max="8" step="1" value="1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-center outline-none" /></label>
-                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">前後格 Rows</span><input id="num-t-lrows" type="number" min="1" max="6" step="1" value="1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-center outline-none" /></label>
-                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">總層數 Lvl</span><input id="num-t-llvls" type="number" min="1" max="8" step="1" value="2" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5 font-mono text-center outline-none" /></label>
-                  </div>
-                  <div class="grid grid-cols-3 gap-1 text-[10px]">
-                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">單格闊(m)</span><input id="num-t-lbayw" type="number" min="0.7" max="4.0" step="0.05" value="2.07" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
-                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">單格深(m)</span><input id="num-t-lbayd" type="number" min="0.7" max="4.0" step="0.05" value="2.07" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
-                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">每層高(m)</span><input id="num-t-llvlh" type="number" min="0.5" max="3.0" step="0.1" value="2.0" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
-                  </div>
-                  <div class="flex items-center gap-1 text-[10px]">
-                    <span class="text-[var(--muted-foreground)] shrink-0">標準格:</span>
-                    <button type="button" class="layher-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="1.57">1.57</button>
-                    <button type="button" class="layher-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="2.07">2.07</button>
-                    <button type="button" class="layher-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="2.57">2.57</button>
-                    <button type="button" class="layher-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="3.07">3.07</button>
+                  <div class="grid grid-cols-4 gap-1 text-[10px]">
+                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">左右格</span><input id="num-t-lcols" type="number" min="1" max="8" step="1" value="2" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
+                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">前後格</span><input id="num-t-lrows" type="number" min="1" max="6" step="1" value="1" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
+                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">總層數</span><input id="num-t-llvls" type="number" min="1" max="8" step="1" value="2" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
+                    <label class="flex flex-col gap-0.5"><span class="text-[var(--muted-foreground)]">層高(m)</span><input id="num-t-llvlh" type="number" min="0.5" max="3.0" step="0.1" value="2.0" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 font-mono text-center outline-none" /></label>
                   </div>
                   <div class="flex flex-wrap items-center gap-1 text-[10px]">
-                    <span class="text-[var(--muted-foreground)] shrink-0">組合:</span>
+                    <span class="text-[var(--muted-foreground)] shrink-0">快速組合:</span>
                     <button type="button" class="layher-preset-btn px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]" data-lpre="full">方陣</button>
                     <button type="button" class="layher-preset-btn px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]" data-lpre="lshape">L型</button>
                     <button type="button" class="layher-preset-btn px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]" data-lpre="ushape">U型</button>
                     <button type="button" class="layher-preset-btn px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]" data-lpre="step">階梯雙層</button>
                     <button type="button" class="layher-preset-btn px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]" data-lpre="twin">雙塔</button>
                   </div>
+
+                  <!-- Global Per-Level Deck Planks Toggle -->
                   <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-1.5 space-y-1">
                     <div class="flex items-center justify-between text-[10px]">
-                      <span class="text-[var(--muted-foreground)]">平面格仔（上方＝前面）</span>
-                      <div class="inline-flex rounded border border-[var(--border)] overflow-hidden">
-                        <button type="button" id="btn-lmode-toggle" class="px-1.5 py-0.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">開關</button>
-                        <button type="button" id="btn-lmode-level" class="px-1.5 py-0.5 bg-[var(--background)] text-[var(--muted-foreground)]">調層數</button>
+                      <span class="font-medium text-[var(--foreground)]">全架每層踏板（點擊開／關該層）</span>
+                    </div>
+                    <div id="layher-global-decks" class="flex flex-wrap gap-1"></div>
+                  </div>
+
+                  <!-- Global 4-Side Guardrails & Braces -->
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[10px]">
+                      <span class="text-[var(--muted-foreground)]">全架圍欄（四邊獨立）</span>
+                      <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-t-lbraces" type="checkbox" checked class="accent-[var(--primary)]" /><span>斜撐</span></label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-t-layher-rail" type="checkbox" checked class="accent-[var(--primary)]" /><span>全開/關</span></label>
                       </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1 text-[10.5px]">
+                      <button type="button" class="layher-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="f">前</button>
+                      <button type="button" class="layher-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="b">後</button>
+                      <button type="button" class="layher-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="l">左</button>
+                      <button type="button" class="layher-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="r">右</button>
+                    </div>
+                  </div>
+
+                  <!-- Interactive 2D Bay Grid (Click any cell to select & edit independently!) -->
+                  <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-1.5 space-y-1.5">
+                    <div class="flex items-center justify-between text-[10px]">
+                      <span class="font-medium">點選格仔獨立控制（上方＝前面）</span>
+                      <span class="text-[var(--muted-foreground)] font-mono">左→右</span>
                     </div>
                     <div id="layher-cell-grid" class="grid gap-1"></div>
                   </div>
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-[10px]">
-                      <span class="text-[var(--muted-foreground)]">圍欄與踢腳板（四邊獨立）</span>
-                      <label class="inline-flex items-center gap-1 cursor-pointer">
-                        <input id="chk-t-layher-rail" type="checkbox" checked class="accent-[var(--primary)]" />
-                        <span>全開/全關</span>
+
+                  <!-- Selected Cell Independent Control Card -->
+                  <div id="layher-cell-editor" class="rounded-lg bg-[var(--background)] border border-[var(--primary)]/50 p-2 space-y-1.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span id="lbl-lcell-title" class="font-semibold text-[11px] text-[var(--primary)]">格位 R1·C1</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" id="btn-lcell-dec" class="w-5 h-5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-mono text-[11px] leading-none">-</button>
+                        <span id="val-lcell-lvl" class="font-mono text-[10.5px] min-w-[26px] text-center font-semibold">2F</span>
+                        <button type="button" id="btn-lcell-inc" class="w-5 h-5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-mono text-[11px] leading-none">+</button>
+                        <button type="button" id="btn-lcell-toggle" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[10px]">設為空</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                      <label class="flex items-center justify-between gap-1 bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5">
+                        <span class="text-[var(--muted-foreground)]">此列闊</span>
+                        <div class="flex items-center gap-0.5"><input id="num-lcell-w" type="number" min="0.7" max="4.0" step="0.05" value="2.07" class="w-11 bg-transparent font-mono text-right outline-none" /><span class="text-[var(--muted-foreground)]">m</span></div>
+                      </label>
+                      <label class="flex items-center justify-between gap-1 bg-[var(--card)] border border-[var(--border)] rounded px-1.5 py-0.5">
+                        <span class="text-[var(--muted-foreground)]">此行深</span>
+                        <div class="flex items-center gap-0.5"><input id="num-lcell-d" type="number" min="0.7" max="4.0" step="0.05" value="2.07" class="w-11 bg-transparent font-mono text-right outline-none" /><span class="text-[var(--muted-foreground)]">m</span></div>
                       </label>
                     </div>
-                    <div class="grid grid-cols-4 gap-1 text-[10.5px]">
-                      <button type="button" class="layher-rail-btn py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="f">前</button>
-                      <button type="button" class="layher-rail-btn py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="b">後</button>
-                      <button type="button" class="layher-rail-btn py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="l">左</button>
-                      <button type="button" class="layher-rail-btn py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lrail="r">右</button>
+                    <div class="flex items-center gap-1 text-[9.5px]">
+                      <span class="text-[var(--muted-foreground)] shrink-0">標準:</span>
+                      <button type="button" class="lcell-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="1.09">1.09</button>
+                      <button type="button" class="lcell-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="1.57">1.57</button>
+                      <button type="button" class="lcell-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="2.07">2.07</button>
+                      <button type="button" class="lcell-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="2.57">2.57</button>
+                      <button type="button" class="lcell-bay-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono" data-lbay="3.07">3.07</button>
                     </div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] pt-0.5">
-                    <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-t-lmiddeck" type="checkbox" class="accent-[var(--primary)]" /><span>每層鋪踏板</span></label>
-                    <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-t-lbraces" type="checkbox" checked class="accent-[var(--primary)]" /><span>斜撐</span></label>
-                    <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-t-lladder" type="checkbox" class="accent-[var(--primary)]" /><span>爬梯</span></label>
+                    <div id="wrap-lcell-active-opts" class="space-y-1.5 pt-1 border-t border-[var(--border)]/60">
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[10px]">
+                          <span class="text-[var(--muted-foreground)]">此格每層踏板</span>
+                          <button type="button" id="btn-lcell-deck-reset" class="text-[9.5px] text-[var(--primary)] hover:underline hidden">重設跟全架</button>
+                        </div>
+                        <div id="layher-cell-decks" class="flex flex-wrap gap-1"></div>
+                      </div>
+                      <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[10px]">
+                          <span class="text-[var(--muted-foreground)]">此格四邊圍欄</span>
+                          <button type="button" id="btn-lcell-rail-reset" class="text-[9.5px] text-[var(--primary)] hover:underline hidden">重設跟全架</button>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 text-[10px]">
+                          <button type="button" class="lcell-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lcrail="f">前</button>
+                          <button type="button" class="lcell-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lcrail="b">後</button>
+                          <button type="button" class="lcell-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lcrail="l">左</button>
+                          <button type="button" class="lcell-rail-btn py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-medium" data-lcrail="r">右</button>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-3 text-[10px] pt-0.5">
+                        <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-lcell-brace" type="checkbox" checked class="accent-[var(--primary)]" /><span>此格斜撐</span></label>
+                        <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chk-lcell-ladder" type="checkbox" class="accent-[var(--primary)]" /><span>此格爬梯</span></label>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div id="wrap-t-gs-lift" class="hidden pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
@@ -1001,7 +1054,7 @@
                     <button type="button" class="truss-diam-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tdiam="1" title="4方桁架旋轉 45° 菱形吊裝，單下弦直扣 Clamp">菱形 45°</button>
                   </div>
                 </div>
-                <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
+                <div id="wrap-t-truss-dims" class="pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
                   <div class="flex justify-between items-center gap-2">
                     <span class="font-medium text-[11px]">長度 / 闊度</span>
                     <div class="flex items-center gap-1 font-mono">
@@ -1063,7 +1116,7 @@
             </details>
             <details class="insp-acc" open>
               <summary>
-                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>已掛載投影機</span></span>
+                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span id="lbl-t-mounted-sec">已掛載投影機</span></span>
                 <span id="truss-mounted-cnt" class="font-mono text-[10px] text-[var(--muted-foreground)] font-normal">0 台</span>
               </summary>
               <div class="acc-body space-y-1.5">
@@ -1074,8 +1127,8 @@
                 </div>
               </div>
             </details>
-            <details class="insp-acc">
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 位置與承重微調 (SWL)</span></span></summary>
+            <details id="wrap-t-swl-acc" class="insp-acc">
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>位置與承重微調 (SWL)</span></span></summary>
               <div class="acc-body space-y-1.5">
                 <div><div class="flex justify-between"><span>Z 前後深度</span><span id="val-t-x" class="font-mono">--</span></div><input id="rng-t-x" type="range" min="-6" max="18" step="0.1" /></div>
                 <div><div class="flex justify-between"><span>X 左右</span><span id="val-t-y" class="font-mono">--</span></div><input id="rng-t-y" type="range" min="-12" max="12" step="0.1" /></div>
@@ -3638,12 +3691,20 @@
       }
 
       function getLayherConfig(tr) {
-        const bayW = Math.max(0.7, Math.min(4.0, tr.layherBayW || 2.07));
-        const bayD = Math.max(0.7, Math.min(4.0, tr.layherBayD || 2.07));
+        const defBayW = Math.max(0.7, Math.min(4.0, tr.layherBayW || 2.07));
+        const defBayD = Math.max(0.7, Math.min(4.0, tr.layherBayD || 2.07));
         const lvlH = Math.max(0.5, Math.min(3.0, tr.layherLevelH || 2.0));
-        const cols = Math.max(1, Math.min(8, parseInt(tr.layherCols, 10) || Math.max(1, Math.round((tr.span || bayW) / bayW))));
-        const rows = Math.max(1, Math.min(6, parseInt(tr.layherRows, 10) || Math.max(1, Math.round((tr.depth || bayD) / bayD))));
+        const cols = Math.max(1, Math.min(8, parseInt(tr.layherCols, 10) || Math.max(1, Math.round((tr.span || defBayW) / defBayW))));
+        const rows = Math.max(1, Math.min(6, parseInt(tr.layherRows, 10) || Math.max(1, Math.round((tr.depth || defBayD) / defBayD))));
         const levels = Math.max(1, Math.min(8, parseInt(tr.layherLevels, 10) || Math.max(1, Math.round((tr.z || 4.0) / lvlH))));
+        const colWs = Array.from({ length: cols }, (_, c) => {
+          const v = Array.isArray(tr.layherColWs) && tr.layherColWs[c] != null ? parseFloat(tr.layherColWs[c]) : defBayW;
+          return Number(Math.max(0.7, Math.min(4.0, isNaN(v) ? defBayW : v)).toFixed(2));
+        });
+        const rowDs = Array.from({ length: rows }, (_, r) => {
+          const v = Array.isArray(tr.layherRowDs) && tr.layherRowDs[r] != null ? parseFloat(tr.layherRowDs[r]) : defBayD;
+          return Number(Math.max(0.7, Math.min(4.0, isNaN(v) ? defBayD : v)).toFixed(2));
+        });
         const raw = Array.isArray(tr.layherCells) ? tr.layherCells : null;
         const cells = new Array(rows * cols);
         let activeCount = 0, maxLvl = 0;
@@ -3659,30 +3720,77 @@
         const defR = tr.layherRail !== false;
         const rObj = tr.layherRails || { f: defR, b: defR, l: defR, r: defR };
         const rails = { f: rObj.f !== false, b: rObj.b !== false, l: rObj.l !== false, r: rObj.r !== false };
-        const w = Number((cols * bayW).toFixed(2));
-        const d = Number((rows * bayD).toFixed(2));
+        const deckLvls = Array.from({ length: levels }, (_, idx) => {
+          if (Array.isArray(tr.layherDeckLvls) && idx < tr.layherDeckLvls.length && typeof tr.layherDeckLvls[idx] === 'boolean') {
+            return tr.layherDeckLvls[idx];
+          }
+          return tr.layherMidDeck ? true : (idx === levels - 1);
+        });
+        const cellMeta = (tr.layherCellMeta && typeof tr.layherCellMeta === 'object') ? tr.layherCellMeta : {};
+        const w = Number(colWs.reduce((a, b) => a + b, 0).toFixed(2));
+        const d = Number(rowDs.reduce((a, b) => a + b, 0).toFixed(2));
+        const xsL = [-d * 0.5];
+        for (let r = 0; r < rows; r++) xsL.push(Number((xsL[r] + rowDs[r]).toFixed(4)));
+        const ysL = [-w * 0.5];
+        for (let c = 0; c < cols; c++) ysL.push(Number((ysL[c] + colWs[c]).toFixed(4)));
         const hDeck = Number((Math.max(1, maxLvl) * lvlH).toFixed(2));
+        const cellAt = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols) ? cells[r * cols + c] : 0;
+        const getMeta = (r, c) => cellMeta[`${r}_${c}`] || null;
+        const cellDeckAt = (r, c, l) => {
+          const lv = cellAt(r, c);
+          if (lv <= 0 || l < 1 || l > lv) return false;
+          const m = getMeta(r, c);
+          if (m && m.decks && typeof m.decks[l] === 'boolean') return m.decks[l];
+          // If this cell's top level is below global max, default its own top level to decked unless explicitly off
+          if (l === lv && Array.isArray(tr.layherDeckLvls) === false && !tr.layherMidDeck) return true;
+          return !!deckLvls[l - 1];
+        };
+        const cellRailAt = (r, c, side) => {
+          const m = getMeta(r, c);
+          if (m && m.rails && typeof m.rails[side] === 'boolean') return m.rails[side];
+          return !!rails[side];
+        };
+        const cellBraceAt = (r, c) => {
+          const m = getMeta(r, c);
+          if (m && typeof m.brace === 'boolean') return m.brace;
+          return tr.layherBraces !== false;
+        };
+        const cellLadderAt = (r, c) => {
+          const m = getMeta(r, c);
+          if (m && typeof m.ladder === 'boolean') return m.ladder;
+          return false;
+        };
         return {
-          cols, rows, levels, bayW, bayD, lvlH, cells, activeCount, maxLvl, w, d, hDeck, rails,
-          midDeck: !!tr.layherMidDeck,
+          cols, rows, levels, bayW: defBayW, bayD: defBayD, colWs, rowDs, xsL, ysL, lvlH,
+          cells, cellMeta, activeCount, maxLvl, w, d, hDeck, rails, deckLvls,
           braces: tr.layherBraces !== false,
           ladder: !!tr.layherLadder,
-          cellAt: (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols) ? cells[r * cols + c] : 0
+          cellAt, getMeta, cellDeckAt, cellRailAt, cellBraceAt, cellLadderAt
         };
       }
       function getLayherDeckZAt(tr, lx, ly) {
         const cfg = getLayherConfig(tr);
-        const r = Math.max(0, Math.min(cfg.rows - 1, Math.floor((lx + cfg.d * 0.5) / cfg.bayD)));
-        const c = Math.max(0, Math.min(cfg.cols - 1, Math.floor((ly + cfg.w * 0.5) / cfg.bayW)));
+        let r = cfg.rows - 1;
+        for (let i = 0; i < cfg.rows; i++) { if (lx <= cfg.xsL[i + 1] + 1e-4) { r = i; break; } }
+        let c = cfg.cols - 1;
+        for (let j = 0; j < cfg.cols; j++) { if (ly <= cfg.ysL[j + 1] + 1e-4) { c = j; break; } }
         const lvl = cfg.cellAt(r, c);
-        return lvl > 0 ? Number((lvl * cfg.lvlH).toFixed(2)) : cfg.hDeck;
+        if (lvl <= 0) return cfg.hDeck;
+        // Snap to highest decked floor in this cell (fallback to top of cell)
+        for (let l = lvl; l >= 1; l--) {
+          if (cfg.cellDeckAt(r, c, l)) return Number((l * cfg.lvlH).toFixed(2));
+        }
+        return Number((lvl * cfg.lvlH).toFixed(2));
       }
       function applyLayherDims(tr) {
         if (!tr || tr.style !== 'layher') return;
         const cfg = getLayherConfig(tr);
         tr.layherCols = cfg.cols; tr.layherRows = cfg.rows; tr.layherLevels = cfg.levels;
-        tr.layherBayW = cfg.bayW; tr.layherBayD = cfg.bayD; tr.layherLevelH = cfg.lvlH;
+        tr.layherColWs = cfg.colWs; tr.layherRowDs = cfg.rowDs;
+        tr.layherBayW = cfg.colWs[0] || cfg.bayW; tr.layherBayD = cfg.rowDs[0] || cfg.bayD;
+        tr.layherLevelH = cfg.lvlH;
         tr.layherCells = cfg.cells;
+        tr.layherDeckLvls = cfg.deckLvls;
         tr.layherRails = cfg.rails;
         tr.layherRail = cfg.rails.f || cfg.rails.b || cfg.rails.l || cfg.rails.r;
         tr.span = cfg.w;
@@ -3930,16 +4038,13 @@
             });
             pickBoxes.push({ uid: tr.uid, tr, minL: [-d * 0.52, -w * 0.52, 0], maxL: [d * 0.52, w * 0.52, hTab + 0.04] });
           } else if (tr.style === 'layher') {
-            // Modular Free-Assembly Layher Allround Steel Scaffolding / Projector Tower!
+            // Modular Free-Assembly Layher Allround Steel Scaffolding (Per-Cell & Per-Level Control!)
             const cfg = getLayherConfig(tr);
-            const { cols, rows, bayW, bayD, lvlH, w, d, rails, midDeck, braces, ladder, cellAt } = cfg;
+            const { cols, rows, colWs, rowDs, xsL, ysL, lvlH, w, d, cellAt, cellDeckAt, cellRailAt, cellBraceAt, cellLadderAt } = cfg;
             const hs = w * 0.5, hd = d * 0.5;
             const poleR = 0.025, ledgerR = 0.020, diagR = 0.017;
             const colDeck = isSel ? [0.85, 0.72, 0.28, 0.45] : [0.23, 0.26, 0.31, 0.34];
             const colToe  = isSel ? [0.95, 0.78, 0.24, 0.50] : [0.85, 0.62, 0.14, 0.42];
-            const xsL = [], ysL = [];
-            for (let i = 0; i <= rows; i++) xsL.push(-hd + i * bayD);
-            for (let j = 0; j <= cols; j++) ysL.push(-hs + j * bayW);
 
             // Track exact top Z needed for every vertical standard pole (i, j)
             const poleMaxZ = Array.from({ length: rows + 1 }, (_, i) =>
@@ -3957,14 +4062,14 @@
                 const adjF = cellAt(i - 1, c), adjB = cellAt(i, c);
                 const maxL = Math.max(adjF, adjB), minL = Math.min(adjF, adjB);
                 if (maxL === 0) continue;
-                const y0 = ysL[c], y1 = ysL[c + 1], ym = (y0 + y1) * 0.5;
+                const y0 = ysL[c], y1 = ysL[c + 1], ym = (y0 + y1) * 0.5, bwC = colWs[c];
                 addTube(tf(cx, y0, 0.25), tf(cx, y1, 0.25), ledgerR, 6, colMain, true);
                 for (let l = 1; l <= maxL; l++) {
                   const zl = l * lvlH - 0.05;
                   addTube(tf(cx, y0, zl), tf(cx, y1, zl), ledgerR, 6, colMain, true);
                 }
-                // Diagonal braces on outer exposed faces
-                if (braces && minL === 0) {
+                const ownerR = adjB > adjF ? i : (i - 1);
+                if (minL === 0 && cellBraceAt(ownerR, c)) {
                   for (let l = 0; l < maxL; l++) {
                     const z0 = l === 0 ? 0.25 : l * lvlH - 0.05;
                     const z1 = (l + 1) * lvlH - 0.05;
@@ -3972,14 +4077,13 @@
                     addTube(tf(cx, flip ? y0 : y1, z0), tf(cx, flip ? y1 : y0, z1), diagR, 5, colBrace);
                   }
                 }
-                // Exposed top drop-off guardrail (Front -X if adjB > adjF, Back +X if adjF > adjB)
                 if (adjB !== adjF) {
                   const side = adjB > adjF ? 'f' : 'b';
-                  if (rails[side]) {
+                  if (cellRailAt(ownerR, c, side)) {
                     const topZ = maxL * lvlH;
                     addTube(tf(cx, y0, topZ + 0.52), tf(cx, y1, topZ + 0.52), ledgerR, 6, colMain, true);
                     addTube(tf(cx, y0, topZ + 1.02), tf(cx, y1, topZ + 1.02), ledgerR, 6, colMain, true);
-                    addBox(tf, cx + (side === 'f' ? 0.02 : -0.02), ym, topZ + 0.075, 0.025, bayW - 0.04, 0.15, colToe);
+                    addBox(tf, cx + (side === 'f' ? 0.02 : -0.02), ym, topZ + 0.075, 0.025, bwC - 0.04, 0.15, colToe);
                     bumpPole(i, c, topZ + 1.05);
                     bumpPole(i, c + 1, topZ + 1.05);
                   }
@@ -3989,7 +4093,7 @@
 
             // 2. Horizontal Ledgers, Exposed Guardrails/Toe-boards, and Diagonal Braces on X-edges (along Depth)
             for (let r = 0; r < rows; r++) {
-              const x0 = xsL[r], x1 = xsL[r + 1], xm = (x0 + x1) * 0.5;
+              const x0 = xsL[r], x1 = xsL[r + 1], xm = (x0 + x1) * 0.5, bdR = rowDs[r];
               for (let j = 0; j <= cols; j++) {
                 const cy = ysL[j];
                 const adjL = cellAt(r, j - 1), adjR = cellAt(r, j);
@@ -4000,7 +4104,8 @@
                   const zl = l * lvlH - 0.05;
                   addTube(tf(x0, cy, zl), tf(x1, cy, zl), ledgerR, 6, colMain, true);
                 }
-                if (braces && minL === 0) {
+                const ownerC = adjR > adjL ? j : (j - 1);
+                if (minL === 0 && cellBraceAt(r, ownerC)) {
                   for (let l = 0; l < maxL; l++) {
                     const z0 = l === 0 ? 0.25 : l * lvlH - 0.05;
                     const z1 = (l + 1) * lvlH - 0.05;
@@ -4010,11 +4115,11 @@
                 }
                 if (adjR !== adjL) {
                   const side = adjR > adjL ? 'l' : 'r';
-                  if (rails[side]) {
+                  if (cellRailAt(r, ownerC, side)) {
                     const topZ = maxL * lvlH;
                     addTube(tf(x0, cy, topZ + 0.52), tf(x1, cy, topZ + 0.52), ledgerR, 6, colMain, true);
                     addTube(tf(x0, cy, topZ + 1.02), tf(x1, cy, topZ + 1.02), ledgerR, 6, colMain, true);
-                    addBox(tf, xm, cy + (side === 'l' ? 0.02 : -0.02), topZ + 0.075, bayD - 0.04, 0.025, 0.15, colToe);
+                    addBox(tf, xm, cy + (side === 'l' ? 0.02 : -0.02), topZ + 0.075, bdR - 0.04, 0.025, 0.15, colToe);
                     bumpPole(r, j, topZ + 1.05);
                     bumpPole(r + 1, j, topZ + 1.05);
                   }
@@ -4038,33 +4143,27 @@
               }
             }
 
-            // 4. Steel Deck Planks per Active Bay (top deck + optional intermediate decks)
-            let ladderBay = null;
+            // 4. Steel Deck Planks per Active Bay & Per Level + Per-Cell Access Ladders
             for (let r = 0; r < rows; r++) {
+              const bdR = rowDs[r], xm = (xsL[r] + xsL[r + 1]) * 0.5;
               for (let c = 0; c < cols; c++) {
                 const lvl = cellAt(r, c);
                 if (lvl <= 0) continue;
-                if (!ladderBay || r > ladderBay.r || (r === ladderBay.r && lvl > ladderBay.lvl)) {
-                  ladderBay = { r, c, lvl };
+                const bwC = colWs[c], ym = (ysL[c] + ysL[c + 1]) * 0.5;
+                for (let l = 1; l <= lvl; l++) {
+                  if (cellDeckAt(r, c, l)) {
+                    addBox(tf, xm, ym, l * lvlH - 0.03, bdR - 0.05, bwC - 0.05, 0.06, colDeck);
+                  }
                 }
-                const xm = (xsL[r] + xsL[r + 1]) * 0.5;
-                const ym = (ysL[c] + ysL[c + 1]) * 0.5;
-                const startL = midDeck ? 1 : lvl;
-                for (let l = startL; l <= lvl; l++) {
-                  addBox(tf, xm, ym, l * lvlH - 0.03, bayD - 0.05, bayW - 0.05, 0.06, colDeck);
+                if (cellLadderAt(r, c)) {
+                  const lxLad = xsL[r + 1] + 0.06;
+                  const zLadTop = lvl * lvlH + 0.06;
+                  addTube(tf(lxLad, ym - 0.21, 0.04), tf(lxLad, ym - 0.21, zLadTop), 0.016, 5, colCoupler, true);
+                  addTube(tf(lxLad, ym + 0.21, 0.04), tf(lxLad, ym + 0.21, zLadTop), 0.016, 5, colCoupler, true);
+                  for (let zr = 0.30; zr < zLadTop - 0.08; zr += 0.30) {
+                    addTube(tf(lxLad, ym - 0.21, zr), tf(lxLad, ym + 0.21, zr), 0.011, 5, colCoupler, true);
+                  }
                 }
-              }
-            }
-
-            // 5. Optional Access Ladder on the rear outer edge of the highest back bay
-            if (ladder && ladderBay) {
-              const lxLad = xsL[ladderBay.r + 1] + 0.06;
-              const lyCtr = (ysL[ladderBay.c] + ysL[ladderBay.c + 1]) * 0.5;
-              const zLadTop = ladderBay.lvl * lvlH + 0.06;
-              addTube(tf(lxLad, lyCtr - 0.21, 0.04), tf(lxLad, lyCtr - 0.21, zLadTop), 0.016, 5, colCoupler, true);
-              addTube(tf(lxLad, lyCtr + 0.21, 0.04), tf(lxLad, lyCtr + 0.21, zLadTop), 0.016, 5, colCoupler, true);
-              for (let zr = 0.30; zr < zLadTop - 0.08; zr += 0.30) {
-                addTube(tf(lxLad, lyCtr - 0.21, zr), tf(lxLad, lyCtr + 0.21, zr), 0.011, 5, colCoupler, true);
               }
             }
 
@@ -4700,7 +4799,11 @@
           layherRails: ov.layherRails ? { ...ov.layherRails } : { f: defR, b: defR, l: defR, r: defR },
           layherCols: ov.layherCols ?? null, layherRows: ov.layherRows ?? null, layherLevels: ov.layherLevels ?? null,
           layherBayW: ov.layherBayW ?? 2.07, layherBayD: ov.layherBayD ?? 2.07, layherLevelH: ov.layherLevelH ?? 2.0,
+          layherColWs: Array.isArray(ov.layherColWs) ? [...ov.layherColWs] : null,
+          layherRowDs: Array.isArray(ov.layherRowDs) ? [...ov.layherRowDs] : null,
           layherCells: Array.isArray(ov.layherCells) ? [...ov.layherCells] : null,
+          layherDeckLvls: Array.isArray(ov.layherDeckLvls) ? [...ov.layherDeckLvls] : null,
+          layherCellMeta: (ov.layherCellMeta && typeof ov.layherCellMeta === 'object') ? JSON.parse(JSON.stringify(ov.layherCellMeta)) : {},
           layherMidDeck: !!ov.layherMidDeck, layherBraces: ov.layherBraces ?? true, layherLadder: !!ov.layherLadder,
           crossX: ov.crossX ?? 0, crossY: ov.crossY ?? 0, crossXPos: Array.isArray(ov.crossXPos) ? [...ov.crossXPos] : [], crossYPos: Array.isArray(ov.crossYPos) ? [...ov.crossYPos] : [],
           swlKg: ov.swlKg ?? pf.defSwl, visible: true
@@ -5515,7 +5618,7 @@
         // PASS 3B: Solid 3D Metallic Rigging Trusses & Clamps (300 / 400 / 520 / Tri Box Truss)
         {
           const visT = state.trusses.filter(t => t.visible);
-          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${t.depth||6}:${t.towerH||6}:${t.layherRail===false?0:1}:${t.layherCols||0}:${t.layherRows||0}:${t.layherLevels||0}:${t.layherBayW||2.07}:${t.layherBayD||2.07}:${t.layherLevelH||2}:${(t.layherCells||[]).join('.')}:${t.layherRails?`${t.layherRails.f?1:0}${t.layherRails.b?1:0}${t.layherRails.l?1:0}${t.layherRails.r?1:0}`:'1111'}:${t.layherMidDeck?1:0}:${t.layherBraces===false?0:1}:${t.layherLadder?1:0}:${t.crossX||0}:${t.crossY||0}:${(t.crossXPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(t.crossYPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
+          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${t.depth||6}:${t.towerH||6}:${t.layherRail===false?0:1}:${t.layherCols||0}:${t.layherRows||0}:${t.layherLevels||0}:${t.layherBayW||2.07}:${t.layherBayD||2.07}:${t.layherLevelH||2}:${(t.layherColWs||[]).join('.')}:${(t.layherRowDs||[]).join('.')}:${(t.layherCells||[]).join('.')}:${(t.layherDeckLvls||[]).map(b=>b?1:0).join('')}:${t.layherCellMeta?JSON.stringify(t.layherCellMeta):''}:${t.layherRails?`${t.layherRails.f?1:0}${t.layherRails.b?1:0}${t.layherRails.l?1:0}${t.layherRails.r?1:0}`:'1111'}:${t.layherMidDeck?1:0}:${t.layherBraces===false?0:1}:${t.layherLadder?1:0}:${t.crossX||0}:${t.crossY||0}:${(t.crossXPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(t.crossYPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
                        + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${s.p.beamColor||''}:${(state.selectedType==='projector'||state.selectedType==='target')&&state.selectedUid===s.p.uid?1:0}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.lShapeDeg??''}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
                        + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
@@ -6719,15 +6822,22 @@
           const dep = tr.depth || (isLayher ? 2.1 : (isTable ? 0.8 : 6.0));
           const gLbl = isBox ? getBoxGridLabel(tr) : '';
           const tH = Math.max(2, tr.towerH || 6.0);
-          $('inspector-title').textContent=isLayher?'Layher 架屬性':(isTable?'普通桌面屬性':'桁架屬性');
+          $('inspector-title').textContent=isLayher?'Layher 獨立屬性':(isTable?'普通桌面屬性':'桁架屬性');
           $('inspector-badge').textContent=isLayher?`Layher · ${tr.span}×${dep}m`:(isTable?`桌面 · ${tr.span}×${dep}m`:(isBox?`${pf.short} · ${isGS?'GS ':''}${gLbl}${tr.span}×${dep}m`:`${pf.short} · ${tr.span}m`));
           $('truss-insp-name').textContent=tr.name;
-          $('truss-spec-line').textContent=isLayher?`Layher Allround Ø48.3mm · 平台高 ${fmtLen(tr.z)} · ${tr.layherRail===false?'無圍欄':'含圍欄'} · 自重 ~${selfKg}kg`
+          $('truss-spec-line').textContent=isLayher?`Layher Allround Ø48.3mm · ${tr.span}×${dep}m · 最高 ${fmtLen(tr.z)} · 自重 ~${selfKg}kg`
             :(isTable?`金屬腳架桌面 · 桌面高 ${fmtLen(tr.z)} · 可直接放投影機 · 自重 ~${selfKg}kg`
             :(isGS?`${pf.label} · 塔柱高 ${fmtLen(tH)} · 橫樑高 ${fmtLen(tr.z)} · 自重 ~${selfKg}kg`
             :`${pf.label} (${pf.spec})${pf.chords===4&&!isBox&&tr.diamond?' · 菱形 45°':''} · 自重 ~${selfKg}kg`));
-          $('truss-load-line').textContent=`掛載荷載 ${ld.toFixed(1)} / ${tr.swlKg} kg (${Math.round(ld/Math.max(1,tr.swlKg)*100)}%)`;
+          $('truss-load-line').textContent=isLayher?`台上設備荷載 ${ld.toFixed(1)} kg`:`掛載荷載 ${ld.toFixed(1)} / ${tr.swlKg} kg (${Math.round(ld/Math.max(1,tr.swlKg)*100)}%)`;
           $('val-t-prof').textContent=isLayher?'Ø48.3mm 鋼管':(isTable?'鋼腳桌面':pf.spec);
+          if ($('lbl-t-struct-sec')) $('lbl-t-struct-sec').textContent = isLayher ? 'Layher 格位與層板' : '規格與結構';
+          if ($('lbl-t-mounted-sec')) $('lbl-t-mounted-sec').textContent = (isLayher || isTable) ? '台上投影機' : '已掛載投影機';
+          $('wrap-t-prof-grid').classList.toggle('hidden', isLayher || isTable);
+          $('wrap-t-style-select').classList.toggle('hidden', isLayher);
+          $('wrap-t-layher-fin-lbl').classList.toggle('hidden', !isLayher);
+          $('wrap-t-truss-dims').classList.toggle('hidden', isLayher);
+          $('wrap-t-swl-acc').classList.toggle('hidden', isLayher);
           document.querySelectorAll('.truss-prof-btn').forEach(b => {
             const on = b.dataset.tprof === (tr.profile || 'box300');
             b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -6745,72 +6855,153 @@
             if (document.activeElement !== $('num-t-lcols')) $('num-t-lcols').value = lc.cols;
             if (document.activeElement !== $('num-t-lrows')) $('num-t-lrows').value = lc.rows;
             if (document.activeElement !== $('num-t-llvls')) $('num-t-llvls').value = lc.levels;
-            if (document.activeElement !== $('num-t-lbayw')) $('num-t-lbayw').value = lc.bayW.toFixed(2);
-            if (document.activeElement !== $('num-t-lbayd')) $('num-t-lbayd').value = lc.bayD.toFixed(2);
             if (document.activeElement !== $('num-t-llvlh')) $('num-t-llvlh').value = lc.lvlH.toFixed(1);
             const anyRail = lc.rails.f || lc.rails.b || lc.rails.l || lc.rails.r;
             $('chk-t-layher-rail').checked = anyRail;
+            $('chk-t-lbraces').checked = lc.braces;
             document.querySelectorAll('.layher-rail-btn').forEach(b => {
               const on = !!lc.rails[b.dataset.lrail];
               b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
               b.style.background = on ? 'var(--secondary)' : 'var(--background)';
               b.style.opacity = on ? '1' : '0.55';
             });
-            document.querySelectorAll('.layher-bay-chip').forEach(b => {
-              const v = parseFloat(b.dataset.lbay);
-              const on = Math.abs(lc.bayW - v) < 0.03 && Math.abs(lc.bayD - v) < 0.03;
-              b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
-              b.style.background = on ? 'var(--secondary)' : 'var(--card)';
-            });
-            $('chk-t-lmiddeck').checked = lc.midDeck;
-            $('chk-t-lbraces').checked = lc.braces;
-            $('chk-t-lladder').checked = lc.ladder;
+
+            // Global per-level deck plank toggles (1F .. NF)
+            const gDeckEl = $('layher-global-decks');
+            const gdSig = `${tr.uid}:${lc.levels}:${lc.deckLvls.map(b=>b?1:0).join('')}`;
+            if (gDeckEl.dataset.sig !== gdSig) {
+              gDeckEl.dataset.sig = gdSig;
+              gDeckEl.innerHTML = '';
+              for (let l = 1; l <= lc.levels; l++) {
+                const on = !!lc.deckLvls[l - 1];
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'px-2 py-0.5 rounded border font-mono text-[10px] font-semibold transition-colors';
+                b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+                b.style.background = on ? 'color-mix(in srgb, var(--primary) 24%, var(--background))' : 'var(--background)';
+                b.style.opacity = on ? '1' : '0.5';
+                b.textContent = `${l}F ${on ? '鋪板' : '無板'}`;
+                b.addEventListener('click', () => {
+                  const t = selTr(); if (!t || t.style !== 'layher') return;
+                  const cur = getLayherConfig(t);
+                  const nextD = [...cur.deckLvls];
+                  nextD[l - 1] = !nextD[l - 1];
+                  t.layherDeckLvls = nextD;
+                  t.layherMidDeck = false;
+                  applyLayherDims(t);
+                  updateScene(true); pushHistory();
+                });
+                gDeckEl.appendChild(b);
+              }
+            }
+
+            // Ensure a valid selected cell (r, c) for per-cell independent editing
+            if (!state.layherSelCell || state.layherSelCell.uid !== tr.uid) {
+              state.layherSelCell = { uid: tr.uid, r: 0, c: 0 };
+            }
+            const selR = Math.max(0, Math.min(lc.rows - 1, state.layherSelCell.r));
+            const selC = Math.max(0, Math.min(lc.cols - 1, state.layherSelCell.c));
+            state.layherSelCell.r = selR; state.layherSelCell.c = selC;
+
+            // Interactive 2D Bay Grid (Click to select a cell!)
             const gridEl = $('layher-cell-grid');
-            const gSig = `${tr.uid}:${lc.cols}:${lc.rows}:${lc.levels}:${lc.cells.join('.')}:${state.layherGridMode || 'toggle'}`;
+            const gSig = `${tr.uid}:${lc.cols}:${lc.rows}:${lc.levels}:${lc.cells.join('.')}:${lc.deckLvls.map(b=>b?1:0).join('')}:${JSON.stringify(lc.cellMeta)}:${selR}_${selC}`;
             if (gridEl.dataset.sig !== gSig) {
               gridEl.dataset.sig = gSig;
               gridEl.style.gridTemplateColumns = `repeat(${lc.cols}, minmax(0, 1fr))`;
               gridEl.innerHTML = '';
               for (let r = 0; r < lc.rows; r++) {
                 for (let c = 0; c < lc.cols; c++) {
-                  const idx = r * lc.cols + c;
-                  const lv = lc.cells[idx];
+                  const lv = lc.cellAt(r, c);
+                  const isSelCell = (r === selR && c === selC);
                   const btn = document.createElement('button');
                   btn.type = 'button';
-                  btn.className = 'h-7 rounded border font-mono text-[10px] font-semibold transition-colors';
+                  btn.className = 'h-8 rounded border font-mono text-[9.5px] font-semibold flex flex-col items-center justify-center leading-tight transition-colors';
                   if (lv > 0) {
-                    const ratio = lv / Math.max(1, lc.levels);
-                    btn.style.borderColor = 'var(--primary)';
-                    btn.style.background = ratio >= 0.99 ? 'color-mix(in srgb, var(--primary) 26%, var(--background))' : 'color-mix(in srgb, var(--primary) 13%, var(--background))';
+                    let deckCnt = 0;
+                    for (let l = 1; l <= lv; l++) if (lc.cellDeckAt(r, c, l)) deckCnt++;
+                    btn.style.borderColor = isSelCell ? '#f59e0b' : 'var(--primary)';
+                    btn.style.borderWidth = isSelCell ? '2px' : '1px';
+                    btn.style.background = isSelCell
+                      ? 'color-mix(in srgb, #f59e0b 24%, var(--background))'
+                      : 'color-mix(in srgb, var(--primary) 18%, var(--background))';
                     btn.style.color = 'var(--foreground)';
-                    btn.textContent = `${lv}F`;
-                    btn.title = `第 ${r+1} 行第 ${c+1} 格：${lv} 層 (${(lv*lc.lvlH).toFixed(1)}m)`;
+                    btn.innerHTML = `<span>${lv}F</span><span class="text-[8.5px] opacity-75">${deckCnt}板${lc.cellLadderAt(r,c)?'·梯':''}</span>`;
+                    btn.title = `格位 R${r+1}·C${c+1} (${lc.colWs[c]}×${lc.rowDs[r]}m · ${lv}層 · ${deckCnt}層踏板) — 點擊獨立編輯`;
                   } else {
-                    btn.style.borderColor = 'var(--border)';
+                    btn.style.borderColor = isSelCell ? '#f59e0b' : 'var(--border)';
+                    btn.style.borderWidth = isSelCell ? '2px' : '1px';
                     btn.style.background = 'var(--background)';
                     btn.style.color = 'var(--muted-foreground)';
-                    btn.style.opacity = '0.45';
+                    btn.style.opacity = isSelCell ? '0.9' : '0.45';
                     btn.textContent = '空';
-                    btn.title = `第 ${r+1} 行第 ${c+1} 格：空位（點擊加入）`;
+                    btn.title = `格位 R${r+1}·C${c+1} (空位) — 點擊選取並啟用`;
                   }
                   btn.addEventListener('click', () => {
-                    const t = selTr(); if (!t || t.style !== 'layher') return;
-                    const cur = getLayherConfig(t);
-                    const nextCells = [...cur.cells];
-                    const mode = state.layherGridMode || 'toggle';
-                    if (mode === 'level') {
-                      nextCells[idx] = nextCells[idx] >= cur.levels ? 0 : nextCells[idx] + 1;
-                    } else {
-                      nextCells[idx] = nextCells[idx] > 0 ? 0 : cur.levels;
-                    }
-                    if (!nextCells.some(v => v > 0)) { showToast('Layher 至少需要保留 1 個格位'); return; }
-                    t.layherCells = nextCells;
-                    applyLayherDims(t);
-                    updateScene(true); pushHistory();
+                    state.layherSelCell = { uid: tr.uid, r, c };
+                    updateScene(false);
                   });
                   gridEl.appendChild(btn);
                 }
               }
+            }
+
+            // Populate Selected Cell Independent Editor Card
+            const selLv = lc.cellAt(selR, selC);
+            const selMeta = lc.getMeta(selR, selC);
+            $('lbl-lcell-title').textContent = `格位 R${selR + 1}·C${selC + 1} (${lc.colWs[selC]}×${lc.rowDs[selR]}m)`;
+            $('val-lcell-lvl').textContent = selLv > 0 ? `${selLv}F` : '空';
+            $('btn-lcell-toggle').textContent = selLv > 0 ? '設為空' : '啟用格';
+            if (document.activeElement !== $('num-lcell-w')) $('num-lcell-w').value = lc.colWs[selC].toFixed(2);
+            if (document.activeElement !== $('num-lcell-d')) $('num-lcell-d').value = lc.rowDs[selR].toFixed(2);
+            document.querySelectorAll('.lcell-bay-chip').forEach(b => {
+              const v = parseFloat(b.dataset.lbay);
+              const on = Math.abs(lc.colWs[selC] - v) < 0.03 && Math.abs(lc.rowDs[selR] - v) < 0.03;
+              b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+              b.style.background = on ? 'var(--secondary)' : 'var(--card)';
+            });
+            $('wrap-lcell-active-opts').classList.toggle('hidden', selLv <= 0);
+            if (selLv > 0) {
+              const hasDeckOv = !!(selMeta && selMeta.decks && Object.keys(selMeta.decks).length);
+              $('btn-lcell-deck-reset').classList.toggle('hidden', !hasDeckOv);
+              const cDeckEl = $('layher-cell-decks');
+              const cdSig = `${tr.uid}:${selR}_${selC}:${selLv}:${Array.from({length:selLv},(_,i)=>lc.cellDeckAt(selR,selC,i+1)?1:0).join('')}`;
+              if (cDeckEl.dataset.sig !== cdSig) {
+                cDeckEl.dataset.sig = cdSig;
+                cDeckEl.innerHTML = '';
+                for (let l = 1; l <= selLv; l++) {
+                  const on = lc.cellDeckAt(selR, selC, l);
+                  const b = document.createElement('button');
+                  b.type = 'button';
+                  b.className = 'px-1.5 py-0.5 rounded border font-mono text-[9.5px] font-semibold';
+                  b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+                  b.style.background = on ? 'color-mix(in srgb, var(--primary) 24%, var(--background))' : 'var(--card)';
+                  b.style.opacity = on ? '1' : '0.5';
+                  b.textContent = `${l}F ${on ? '✓' : '✕'}`;
+                  b.addEventListener('click', () => {
+                    const t = selTr(); if (!t || t.style !== 'layher') return;
+                    const cur = getLayherConfig(t);
+                    if (!t.layherCellMeta) t.layherCellMeta = {};
+                    const k = `${selR}_${selC}`;
+                    if (!t.layherCellMeta[k]) t.layherCellMeta[k] = {};
+                    if (!t.layherCellMeta[k].decks) t.layherCellMeta[k].decks = {};
+                    t.layherCellMeta[k].decks[l] = !cur.cellDeckAt(selR, selC, l);
+                    applyLayherDims(t);
+                    updateScene(true); pushHistory();
+                  });
+                  cDeckEl.appendChild(b);
+                }
+              }
+              const hasRailOv = !!(selMeta && selMeta.rails && Object.keys(selMeta.rails).length);
+              $('btn-lcell-rail-reset').classList.toggle('hidden', !hasRailOv);
+              document.querySelectorAll('.lcell-rail-btn').forEach(b => {
+                const on = lc.cellRailAt(selR, selC, b.dataset.lcrail);
+                b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+                b.style.background = on ? 'var(--secondary)' : 'var(--card)';
+                b.style.opacity = on ? '1' : '0.5';
+              });
+              $('chk-lcell-brace').checked = lc.cellBraceAt(selR, selC);
+              $('chk-lcell-ladder').checked = lc.cellLadderAt(selR, selC);
             }
           }
           $('wrap-t-gs-lift').classList.toggle('hidden', !isGS);
@@ -9794,6 +9985,28 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         }
         updateScene(true); pushHistory();
       });
+      $('btn-add-layher').addEventListener('click', () => {
+        closeCtxMenu();
+        const off = state.trusses.length * 1.5;
+        const tr = makeTruss({
+          name: `Layher 架 ${nextUid}`,
+          style: 'layher',
+          layherCols: 2, layherRows: 1, layherLevels: 2,
+          layherBayW: 2.07, layherBayD: 2.07, layherLevelH: 2.0,
+          layherColWs: [2.07, 2.07], layherRowDs: [2.07],
+          layherCells: [2, 2],
+          layherDeckLvls: [false, true],
+          layherRails: { f: true, b: true, l: true, r: true },
+          x: 4.8 + off, y: 0, z: 4.0, span: 4.14, depth: 2.07, swlKg: 1500
+        });
+        applyLayherDims(tr);
+        state.trusses.push(tr);
+        state.selectedType = 'truss'; state.selectedUid = tr.uid;
+        state.layherSelCell = { uid: tr.uid, r: 0, c: 0 };
+        setDockTab('insp');
+        updateScene(true); pushHistory();
+        showToast(`已加入獨立 Layher 架（2×1格 · 2層），可喺右側逐格自由組合`);
+      });
       $('chk-t-layher-rail').addEventListener('change', e => {
         const t = selTr(); if (!t) return;
         const on = e.target.checked;
@@ -9826,8 +10039,13 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
             }
           }
         }
+        const colWs = Array.from({ length: cols }, (_, c) => c < cur.colWs.length ? cur.colWs[c] : cur.bayW);
+        const rowDs = Array.from({ length: rows }, (_, r) => r < cur.rowDs.length ? cur.rowDs[r] : cur.bayD);
+        const deckLvls = Array.from({ length: lvls }, (_, l) => l < cur.deckLvls.length ? cur.deckLvls[l] : (l === lvls - 1));
         t.layherCols = cols; t.layherRows = rows; t.layherLevels = lvls;
+        t.layherColWs = colWs; t.layherRowDs = rowDs;
         t.layherCells = cells;
+        t.layherDeckLvls = deckLvls;
         applyLayherDims(t);
         updateScene(true); pushHistory();
       };
@@ -9849,61 +10067,137 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const cur = getLayherConfig(t);
         resizeLayherGrid(t, cur.cols, cur.rows, v);
       });
-      [['num-t-lbayw','layherBayW',0.7,4.0],['num-t-lbayd','layherBayD',0.7,4.0],['num-t-llvlh','layherLevelH',0.5,3.0]].forEach(([id, key, mn, mx]) => {
-        $(id).addEventListener('change', e => {
-          const t = selTr(), v = parseFloat(e.target.value);
-          if (!t || t.style !== 'layher' || isNaN(v)) return;
-          t[key] = Number(Math.max(mn, Math.min(mx, v)).toFixed(2));
-          applyLayherDims(t);
-          updateScene(true); pushHistory();
-        });
-      });
-      document.querySelectorAll('.layher-bay-chip').forEach(btn => btn.addEventListener('click', () => {
-        const t = selTr(); if (!t || t.style !== 'layher') return;
-        const v = parseFloat(btn.dataset.lbay);
-        t.layherBayW = v; t.layherBayD = v;
+      $('num-t-llvlh').addEventListener('change', e => {
+        const t = selTr(), v = parseFloat(e.target.value);
+        if (!t || t.style !== 'layher' || isNaN(v)) return;
+        t.layherLevelH = Number(Math.max(0.5, Math.min(3.0, v)).toFixed(2));
         applyLayherDims(t);
         updateScene(true); pushHistory();
-        showToast(`${t.name} 單格已設為 ${v.toFixed(2)} × ${v.toFixed(2)} m`);
-      }));
-      const syncLayherModeBtns = () => {
-        const isLvl = state.layherGridMode === 'level';
-        $('btn-lmode-toggle').className = isLvl ? 'px-1.5 py-0.5 bg-[var(--background)] text-[var(--muted-foreground)]' : 'px-1.5 py-0.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium';
-        $('btn-lmode-level').className = isLvl ? 'px-1.5 py-0.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'px-1.5 py-0.5 bg-[var(--background)] text-[var(--muted-foreground)]';
-      };
-      $('btn-lmode-toggle').addEventListener('click', () => { state.layherGridMode = 'toggle'; syncLayherModeBtns(); updateScene(false); });
-      $('btn-lmode-level').addEventListener('click', () => { state.layherGridMode = 'level'; syncLayherModeBtns(); updateScene(false); });
+      });
       document.querySelectorAll('.layher-preset-btn').forEach(btn => btn.addEventListener('click', () => {
         const t = selTr(); if (!t || t.style !== 'layher') return;
+        const cur = getLayherConfig(t);
         const p = btn.dataset.lpre;
+        t.layherCellMeta = {};
         if (p === 'full') {
-          const cur = getLayherConfig(t);
           t.layherCells = new Array(cur.rows * cur.cols).fill(cur.levels);
         } else if (p === 'lshape') {
-          t.layherCols = 3; t.layherRows = 2; t.layherLevels = Math.max(2, getLayherConfig(t).levels);
+          t.layherCols = 3; t.layherRows = 2; t.layherLevels = Math.max(2, cur.levels);
           const L = t.layherLevels;
+          t.layherColWs = [cur.bayW, cur.bayW, cur.bayW]; t.layherRowDs = [cur.bayD, cur.bayD];
           t.layherCells = [L, 0, 0,  L, L, L];
         } else if (p === 'ushape') {
-          t.layherCols = 3; t.layherRows = 2; t.layherLevels = Math.max(2, getLayherConfig(t).levels);
+          t.layherCols = 3; t.layherRows = 2; t.layherLevels = Math.max(2, cur.levels);
           const L = t.layherLevels;
+          t.layherColWs = [cur.bayW, cur.bayW, cur.bayW]; t.layherRowDs = [cur.bayD, cur.bayD];
           t.layherCells = [L, 0, L,  L, L, L];
         } else if (p === 'step') {
-          t.layherCols = 2; t.layherRows = 2; t.layherLevels = Math.max(2, getLayherConfig(t).levels);
+          t.layherCols = 2; t.layherRows = 2; t.layherLevels = Math.max(2, cur.levels);
           const L = t.layherLevels, low = Math.max(1, L - 1);
+          t.layherColWs = [cur.bayW, cur.bayW]; t.layherRowDs = [cur.bayD, cur.bayD];
           t.layherCells = [low, low,  L, L];
+          t.layherDeckLvls = Array.from({ length: L }, (_, i) => i >= low - 1);
           t.layherRails = { f: false, b: true, l: true, r: true };
         } else if (p === 'twin') {
-          t.layherCols = 3; t.layherRows = 1; t.layherLevels = Math.max(2, getLayherConfig(t).levels);
+          t.layherCols = 3; t.layherRows = 1; t.layherLevels = Math.max(2, cur.levels);
           const L = t.layherLevels;
+          t.layherColWs = [cur.bayW, cur.bayW, cur.bayW]; t.layherRowDs = [cur.bayD];
           t.layherCells = [L, 0, L];
         }
         applyLayherDims(t);
+        state.layherSelCell = { uid: t.uid, r: 0, c: 0 };
         updateScene(true); pushHistory();
         showToast(`${t.name} 已套用「${btn.textContent}」組合`);
       }));
-      $('chk-t-lmiddeck').addEventListener('change', e => { const t = selTr(); if (t) { t.layherMidDeck = e.target.checked; updateScene(true); pushHistory(); } });
       $('chk-t-lbraces').addEventListener('change', e => { const t = selTr(); if (t) { t.layherBraces = e.target.checked; updateScene(true); pushHistory(); } });
-      $('chk-t-lladder').addEventListener('change', e => { const t = selTr(); if (t) { t.layherLadder = e.target.checked; updateScene(true); pushHistory(); } });
+
+      // Per-Cell Independent Controls
+      const getSelLayherCell = () => {
+        const t = selTr();
+        if (!t || t.style !== 'layher') return null;
+        const cur = getLayherConfig(t);
+        const sc = (state.layherSelCell && state.layherSelCell.uid === t.uid) ? state.layherSelCell : { uid: t.uid, r: 0, c: 0 };
+        const r = Math.max(0, Math.min(cur.rows - 1, sc.r));
+        const c = Math.max(0, Math.min(cur.cols - 1, sc.c));
+        return { t, cur, r, c, idx: r * cur.cols + c, key: `${r}_${c}` };
+      };
+      const setSelCellLevel = (nextLv) => {
+        const info = getSelLayherCell(); if (!info) return;
+        const { t, cur, idx } = info;
+        const clamped = Math.max(0, Math.min(cur.levels, nextLv));
+        const nextCells = [...cur.cells];
+        nextCells[idx] = clamped;
+        if (!nextCells.some(v => v > 0)) { showToast('Layher 至少需要保留 1 個格位'); return; }
+        t.layherCells = nextCells;
+        applyLayherDims(t);
+        updateScene(true); pushHistory();
+      };
+      $('btn-lcell-dec').addEventListener('click', () => { const info = getSelLayherCell(); if (info) setSelCellLevel(info.cur.cells[info.idx] - 1); });
+      $('btn-lcell-inc').addEventListener('click', () => { const info = getSelLayherCell(); if (info) setSelCellLevel(info.cur.cells[info.idx] + 1); });
+      $('btn-lcell-toggle').addEventListener('click', () => {
+        const info = getSelLayherCell(); if (!info) return;
+        setSelCellLevel(info.cur.cells[info.idx] > 0 ? 0 : info.cur.levels);
+      });
+      $('num-lcell-w').addEventListener('change', e => {
+        const info = getSelLayherCell(), v = parseFloat(e.target.value);
+        if (!info || isNaN(v)) return;
+        const nextWs = [...info.cur.colWs];
+        nextWs[info.c] = Number(Math.max(0.7, Math.min(4.0, v)).toFixed(2));
+        info.t.layherColWs = nextWs;
+        applyLayherDims(info.t);
+        updateScene(true); pushHistory();
+      });
+      $('num-lcell-d').addEventListener('change', e => {
+        const info = getSelLayherCell(), v = parseFloat(e.target.value);
+        if (!info || isNaN(v)) return;
+        const nextDs = [...info.cur.rowDs];
+        nextDs[info.r] = Number(Math.max(0.7, Math.min(4.0, v)).toFixed(2));
+        info.t.layherRowDs = nextDs;
+        applyLayherDims(info.t);
+        updateScene(true); pushHistory();
+      });
+      document.querySelectorAll('.lcell-bay-chip').forEach(btn => btn.addEventListener('click', () => {
+        const info = getSelLayherCell(); if (!info) return;
+        const v = parseFloat(btn.dataset.lbay);
+        const nextWs = [...info.cur.colWs]; nextWs[info.c] = v;
+        const nextDs = [...info.cur.rowDs]; nextDs[info.r] = v;
+        info.t.layherColWs = nextWs; info.t.layherRowDs = nextDs;
+        applyLayherDims(info.t);
+        updateScene(true); pushHistory();
+      }));
+      $('btn-lcell-deck-reset').addEventListener('click', () => {
+        const info = getSelLayherCell(); if (!info || !info.t.layherCellMeta || !info.t.layherCellMeta[info.key]) return;
+        delete info.t.layherCellMeta[info.key].decks;
+        applyLayherDims(info.t); updateScene(true); pushHistory();
+      });
+      $('btn-lcell-rail-reset').addEventListener('click', () => {
+        const info = getSelLayherCell(); if (!info || !info.t.layherCellMeta || !info.t.layherCellMeta[info.key]) return;
+        delete info.t.layherCellMeta[info.key].rails;
+        updateScene(true); pushHistory();
+      });
+      document.querySelectorAll('.lcell-rail-btn').forEach(btn => btn.addEventListener('click', () => {
+        const info = getSelLayherCell(); if (!info) return;
+        const side = btn.dataset.lcrail;
+        if (!info.t.layherCellMeta) info.t.layherCellMeta = {};
+        if (!info.t.layherCellMeta[info.key]) info.t.layherCellMeta[info.key] = {};
+        if (!info.t.layherCellMeta[info.key].rails) info.t.layherCellMeta[info.key].rails = {};
+        info.t.layherCellMeta[info.key].rails[side] = !info.cur.cellRailAt(info.r, info.c, side);
+        updateScene(true); pushHistory();
+      }));
+      $('chk-lcell-brace').addEventListener('change', e => {
+        const info = getSelLayherCell(); if (!info) return;
+        if (!info.t.layherCellMeta) info.t.layherCellMeta = {};
+        if (!info.t.layherCellMeta[info.key]) info.t.layherCellMeta[info.key] = {};
+        info.t.layherCellMeta[info.key].brace = e.target.checked;
+        updateScene(true); pushHistory();
+      });
+      $('chk-lcell-ladder').addEventListener('change', e => {
+        const info = getSelLayherCell(); if (!info) return;
+        if (!info.t.layherCellMeta) info.t.layherCellMeta = {};
+        if (!info.t.layherCellMeta[info.key]) info.t.layherCellMeta[info.key] = {};
+        info.t.layherCellMeta[info.key].ladder = e.target.checked;
+        updateScene(true); pushHistory();
+      });
       const applyGsTrim = (raw, commit) => {
         const t = selTr(); if (!t) return;
         const v = parseFloat(raw); if (isNaN(v)) return;
