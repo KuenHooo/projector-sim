@@ -9415,16 +9415,29 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         fr.readAsText(f); e.target.value = '';
       });
 
+      function closeProjLib() { $('modal-proj-lib').classList.add('hidden'); $('modal-proj-lib').classList.remove('flex'); }
+      function closeLedLib() { $('modal-led-lib').classList.add('hidden'); $('modal-led-lib').classList.remove('flex'); }
+      function closeReportModal() { $('modal-report').classList.add('hidden'); $('modal-report').classList.remove('flex'); }
+      function closeAllModals() { closeSurfaceModal(); closeTrussModal(); closeProjLib(); closeLedLib(); closePatternModal(); closeReportModal(); }
+      function hasOpenModal() {
+        return ['modal-surf-lib','modal-truss-lib','modal-proj-lib','modal-led-lib','modal-pattern-lib','modal-report']
+          .some(id => !$(id).classList.contains('hidden'));
+      }
+
       // Wire All Add / Edit / Tool Rail Buttons
       ['btn-add-surface','qadd-surf','es-add-surf'].forEach(id => $(id).addEventListener('click', openSurfaceModal));
       $('btn-close-surf-lib').addEventListener('click', closeSurfaceModal);
+      $('modal-surf-lib').addEventListener('click', e => { if (e.target === $('modal-surf-lib')) closeSurfaceModal(); });
       ['btn-add-truss','qadd-truss','es-add-truss'].forEach(id => $(id).addEventListener('click', addNewTruss));
       ['btn-add-proj','qadd-proj','es-add-proj'].forEach(id => $(id).addEventListener('click', () => openProjLib('add')));
       $('btn-swap-model').addEventListener('click', () => openProjLib('swap'));
-      $('btn-close-proj-lib').addEventListener('click', () => { $('modal-proj-lib').classList.add('hidden'); $('modal-proj-lib').classList.remove('flex'); });
+      $('btn-close-proj-lib').addEventListener('click', closeProjLib);
+      $('modal-proj-lib').addEventListener('click', e => { if (e.target === $('modal-proj-lib')) closeProjLib(); });
       ['btn-add-led','qadd-led','es-add-led'].forEach(id => $(id).addEventListener('click', () => { state.ledLibMode='add'; renderLedLib(); $('modal-led-lib').classList.remove('hidden'); $('modal-led-lib').classList.add('flex'); }));
       $('btn-swap-led').addEventListener('click', () => { state.ledLibMode='swap'; renderLedLib(); $('modal-led-lib').classList.remove('hidden'); $('modal-led-lib').classList.add('flex'); });
-      $('btn-close-led-lib').addEventListener('click', () => { $('modal-led-lib').classList.add('hidden'); $('modal-led-lib').classList.remove('flex'); });
+      $('btn-close-led-lib').addEventListener('click', closeLedLib);
+      $('modal-led-lib').addEventListener('click', e => { if (e.target === $('modal-led-lib')) closeLedLib(); });
+      $('modal-report').addEventListener('click', e => { if (e.target === $('modal-report')) closeReportModal(); });
       ['gled-w','gled-h','gled-pitch','gled-nits'].forEach(id => { $(id).addEventListener('input', syncGenericLedPreview); $(id).addEventListener('change', syncGenericLedPreview); });
       document.querySelectorAll('.gled-p-btn').forEach(b => b.addEventListener('click', () => { $('gled-pitch').value = b.dataset.gp; syncGenericLedPreview(); }));
       $('btn-add-generic-led').addEventListener('click', () => {
@@ -9989,6 +10002,13 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       });
 
       window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && hasOpenModal()) {
+          e.preventDefault();
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          closeAllModals();
+          closeCtxMenu();
+          return;
+        }
         if (e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
         const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
         if (mod && k==='z') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); return; }
@@ -9998,7 +10018,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (e.key==='Tab') { e.preventDefault(); toggleDock(); return; }
         if (e.key==='F2') { e.preventDefault(); focusRenameInput(); return; }
         if (e.key==='Escape') {
-          closeCtxMenu(); closeTrussModal(); closePatternModal(); $('shortcuts-pop').classList.add('hidden');
+          closeCtxMenu(); closeAllModals(); $('shortcuts-pop').classList.add('hidden');
           if (state.aimPick) { state.aimPick=false; $('btn-aim-pick').dataset.active='false'; $('aim-banner').classList.add('hidden'); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); }
           if (state.measureMode) {
             if (state.measureStart) { state.measureStart = null; syncMeasureBanner(); renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats); }
