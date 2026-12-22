@@ -285,7 +285,7 @@
         <!-- Floating Left Quick Action Rail (Non-duplicate utilities) -->
         <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-md shadow-md text-[11px] z-10">
           <button id="rail-add-menu" class="px-2 py-1.5 rounded-lg flex items-center justify-center font-semibold text-[var(--primary)] hover:bg-[var(--secondary)]" title="快速新增選單 Add Menu (Shift+A)">+ 新增</button>
-          <button id="rail-optics-pop" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] font-medium" title="開啟 / 隱藏 鏡頭與 Lens Shift 浮動視窗 (L)">鏡頭</button>
+          <button id="rail-optics-pop" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] font-medium" title="開啟 / 隱藏 投影控制浮動視窗：鏡頭、位移、對準、反射鏡、配色與對焦 (L)">投影控制</button>
           <button id="rail-floor-snap" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="貼齊地面 Y=0">貼地</button>
           <button id="rail-shortcuts" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="快捷鍵一覽 (?)">快捷鍵</button>
         </div>
@@ -302,7 +302,7 @@
         <div id="empty-hint" class="absolute inset-x-12 top-6 flex flex-col items-center pointer-events-none z-10">
           <div class="pointer-events-auto rounded-xl bg-[var(--card)]/92 border border-[var(--border)] backdrop-blur-md px-4 py-3 shadow-lg max-w-md text-center space-y-2.5">
             <div class="text-sm font-semibold">空白場景 · 按 <kbd class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs">Shift+A</kbd> 或右鍵新增物件</div>
-            <div class="text-xs text-[var(--muted-foreground)]">點選投影機即可喺右側面板或按 L 開啟鏡頭浮窗即時調整</div>
+            <div class="text-xs text-[var(--muted-foreground)]">點選投影機即可喺右側面板或按 L 開啟「投影控制」浮窗即時調整</div>
             <div class="flex flex-wrap justify-center gap-1.5 text-xs">
               <button id="es-add-surf" class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">+ 表面</button>
               <button id="es-add-truss" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)]">+ 桁架</button>
@@ -320,7 +320,7 @@
               <span id="opt-pop-dot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--primary)]"></span>
               <div class="min-w-0 leading-tight">
                 <div class="font-semibold truncate flex items-center gap-1.5">
-                  <span id="opt-pop-title">P1 · 鏡頭與位移</span>
+                  <span id="opt-pop-title">P1 · 投影控制</span>
                   <span id="insp-tr-badge" class="font-mono text-[11px] text-[var(--primary)]">Zoom --</span>
                 </div>
                 <div id="opt-pop-sub" class="text-[10px] font-mono text-[var(--muted-foreground)] truncate">--</div>
@@ -576,7 +576,7 @@
           <div class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-[var(--muted-foreground)]">
             <span class="text-[var(--foreground)]">Q / W / E / R</span><span>選取 / 移動 / 旋轉 / 縮放</span>
             <span class="text-[var(--foreground)]">P</span><span>切換透視 / 正交視角</span>
-            <span class="text-[var(--foreground)]">L / M / F2</span><span>鏡頭浮窗 / 3D 拉尺 / 改名</span>
+            <span class="text-[var(--foreground)]">L / M / F2</span><span>投影控制 / 3D 拉尺 / 改名</span>
             <span class="text-[var(--foreground)]">X / Z</span><span>世界↔本地 / 線框顯示</span>
             <span class="text-[var(--foreground)]">Shift (拖曳)</span><span>格點吸附 0.25m / 15°</span>
             <span class="text-[var(--foreground)]">Shift+A / 右鍵</span><span>新增 / 動作選單</span>
@@ -590,7 +590,7 @@
 
         <!-- Live 3D Probe Status HUD (Bottom-Left) -->
         <div id="probe-hud" class="pointer-events-none absolute left-2.5 bottom-2.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 border border-[var(--border)] text-xs font-mono backdrop-blur-sm max-w-[68%] space-y-0.5 z-10">
-          <div id="probe-line1" class="text-[var(--foreground)]">W 移動 · E 旋轉 · R 縮放 · P 透視/正交 · M 拉尺 · L 鏡頭浮窗 · Shift+A 新增 · F 聚焦</div>
+          <div id="probe-line1" class="text-[var(--foreground)]">W 移動 · E 旋轉 · R 縮放 · P 透視/正交 · M 拉尺 · L 投影控制 · Shift+A 新增 · F 聚焦</div>
           <div id="probe-line2" class="text-[var(--muted-foreground)] hidden"></div>
         </div>
 
