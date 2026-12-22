@@ -3660,12 +3660,24 @@
           return Math.round(12 + w * d * 10);
         }
         if (tr.style === 'layher') {
-          const w = tr.span || 2.1, d = tr.depth || 2.1, h = Math.max(0.5, tr.z || 4);
-          const nW = Math.max(1, Math.round(w / 2.07)), nD = Math.max(1, Math.round(d / 2.07));
-          const lifts = Math.max(1, Math.ceil(h / 2.0));
-          const poles = (nW + 1) * (nD + 1);
-          const railExtra = tr.layherRail !== false ? 1.0 : 0;
-          return Math.round(poles * (h + railExtra) * 4.8 + nW * nD * lifts * 38 + nW * nD * 45);
+          const lc = getLayherConfig(tr);
+          let totalBayLvls = 0, totalDecks = 0, poleHeightSum = 0;
+          for (let r = 0; r < lc.rows; r++) {
+            for (let c = 0; c < lc.cols; c++) {
+              const lv = lc.cellAt(r, c);
+              if (lv <= 0) continue;
+              totalBayLvls += lv;
+              for (let l = 1; l <= lv; l++) if (lc.cellDeckAt(r, c, l)) totalDecks++;
+            }
+          }
+          const anyRail = lc.rails.f || lc.rails.b || lc.rails.l || lc.rails.r;
+          for (let i = 0; i <= lc.rows; i++) {
+            for (let j = 0; j <= lc.cols; j++) {
+              const mL = Math.max(lc.cellAt(i-1,j-1), lc.cellAt(i-1,j), lc.cellAt(i,j-1), lc.cellAt(i,j));
+              if (mL > 0) poleHeightSum += mL * lc.lvlH + (anyRail ? 1.0 : 0);
+            }
+          }
+          return Math.round(poleHeightSum * 4.8 + totalBayLvls * 38 + totalDecks * 42);
         }
         const isBox = tr.style === 'box' || tr.style === 'box_ground' || tr.style === 'ground_support';
         const dep = tr.depth || 6.0;
@@ -5099,6 +5111,14 @@
             if (surfTextures.has(it.uid)) surfTextures.set(uid, surfTextures.get(it.uid));
             state.surfaces.push(copy); surfDirty = true;
           } else if (stype === 'truss') {
+            if (Array.isArray(it.crossXPos)) copy.crossXPos = [...it.crossXPos];
+            if (Array.isArray(it.crossYPos)) copy.crossYPos = [...it.crossYPos];
+            if (Array.isArray(it.layherCells)) copy.layherCells = [...it.layherCells];
+            if (Array.isArray(it.layherColWs)) copy.layherColWs = [...it.layherColWs];
+            if (Array.isArray(it.layherRowDs)) copy.layherRowDs = [...it.layherRowDs];
+            if (Array.isArray(it.layherDeckLvls)) copy.layherDeckLvls = [...it.layherDeckLvls];
+            if (it.layherRails) copy.layherRails = { ...it.layherRails };
+            if (it.layherCellMeta) copy.layherCellMeta = JSON.parse(JSON.stringify(it.layherCellMeta));
             copy.x = Number((copy.x + 1.5).toFixed(2)); state.trusses.push(copy);
           } else if (stype === 'led') {
             copy.y = Number((copy.y + 2.0).toFixed(2)); state.leds.push(copy);
