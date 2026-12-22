@@ -903,8 +903,9 @@
                       <option value="goalpost">龍門架</option>
                       <option value="box">口字框（懸空）</option>
                       <option value="box_ground">口字地架（4立柱）</option>
-                      <option value="ground_support">Ground Support（重型地面支撐）</option>
+                      <option value="ground_support">Ground Support（可升降）</option>
                       <option value="layher">Layher 架（鋼管投影塔）</option>
+                      <option value="table">普通桌面（可放投影機）</option>
                       <option value="tower">單柱立架</option>
                     </select>
                   </div>
@@ -912,6 +913,31 @@
                     <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="silver">銀鋁</button>
                     <button class="truss-fin-btn py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium text-[11px]" data-tfin="black">黑鋁</button>
                   </div>
+                </div>
+                <div id="wrap-t-layher-rail" class="hidden flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/70">
+                  <span class="text-[10.5px] text-[var(--muted-foreground)]">Layher 頂部圍欄</span>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-medium">
+                    <input id="chk-t-layher-rail" type="checkbox" checked class="accent-[var(--primary)]" />
+                    <span>顯示圍欄與踢腳板</span>
+                  </label>
+                </div>
+                <div id="wrap-t-gs-lift" class="hidden pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="font-medium text-[11px] text-[var(--primary)]">橫樑升降高度 Trim</span>
+                    <div class="flex items-center gap-1 font-mono">
+                      <input id="num-t-gs-z" type="number" min="0.5" max="13" step="0.1" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" />
+                      <span class="text-[var(--muted-foreground)]">m</span>
+                    </div>
+                  </div>
+                  <input id="rng-t-gs-z" type="range" min="0.5" max="5.5" step="0.05" />
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="text-[10.5px] text-[var(--muted-foreground)]">塔柱總高 Tower H</span>
+                    <div class="flex items-center gap-1 font-mono">
+                      <input id="num-t-towerh" type="number" min="2" max="14" step="0.5" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" />
+                      <span class="text-[var(--muted-foreground)]">m</span>
+                    </div>
+                  </div>
+                  <input id="rng-t-towerh" type="range" min="2" max="14" step="0.25" />
                 </div>
                 <div id="wrap-t-diamond" class="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/70">
                   <span class="text-[10.5px] text-[var(--muted-foreground)]">方管角度</span>
@@ -924,11 +950,11 @@
                   <div class="flex justify-between items-center gap-2">
                     <span class="font-medium text-[11px]">長度 / 闊度</span>
                     <div class="flex items-center gap-1 font-mono">
-                      <input id="num-t-span" type="number" min="1" max="30" step="0.5" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" />
+                      <input id="num-t-span" type="number" min="0.4" max="30" step="0.1" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" />
                       <span class="text-[var(--muted-foreground)]">m</span>
                     </div>
                   </div>
-                  <input id="rng-t-span" type="range" min="1" max="30" step="0.5" />
+                  <input id="rng-t-span" type="range" min="0.4" max="30" step="0.1" />
                   <div class="flex items-center justify-between gap-1">
                     <button class="truss-len-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[10px]" data-tlen="3">3m</button>
                     <button class="truss-len-chip flex-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[10px]" data-tlen="6">6m</button>
@@ -941,11 +967,11 @@
                     <div class="flex justify-between items-center gap-2">
                       <span class="font-medium text-[11px]">前後深度</span>
                       <div class="flex items-center gap-1 font-mono">
-                        <input id="num-t-depth" type="number" min="1" max="30" step="0.5" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" />
+                        <input id="num-t-depth" type="number" min="0.4" max="30" step="0.1" class="w-14 bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" />
                         <span class="text-[var(--muted-foreground)]">m</span>
                       </div>
                     </div>
-                    <input id="rng-t-depth" type="range" min="1" max="30" step="0.5" />
+                    <input id="rng-t-depth" type="range" min="0.4" max="30" step="0.1" />
                     <div class="pt-1 border-t border-[var(--border)]/50 space-y-1">
                       <div class="flex justify-between items-center">
                         <span class="font-medium text-[11px]">中間桁架</span>
@@ -1541,25 +1567,42 @@
               <option value="goalpost">龍門架（帶立柱+底座）</option>
               <option value="box">口字框（懸空口字）</option>
               <option value="box_ground">口字地架（4立柱+底座）</option>
-              <option value="ground_support">Ground Support（重型地面支撐）</option>
+              <option value="ground_support">Ground Support（可升降）</option>
               <option value="layher">Layher 架（鋼管投影塔）</option>
+              <option value="table">普通桌面（可放投影機）</option>
               <option value="tower">單柱立架</option>
             </select>
           </div>
           <div class="space-y-1">
             <label id="lbl-tm-span" class="text-[var(--muted-foreground)] font-medium">3. 桁架長度 Length (m)</label>
-            <input id="tm-span" type="number" value="8.0" min="1" max="30" step="0.5" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+            <input id="tm-span" type="number" value="8.0" min="0.5" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
           </div>
           <div class="space-y-1">
-            <label class="text-[var(--muted-foreground)] font-medium">4. 下弦高度 Trim Height (m)</label>
-            <input id="tm-z" type="number" value="4.0" min="0" max="12" step="0.25" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+            <label id="lbl-tm-z" class="text-[var(--muted-foreground)] font-medium">4. 下弦高度 Trim Height (m)</label>
+            <input id="tm-z" type="number" value="4.0" min="0" max="12" step="0.05" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+          </div>
+        </div>
+        <div id="wrap-tm-layher-rail" class="hidden flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)] font-medium">Layher 頂部安全圍欄</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+            <input id="chk-tm-layher-rail" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>包含圍欄與踢腳板（取消即無圍欄）</span>
+          </label>
+        </div>
+        <div id="wrap-tm-towerh" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label class="text-[var(--muted-foreground)] font-medium">塔柱總高 Tower H (m)</label>
+            <input id="tm-towerh" type="number" value="6.0" min="2" max="14" step="0.5" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+          </div>
+          <div class="sm:col-span-2 flex items-end pb-2 text-[11px] text-[var(--muted-foreground)]">
+            加入後可喺右側屬性直接拉動「橫樑升降高度」自由升降頂框同所掛投影機
           </div>
         </div>
         <div id="wrap-tm-depth" class="hidden space-y-2">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="space-y-1">
-              <label class="text-[var(--muted-foreground)] font-medium">口字前後深度 Depth (m)</label>
-              <input id="tm-depth" type="number" value="6.0" min="1" max="30" step="0.5" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
+              <label id="lbl-tm-depth" class="text-[var(--muted-foreground)] font-medium">前後深度 Depth (m)</label>
+              <input id="tm-depth" type="number" value="6.0" min="0.4" max="30" step="0.1" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 font-mono outline-none" />
             </div>
             <div class="sm:col-span-2 flex items-end gap-1.5 pb-1">
               <span class="text-[var(--muted-foreground)]">常用深度：</span>
@@ -2798,14 +2841,21 @@
         const yR = (tr.yawDeg || 0) * Math.PI / 180;
         const fx = Math.cos(yR), fy = Math.sin(yR);
         const rx = -Math.sin(yR), ry = Math.cos(yR);
-        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
+        const isDeck = tr.style === 'table' || tr.style === 'layher';
+        const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
+        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
         p.clampPos = Math.max(-maxPos, Math.min(maxPos, p.clampPos || 0));
-        const cfwd = Math.max(-1.5, Math.min(1.5, p.clampFwd || 0));
+        const maxFwd = isDeck ? Math.max(0.1, deckDep * 0.5 - 0.12) : 1.5;
+        const cfwd = Math.max(-maxFwd, Math.min(maxFwd, p.clampFwd || 0));
         p.clampFwd = cfwd;
         const mountX = tr.x + fx * cfwd + rx * p.clampPos;
         const mountY = tr.y + fy * cfwd + ry * p.clampPos;
         let ctrZ;
-        if (p.hangSide === 'top') {
+        if (isDeck) {
+          p.hangSide = 'top';
+          const riser = Math.max(0, p.topRiserM || 0);
+          ctrZ = tr.z + riser + spec.halfZ;
+        } else if (p.hangSide === 'top') {
           const isDiam = pf.chords === 4 && !!tr.diamond;
           const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM));
           const riser = Math.max(0, p.topRiserM || 0);
@@ -2899,22 +2949,32 @@
           tr = state.trusses.find(t => t.uid === trussUid) || null;
         }
         if (!tr) return null;
-        const yR = (tr.yawDeg || 0) * Math.PI / 180, rx = -Math.sin(yR), ry = Math.cos(yR);
-        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
+        const isDeck = tr.style === 'table' || tr.style === 'layher';
+        const yR = (tr.yawDeg || 0) * Math.PI / 180, fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
+        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
         const rawPos = (bx - tr.x) * rx + (by - tr.y) * ry;
         p.trussUid = tr.uid;
         p.clampPos = Number(Math.max(-maxPos, Math.min(maxPos, rawPos)).toFixed(2));
-        p.clampFwd = 0;
-        if (opts.mode) {
-          applyTrussHangMode(p, opts.mode);
-        } else {
-          const side = opts.hangSide || p.hangSide || 'under';
-          p.hangSide = side;
-          if (side === 'top') p.mount = 'table';
-          else if (side === 'floor') { p.mount = 'ceiling'; p.lockTarget = false; p.pitchDeg = -90; }
-          else if (!p.mount) p.mount = 'ceiling';
-          if (!p.dropM || p.dropM < 0.10) p.dropM = 0.35;
+        if (isDeck) {
+          const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
+          const maxFwd = Math.max(0.1, deckDep * 0.5 - 0.12);
+          const rawFwd = (bx - tr.x) * fx + (by - tr.y) * fy;
+          p.clampFwd = Number(Math.max(-maxFwd, Math.min(maxFwd, rawFwd)).toFixed(2));
+          p.hangSide = 'top'; p.mount = 'table'; p.topRiserM = 0;
           syncProjectorToTruss(p);
+        } else {
+          p.clampFwd = 0;
+          if (opts.mode) {
+            applyTrussHangMode(p, opts.mode);
+          } else {
+            const side = opts.hangSide || p.hangSide || 'under';
+            p.hangSide = side;
+            if (side === 'top') p.mount = 'table';
+            else if (side === 'floor') { p.mount = 'ceiling'; p.lockTarget = false; p.pitchDeg = -90; }
+            else if (!p.mount) p.mount = 'ceiling';
+            if (!p.dropM || p.dropM < 0.10) p.dropM = 0.35;
+            syncProjectorToTruss(p);
+          }
         }
         return { tr, autoCreated };
       }
@@ -3486,12 +3546,17 @@
       }
       function calcTrussSelfWeightKg(tr) {
         const pf = getTrussProfile(tr.profile);
+        if (tr.style === 'table') {
+          const w = tr.span || 1.8, d = tr.depth || 0.8;
+          return Math.round(12 + w * d * 10);
+        }
         if (tr.style === 'layher') {
-          const w = tr.span || 2.1, d = tr.depth || 2.1, h = Math.max(1, tr.z || 4);
+          const w = tr.span || 2.1, d = tr.depth || 2.1, h = Math.max(0.5, tr.z || 4);
           const nW = Math.max(1, Math.round(w / 2.07)), nD = Math.max(1, Math.round(d / 2.07));
           const lifts = Math.max(1, Math.ceil(h / 2.0));
           const poles = (nW + 1) * (nD + 1);
-          return Math.round(poles * (h + 1.0) * 4.8 + nW * nD * lifts * 38 + nW * nD * 45);
+          const railExtra = tr.layherRail !== false ? 1.0 : 0;
+          return Math.round(poles * (h + railExtra) * 4.8 + nW * nD * lifts * 38 + nW * nD * 45);
         }
         const isBox = tr.style === 'box' || tr.style === 'box_ground' || tr.style === 'ground_support';
         const dep = tr.depth || 6.0;
@@ -3500,7 +3565,7 @@
         let totalLen = tr.style === 'tower' ? tr.z : (isBox ? (tr.span * (2 + cx) + dep * (2 + cy)) : tr.span);
         if (tr.style === 'goalpost') totalLen += tr.z * 2;
         if (tr.style === 'box_ground') totalLen += tr.z * 4;
-        if (tr.style === 'ground_support') totalLen += (tr.z + 1.05) * 4;
+        if (tr.style === 'ground_support') totalLen += Math.max(tr.z + 1.05, tr.towerH || 6.0) * 4;
         const boxBlocks = isBox ? ((cx + 2) * (cy + 2)) * 4 : 0;
         const baseKg = tr.style === 'ground_support' ? (240 + boxBlocks)
                      : tr.style === 'box_ground' ? (72 + boxBlocks)
@@ -3716,10 +3781,39 @@
             // Top mounting plate
             addBox(tf, 0, 0, tr.z + 0.015, pf.sizeM + 0.14, pf.sizeM + 0.14, 0.03, colSteel);
             pickBoxes.push({ uid: tr.uid, tr, minL: [-pf.sizeM*0.65, -pf.sizeM*0.65, 0], maxL: [pf.sizeM*0.65, pf.sizeM*0.65, tr.z + 0.08] });
+          } else if (tr.style === 'table') {
+            // Standard AV / Projector Table inside Rigging (can mount projectors right on top!)
+            const w = Math.max(0.5, tr.span || 1.8), d = Math.max(0.4, tr.depth || 0.8);
+            const hTab = Math.max(0.25, tr.z || 0.75);
+            const topT = Math.min(0.055, Math.max(0.03, hTab * 0.06));
+            const legW = Math.min(0.055, Math.max(0.032, Math.min(w, d) * 0.05));
+            const legH = Math.max(0.05, hTab - topT);
+            const insetX = Math.max(legW, Math.min(0.09, d * 0.10));
+            const insetY = Math.max(legW, Math.min(0.09, w * 0.08));
+            const colTop = isSel ? [0.92, 0.76, 0.28, 0.35] : (isBlack ? [0.16, 0.18, 0.22, 0.25] : [0.58, 0.44, 0.30, 0.22]);
+            const colLeg = isSel ? [0.85, 0.70, 0.26, 0.65] : [0.22, 0.25, 0.30, 0.55];
+            // Solid tabletop slab (exact top surface at z = tr.z!)
+            addBox(tf, 0, 0, hTab - topT * 0.5, d, w, topT, colTop);
+            // Under-table steel apron frame
+            const apronH = Math.min(0.06, legH * 0.14);
+            if (legH > 0.18) {
+              addBox(tf,  d * 0.5 - insetX, 0, hTab - topT - apronH * 0.5, legW * 0.6, Math.max(0.1, w - insetY * 2), apronH, colLeg);
+              addBox(tf, -d * 0.5 + insetX, 0, hTab - topT - apronH * 0.5, legW * 0.6, Math.max(0.1, w - insetY * 2), apronH, colLeg);
+              addBox(tf, 0,  w * 0.5 - insetY, hTab - topT - apronH * 0.5, Math.max(0.1, d - insetX * 2), legW * 0.6, apronH, colLeg);
+              addBox(tf, 0, -w * 0.5 + insetY, hTab - topT - apronH * 0.5, Math.max(0.1, d - insetX * 2), legW * 0.6, apronH, colLeg);
+            }
+            // 4 corner steel legs resting on floor z = 0
+            const lxT = Math.max(0.02, d * 0.5 - insetX), lyT = Math.max(0.02, w * 0.5 - insetY);
+            [[-lxT, -lyT], [lxT, -lyT], [lxT, lyT], [-lxT, lyT]].forEach(([cx, cy]) => {
+              addBox(tf, cx, cy, legH * 0.5, legW, legW, legH, colLeg);
+              addBox(tf, cx, cy, 0.01, legW * 1.35, legW * 1.35, 0.02, colHoist);
+            });
+            pickBoxes.push({ uid: tr.uid, tr, minL: [-d * 0.52, -w * 0.52, 0], maxL: [d * 0.52, w * 0.52, hTab + 0.04] });
           } else if (tr.style === 'layher') {
             // Authentic Layher Allround Steel Scaffolding / Projector Tower!
             const w = Math.max(1.0, tr.span || 2.1), d = Math.max(1.0, tr.depth || 2.1);
             const hDeck = Math.max(0.5, tr.z || 4.0);
+            const hasRail = tr.layherRail !== false;
             const hs = w * 0.5, hd = d * 0.5;
             const nW = Math.max(1, Math.round(w / 2.07));
             const nD = Math.max(1, Math.round(d / 2.07));
@@ -3729,7 +3823,7 @@
             const xsL = [], ysL = [];
             for (let i = 0; i <= nD; i++) xsL.push(-hd + d * (i / nD));
             for (let j = 0; j <= nW; j++) ysL.push(-hs + w * (j / nW));
-            const zTopPost = hDeck + 1.05;
+            const zTopPost = hasRail ? (hDeck + 1.05) : (hDeck + 0.02);
             // Vertical steel standards (poles), screw-jack baseplates, and Layher rosettes every 1.0m
             for (let i = 0; i < xsL.length; i++) {
               for (let j = 0; j < ysL.length; j++) {
@@ -3741,11 +3835,11 @@
                 }
               }
             }
-            // Lift heights (base 0.25m, every 2.0m up to hDeck, plus deck support, mid-rail & top guardrail)
+            // Lift heights (base 0.25m, every 2.0m up to hDeck, plus optional mid-rail & top guardrail)
             const liftZs = [0.25];
             for (let zl = 2.0; zl < hDeck - 0.35; zl += 2.0) liftZs.push(zl);
             liftZs.push(hDeck - 0.05);
-            const railZs = [...liftZs, hDeck + 0.52, hDeck + 1.02];
+            const railZs = hasRail ? [...liftZs, hDeck + 0.52, hDeck + 1.02] : liftZs;
             // Horizontal ledgers along all bays
             railZs.forEach(zl => {
               const isGuard = zl > hDeck;
@@ -3777,12 +3871,14 @@
                 });
               }
             }
-            // Solid top working deck platform (exact top surface at z = hDeck!) + safety toe-boards
+            // Solid top working deck platform (exact top surface at z = hDeck!) + optional safety toe-boards
             addBox(tf, 0, 0, hDeck - 0.03, d - 0.04, w - 0.04, 0.06, colDeck);
-            addBox(tf, -hd + 0.02, 0, hDeck + 0.075, 0.025, w - 0.04, 0.15, colToe);
-            addBox(tf,  hd - 0.02, 0, hDeck + 0.075, 0.025, w - 0.04, 0.15, colToe);
-            addBox(tf, 0, -hs + 0.02, hDeck + 0.075, d - 0.04, 0.025, 0.15, colToe);
-            addBox(tf, 0,  hs - 0.02, hDeck + 0.075, d - 0.04, 0.025, 0.15, colToe);
+            if (hasRail) {
+              addBox(tf, -hd + 0.02, 0, hDeck + 0.075, 0.025, w - 0.04, 0.15, colToe);
+              addBox(tf,  hd - 0.02, 0, hDeck + 0.075, 0.025, w - 0.04, 0.15, colToe);
+              addBox(tf, 0, -hs + 0.02, hDeck + 0.075, d - 0.04, 0.025, 0.15, colToe);
+              addBox(tf, 0,  hs - 0.02, hDeck + 0.075, d - 0.04, 0.025, 0.15, colToe);
+            }
             pickBoxes.push({ uid: tr.uid, tr, minL: [-hd - 0.12, -hs - 0.12, 0], maxL: [hd + 0.12, hs + 0.12, zTopPost + 0.05] });
           } else if (isBox) {
             const { xs, ys, hs, hd } = getTrussCrossCoords(tr);
@@ -3812,13 +3908,13 @@
                 const cx = xs[i], cy = ys[j];
                 const isOuterCorner = (i === 0 || i === xs.length - 1) && (j === 0 || j === ys.length - 1);
                 if (tr.style === 'ground_support' && isOuterCorner) {
-                  // Heavy-duty Ground Support Tower Mast extending 1.05m above roof + Sleeve Block + Top Head Block + Outrigger Base!
-                  const topMastZ = tr.z + boxH + 1.05;
+                  // Heavy-duty Ground Support Tower Mast at fixed towerH + sliding Sleeve Block at tr.z + Top Head Block + Outrigger Base!
+                  const topMastZ = Math.max(tr.z + boxH + 0.35, tr.towerH || 6.0);
                   buildVertLeg(cy, 0.05, topMastZ, cx);
                   // Dark heavy steel Sleeve Block wrapping the tower at roof trim height
                   addBox(tf, cx, cy, tr.z + boxH * 0.5, pf.sizeM + 0.12, pf.sizeM + 0.12, boxH + 0.14, colSteel);
                   addBox(tf, cx, cy, tr.z + boxH * 0.5, pf.sizeM + 0.14, pf.sizeM + 0.14, 0.04, colSafety);
-                  // Top Head Block (pulley block) at top of mast + lifting chain to sleeve block
+                  // Top Head Block (pulley block) at top of mast + lifting chain down to sleeve block
                   addBox(tf, cx, cy, topMastZ + 0.10, pf.sizeM + 0.10, pf.sizeM + 0.10, 0.20, colHoist);
                   addTube(tf(cx, cy, tr.z + boxH + 0.07), tf(cx, cy, topMastZ), 0.013, 5, colCoupler);
                   // Heavy Steel Baseplate + 4 Wide Outrigger Stabilizer Arms with Screw Jacks & Diagonal Struts
@@ -3830,7 +3926,7 @@
                     addBox(tf, cx + ox * outLen, cy + oy * outLen, 0.015, 0.18, 0.18, 0.03, colCoupler);
                     addTube(tf(cx + ox * outLen, cy + oy * outLen, 0.02), tf(cx + ox * outLen, cy + oy * outLen, 0.16), 0.018, 5, colCoupler, true);
                     // Angled stabilizer brace from outrigger to tower mast
-                    addTube(tf(cx + ox * (outLen * 0.82), cy + oy * (outLen * 0.82), 0.09), tf(cx + ox * cHalf, cy + oy * cHalf, Math.min(1.1, tr.z * 0.45)), 0.020, 5, colCoupler);
+                    addTube(tf(cx + ox * (outLen * 0.82), cy + oy * (outLen * 0.82), 0.09), tf(cx + ox * cHalf, cy + oy * cHalf, Math.min(1.1, topMastZ * 0.25)), 0.020, 5, colCoupler);
                   });
                   pickBoxes.push({ uid: tr.uid, tr, minL: [cx - pf.sizeM*0.7, cy - pf.sizeM*0.7, 0], maxL: [cx + pf.sizeM*0.7, cy + pf.sizeM*0.7, topMastZ + 0.22] });
                 } else {
@@ -3900,6 +3996,16 @@
           const barMinX = Math.min(isDiam ? -0.04 : -cHalf - 0.03, lx - 0.04), barMaxX = Math.max(isDiam ? 0.04 : cHalf + 0.03, lx + 0.04);
           const hMode = getTrussHangMode(s.p);
           const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM));
+          if (tr.style === 'table' || tr.style === 'layher') {
+            const riser = Math.max(0, s.p.topRiserM || 0);
+            if (riser > 0.02) {
+              const topSpec = s.spec || getProjChassisSpec(s.p, s.lens, s.model);
+              const shelfZ = tr.z + riser;
+              addTube(tf(lx, ly, tr.z), tf(lx, ly, shelfZ), 0.026, 6, clampCol, true);
+              addBox(tf, lx, ly, shelfZ, Math.max(0.32, topSpec.dim.d * 0.85), Math.max(0.34, topSpec.dim.w * 0.90), 0.025, couplerCol);
+            }
+            return;
+          }
           if (hMode === 'top') {
             const topZ = tr.z + boxH;
             if (tr.style !== 'tower') {
@@ -4391,7 +4497,7 @@
           diamond: !!ov.diamond,
           style: ov.style || 'beam',
           x: ov.x ?? 4.8, y: ov.y ?? 0, z: ov.z ?? 4.0,
-          yawDeg: ov.yawDeg ?? 0, span: ov.span ?? 8.0, depth: ov.depth ?? 6.0, crossX: ov.crossX ?? 0, crossY: ov.crossY ?? 0, crossXPos: Array.isArray(ov.crossXPos) ? [...ov.crossXPos] : [], crossYPos: Array.isArray(ov.crossYPos) ? [...ov.crossYPos] : [],
+          yawDeg: ov.yawDeg ?? 0, span: ov.span ?? 8.0, depth: ov.depth ?? 6.0, towerH: ov.towerH ?? 6.0, layherRail: ov.layherRail ?? true, crossX: ov.crossX ?? 0, crossY: ov.crossY ?? 0, crossXPos: Array.isArray(ov.crossXPos) ? [...ov.crossXPos] : [], crossYPos: Array.isArray(ov.crossYPos) ? [...ov.crossYPos] : [],
           swlKg: ov.swlKg ?? pf.defSwl, visible: true
         };
       }
@@ -5204,7 +5310,7 @@
         // PASS 3B: Solid 3D Metallic Rigging Trusses & Clamps (300 / 400 / 520 / Tri Box Truss)
         {
           const visT = state.trusses.filter(t => t.visible);
-          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${t.depth||6}:${t.crossX||0}:${t.crossY||0}:${(t.crossXPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(t.crossYPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
+          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${t.depth||6}:${t.towerH||6}:${t.layherRail===false?0:1}:${t.crossX||0}:${t.crossY||0}:${(t.crossXPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(t.crossYPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
                        + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${s.p.beamColor||''}:${(state.selectedType==='projector'||state.selectedType==='target')&&state.selectedUid===s.p.uid?1:0}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.lShapeDeg??''}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
                        + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
@@ -5508,9 +5614,10 @@
             const pf = getTrussProfile(tr.profile);
             const tagTxt = tr.style === 'tower' ? `${tr.name} [${pf.short}·H${tr.z}m]`
               : tr.style === 'layher' ? `${tr.name} [Layher ${tr.span}×${tr.depth||2.1}·H${tr.z}m]`
+              : tr.style === 'table' ? `${tr.name} [桌面 ${tr.span}×${tr.depth||0.8}·H${tr.z}m]`
               : (tr.style === 'box' || tr.style === 'box_ground' || tr.style === 'ground_support') ? `${tr.name} [${pf.short}·${tr.style==='ground_support'?'GS ':''}${getBoxGridLabel(tr)}${tr.span}×${tr.depth||6}m]`
               : `${tr.name} [${pf.short}·${tr.span}m]`;
-            drawTag([tr.x, tr.y, tr.z + pf.sizeM + 0.35], tagTxt, '#64748b', isItemSelected('truss', tr.uid), { type:'truss', uid:tr.uid });
+            drawTag([tr.x, tr.y, tr.z + (tr.style==='table'||tr.style==='layher' ? 0.35 : pf.sizeM + 0.35)], tagTxt, '#64748b', isItemSelected('truss', tr.uid), { type:'truss', uid:tr.uid });
           });
         }
         state.observers.filter(o=>o.visible).forEach(o => {
@@ -6264,7 +6371,7 @@
 
           $('cnt-truss').textContent = state.trusses.length;
           fillTree('tree-trusses', state.trusses, 'truss',
-            tr => { const pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, pct = Math.round(ld/Math.max(1,tr.swlKg)*100), isBox = tr.style==='box'||tr.style==='box_ground'||tr.style==='ground_support', sz = tr.style==='tower'?`H${tr.z}m`:(tr.style==='layher'?`Layher ${tr.span}×${tr.depth||2.1}·H${tr.z}m`:(isBox?`${tr.style==='ground_support'?'GS ':''}${getBoxGridLabel(tr)}${tr.span}×${tr.depth||6}m`:`${tr.span}m`)); return `<div class="font-medium truncate">${tr.name}</div><div class="font-mono ${pct>100?'text-[var(--error)]':'text-[var(--muted-foreground)]'} truncate">${tr.style==='layher'?'Layher':pf.short} · ${sz} · ${ld.toFixed(0)}/${tr.swlKg}kg (${pct}%)</div>`; },
+            tr => { const pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, pct = Math.round(ld/Math.max(1,tr.swlKg)*100), isBox = tr.style==='box'||tr.style==='box_ground'||tr.style==='ground_support', isTbl = tr.style==='table', sz = tr.style==='tower'?`H${tr.z}m`:(tr.style==='layher'?`${tr.span}×${tr.depth||2.1}·H${tr.z}m`:(isTbl?`${tr.span}×${tr.depth||0.8}·H${tr.z}m`:(isBox?`${tr.style==='ground_support'?'GS ':''}${getBoxGridLabel(tr)}${tr.span}×${tr.depth||6}m`:`${tr.span}m`))); const head = tr.style==='layher'?'Layher':(isTbl?'桌面':pf.short); return `<div class="font-medium truncate">${tr.name}</div><div class="font-mono ${pct>100?'text-[var(--error)]':'text-[var(--muted-foreground)]'} truncate">${head} · ${sz} · ${ld.toFixed(0)}/${tr.swlKg}kg (${pct}%)</div>`; },
             tr => { state.trusses=state.trusses.filter(x=>x.uid!==tr.uid); state.projectors.forEach(p=>{if(p.trussUid===tr.uid)p.trussUid=null;}); state.surfaces.forEach(sf=>{if(sf.trussUid===tr.uid)sf.trussUid=null;}); if(state.selectedUid===tr.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
             tr => { tr.visible=!tr.visible; updateScene(false); pushHistory(); }
           );
@@ -6400,16 +6507,22 @@
           $('insp-truss').classList.remove('hidden');
           const tr = state.trusses.find(x=>x.uid===state.selectedUid), pf = getTrussProfile(tr.profile), ld = stats.trussLoads.get(tr.uid)||0, selfKg = calcTrussSelfWeightKg(tr);
           const isBox = tr.style === 'box' || tr.style === 'box_ground' || tr.style === 'ground_support';
+          const isGS = tr.style === 'ground_support';
           const isLayher = tr.style === 'layher';
-          const hasDepth = isBox || isLayher;
-          const dep = tr.depth || (isLayher ? 2.1 : 6.0);
+          const isTable = tr.style === 'table';
+          const hasDepth = isBox || isLayher || isTable;
+          const dep = tr.depth || (isLayher ? 2.1 : (isTable ? 0.8 : 6.0));
           const gLbl = isBox ? getBoxGridLabel(tr) : '';
-          $('inspector-title').textContent=isLayher?'Layher 架屬性':'桁架屬性';
-          $('inspector-badge').textContent=isLayher?`Layher · ${tr.span}×${dep}m`:(isBox?`${pf.short} · ${tr.style==='ground_support'?'GS ':''}${gLbl}${tr.span}×${dep}m`:`${pf.short} · ${tr.span}m`);
+          const tH = Math.max(2, tr.towerH || 6.0);
+          $('inspector-title').textContent=isLayher?'Layher 架屬性':(isTable?'普通桌面屬性':'桁架屬性');
+          $('inspector-badge').textContent=isLayher?`Layher · ${tr.span}×${dep}m`:(isTable?`桌面 · ${tr.span}×${dep}m`:(isBox?`${pf.short} · ${isGS?'GS ':''}${gLbl}${tr.span}×${dep}m`:`${pf.short} · ${tr.span}m`));
           $('truss-insp-name').textContent=tr.name;
-          $('truss-spec-line').textContent=isLayher?`Layher Allround Ø48.3mm · 平台高 ${fmtLen(tr.z)} · 自重 ~${selfKg}kg`:`${pf.label} (${pf.spec})${pf.chords===4&&!isBox&&tr.diamond?' · 菱形 45°':''} · 自重 ~${selfKg}kg`;
+          $('truss-spec-line').textContent=isLayher?`Layher Allround Ø48.3mm · 平台高 ${fmtLen(tr.z)} · ${tr.layherRail===false?'無圍欄':'含圍欄'} · 自重 ~${selfKg}kg`
+            :(isTable?`金屬腳架桌面 · 桌面高 ${fmtLen(tr.z)} · 可直接放投影機 · 自重 ~${selfKg}kg`
+            :(isGS?`${pf.label} · 塔柱高 ${fmtLen(tH)} · 橫樑高 ${fmtLen(tr.z)} · 自重 ~${selfKg}kg`
+            :`${pf.label} (${pf.spec})${pf.chords===4&&!isBox&&tr.diamond?' · 菱形 45°':''} · 自重 ~${selfKg}kg`));
           $('truss-load-line').textContent=`掛載荷載 ${ld.toFixed(1)} / ${tr.swlKg} kg (${Math.round(ld/Math.max(1,tr.swlKg)*100)}%)`;
-          $('val-t-prof').textContent=isLayher?'Ø48.3mm 鋼管':pf.spec;
+          $('val-t-prof').textContent=isLayher?'Ø48.3mm 鋼管':(isTable?'鋼腳桌面':pf.spec);
           document.querySelectorAll('.truss-prof-btn').forEach(b => {
             const on = b.dataset.tprof === (tr.profile || 'box300');
             b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -6420,6 +6533,17 @@
             b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
             b.style.background = on ? 'var(--secondary)' : 'var(--background)';
           });
+          $('wrap-t-layher-rail').classList.toggle('hidden', !isLayher);
+          if (isLayher) $('chk-t-layher-rail').checked = tr.layherRail !== false;
+          $('wrap-t-gs-lift').classList.toggle('hidden', !isGS);
+          if (isGS) {
+            const maxTrim = Math.max(0.6, Number((tH - pf.sizeM - 0.15).toFixed(2)));
+            $('rng-t-gs-z').max = maxTrim;
+            $('rng-t-gs-z').value = Math.min(maxTrim, tr.z);
+            if (document.activeElement !== $('num-t-gs-z')) $('num-t-gs-z').value = tr.z.toFixed(2);
+            $('rng-t-towerh').value = tH;
+            if (document.activeElement !== $('num-t-towerh')) $('num-t-towerh').value = tH.toFixed(1);
+          }
           const canDiam = pf.chords === 4 && !hasDepth && tr.style !== 'tower';
           $('wrap-t-diamond').classList.toggle('hidden', !canDiam);
           document.querySelectorAll('.truss-diam-btn').forEach(b => {
@@ -7835,24 +7959,32 @@
         const pf = getTrussProfile(trussDraft.profile);
         const st = $('tm-style').value;
         const isBox = st === 'box' || st === 'box_ground' || st === 'ground_support';
+        const isGS = st === 'ground_support';
         const isLayher = st === 'layher';
-        const hasDepth = isBox || isLayher;
-        const sp = Math.max(1, Math.min(30, parseFloat($('tm-span').value) || (isLayher ? 2.1 : 8)));
-        const dep = Math.max(1, Math.min(30, parseFloat($('tm-depth').value) || (isLayher ? 2.1 : 6)));
+        const isTable = st === 'table';
+        const hasDepth = isBox || isLayher || isTable;
+        const sp = Math.max(0.4, Math.min(30, parseFloat($('tm-span').value) || (isLayher ? 2.1 : (isTable ? 1.8 : 8))));
+        const dep = Math.max(0.4, Math.min(30, parseFloat($('tm-depth').value) || (isLayher ? 2.1 : (isTable ? 0.8 : 6))));
         const cx = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cx').value, 10) || 0)) : 0;
         const cy = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cy').value, 10) || 0)) : 0;
         const rawZ = parseFloat($('tm-z').value);
-        const hz = Math.max(0, Math.min(12, isNaN(rawZ) ? 4 : rawZ));
+        const hz = Math.max(0, Math.min(12, isNaN(rawZ) ? (isTable ? 0.75 : 4) : rawZ));
+        const tH = Math.max(2, Math.min(14, parseFloat($('tm-towerh').value) || 6.0));
+        const layherRail = $('chk-tm-layher-rail') ? $('chk-tm-layher-rail').checked : true;
         const isDiam = pf.chords === 4 && !hasDepth && st !== 'tower' && !!trussDraft.diamond;
-        const kg = calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, depth: dep, crossX: cx, crossY: cy, z: hz });
+        const kg = calcTrussSelfWeightKg({ profile: trussDraft.profile, style: st, span: sp, depth: dep, crossX: cx, crossY: cy, z: hz, towerH: tH, layherRail });
         const gLbl = getBoxGridLabel({ crossX: cx, crossY: cy });
-        const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架' : (st === 'beam' ? '無葫蘆橫樑' : (st === 'box' ? `${gLbl}字框` : (st === 'box_ground' ? `${gLbl}字地架` : (st === 'ground_support' ? `Ground Support ${gLbl}字` : (isLayher ? 'Layher 架' : '單柱立架'))))));
+        const stLbl = st === 'goalpost' ? '龍門架' : (st === 'span' ? '懸空吊架' : (st === 'beam' ? '無葫蘆橫樑' : (st === 'box' ? `${gLbl}字框` : (st === 'box_ground' ? `${gLbl}字地架` : (isGS ? `Ground Support ${gLbl}字` : (isLayher ? `Layher 架 (${layherRail?'含圍欄':'無圍欄'})` : (isTable ? '普通桌面（可放投影機）' : '單柱立架')))))));
         $('wrap-tm-depth').classList.toggle('hidden', !hasDepth);
+        $('wrap-tm-layher-rail').classList.toggle('hidden', !isLayher);
+        $('wrap-tm-towerh').classList.toggle('hidden', !isGS);
         const tmGridBar = $('tm-cx') ? $('tm-cx').closest('.border-t') : null;
         if (tmGridBar) tmGridBar.classList.toggle('hidden', !isBox);
-        if ($('lbl-tm-span')) $('lbl-tm-span').textContent = isLayher ? '3. Layher 左右闊度 Width (m)' : (isBox ? '3. 口字左右闊度 Width (m)' : '3. 桁架長度 Length (m)');
-        const sizeTxt = st === 'tower' ? `高 ${hz}m` : (isLayher ? `${sp}×${dep}m · 平台高 ${hz}m` : (isBox ? `${gLbl} ${sp}×${dep}m` : `長 ${sp}m (${formatTrussSegments(sp)})`));
-        $('tm-summary').textContent = `${isLayher ? 'Layher Allround Ø48.3mm' : pf.label}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${sizeTxt} · 自重 ~${kg}kg${isLayher?'':` · SWL ${pf.defSwl}kg`}`;
+        if ($('lbl-tm-span')) $('lbl-tm-span').textContent = isLayher ? '3. Layher 左右闊度 Width (m)' : (isTable ? '3. 桌面闊度 Width (m)' : (isBox ? '3. 口字左右闊度 Width (m)' : '3. 桁架長度 Length (m)'));
+        if ($('lbl-tm-z')) $('lbl-tm-z').textContent = isLayher ? '4. 平台高度 Height (m)' : (isTable ? '4. 桌面高度 Height (m)' : (isGS ? '4. 橫樑初始高度 Trim (m)' : '4. 下弦高度 Trim Height (m)'));
+        if ($('lbl-tm-depth')) $('lbl-tm-depth').textContent = isTable ? '桌面深度 Depth (m)' : (isLayher ? 'Layher 前後深度 Depth (m)' : '口字前後深度 Depth (m)');
+        const sizeTxt = st === 'tower' ? `高 ${hz}m` : (isLayher ? `${sp}×${dep}m · 平台高 ${hz}m` : (isTable ? `${sp}×${dep}m · 桌高 ${hz}m` : (isGS ? `${gLbl} ${sp}×${dep}m · 塔高 ${tH}m · 樑高 ${hz}m` : (isBox ? `${gLbl} ${sp}×${dep}m` : `長 ${sp}m (${formatTrussSegments(sp)})`))));
+        $('tm-summary').textContent = `${isLayher ? 'Layher Allround Ø48.3mm' : (isTable ? '金屬腳架桌面' : pf.label)}${isDiam?' (菱形 45°)':''} · ${stLbl} · ${sizeTxt} · 自重 ~${kg}kg${isLayher||isTable?'':` · SWL ${pf.defSwl}kg`}`;
         document.querySelectorAll('.tm-prof-card').forEach(c => {
           const on = c.dataset.tmprof === trussDraft.profile;
           c.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
@@ -7888,11 +8020,23 @@
       document.querySelectorAll('.tm-dep-btn').forEach(b => b.addEventListener('click', () => { $('tm-depth').value = Number(b.dataset.tmdep).toFixed(1); syncTrussModalSummary(); }));
       document.querySelectorAll('.tm-grid-btn').forEach(b => b.addEventListener('click', () => { $('tm-cx').value = b.dataset.tmcx; $('tm-cy').value = b.dataset.tmcy; syncTrussModalSummary(); }));
       $('tm-style').addEventListener('change', () => {
-        if ($('tm-style').value === 'layher') { $('tm-span').value = '2.1'; $('tm-depth').value = '2.1'; }
-        else if ($('tm-span').value === '2.1' && $('tm-depth').value === '2.1') { $('tm-span').value = '8.0'; $('tm-depth').value = '6.0'; }
+        const st = $('tm-style').value;
+        if (st === 'layher') { $('tm-span').value = '2.1'; $('tm-depth').value = '2.1'; $('tm-z').value = '4.0'; }
+        else if (st === 'table') { $('tm-span').value = '1.8'; $('tm-depth').value = '0.8'; $('tm-z').value = '0.75'; }
+        else if (st === 'ground_support') {
+          if (parseFloat($('tm-span').value) <= 2.5) $('tm-span').value = '8.0';
+          if (parseFloat($('tm-depth').value) <= 2.5) $('tm-depth').value = '6.0';
+          if (parseFloat($('tm-z').value) <= 1.2) $('tm-z').value = '4.0';
+          $('tm-towerh').value = '6.0';
+        } else {
+          if (parseFloat($('tm-span').value) <= 2.5) $('tm-span').value = '8.0';
+          if (parseFloat($('tm-depth').value) <= 2.5) $('tm-depth').value = '6.0';
+          if (parseFloat($('tm-z').value) <= 1.2) $('tm-z').value = '4.0';
+        }
         syncTrussModalSummary();
       });
-      ['tm-style','tm-span','tm-depth','tm-cx','tm-cy','tm-z'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
+      ['tm-style','tm-span','tm-depth','tm-cx','tm-cy','tm-z','tm-towerh'].forEach(id => $(id).addEventListener('input', syncTrussModalSummary));
+      $('chk-tm-layher-rail').addEventListener('change', syncTrussModalSummary);
       $('btn-close-truss-lib').addEventListener('click', closeTrussModal);
       $('modal-truss-lib').addEventListener('click', e => { if (e.target === $('modal-truss-lib')) closeTrussModal(); });
       $('btn-confirm-add-truss').addEventListener('click', () => {
@@ -7900,22 +8044,27 @@
         const off = state.trusses.length * 1.5;
         const style = $('tm-style').value;
         const isBox = style === 'box' || style === 'box_ground' || style === 'ground_support';
+        const isGS = style === 'ground_support';
         const isLayher = style === 'layher';
-        const span = Number(Math.max(1, Math.min(30, parseFloat($('tm-span').value) || (isLayher ? 2.1 : 8))).toFixed(1));
-        const depth = Number(Math.max(1, Math.min(30, parseFloat($('tm-depth').value) || (isLayher ? 2.1 : 6))).toFixed(1));
+        const isTable = style === 'table';
+        const span = Number(Math.max(0.4, Math.min(30, parseFloat($('tm-span').value) || (isLayher ? 2.1 : (isTable ? 1.8 : 8)))).toFixed(2));
+        const depth = Number(Math.max(0.4, Math.min(30, parseFloat($('tm-depth').value) || (isLayher ? 2.1 : (isTable ? 0.8 : 6)))).toFixed(2));
         const rawZ = parseFloat($('tm-z').value);
-        const z = Number(Math.max(0, Math.min(12, isNaN(rawZ) ? 4 : rawZ)).toFixed(2));
+        const towerH = Number(Math.max(2, Math.min(14, parseFloat($('tm-towerh').value) || 6.0)).toFixed(2));
+        const maxTrimZ = isGS ? Math.max(0.5, towerH - pf.sizeM - 0.15) : 12;
+        const z = Number(Math.max(0, Math.min(maxTrimZ, isNaN(rawZ) ? (isTable ? 0.75 : 4) : rawZ)).toFixed(2));
+        const layherRail = $('chk-tm-layher-rail') ? $('chk-tm-layher-rail').checked : true;
         const crossX = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cx').value, 10) || 0)) : 0;
         const crossY = isBox ? Math.max(0, Math.min(5, parseInt($('tm-cy').value, 10) || 0)) : 0;
-        const diamond = pf.chords === 4 && !isBox && !isLayher && style !== 'tower' && !!trussDraft.diamond;
-        const defName = isLayher ? `Layher 架 ${nextUid}` : (style === 'ground_support' ? `Ground Support ${nextUid}` : undefined);
-        const tr = makeTruss({ name: defName, profile: trussDraft.profile, finish: trussDraft.finish, diamond, style, span, depth, crossX, crossY, z, x: 4.8 + off, y: 0, swlKg: isLayher ? 1500 : (style === 'ground_support' ? Math.max(pf.defSwl, 1500) : pf.defSwl) });
+        const diamond = pf.chords === 4 && !isBox && !isLayher && !isTable && style !== 'tower' && !!trussDraft.diamond;
+        const defName = isLayher ? `Layher 架 ${nextUid}` : (isTable ? `普通桌面 ${nextUid}` : (isGS ? `Ground Support ${nextUid}` : undefined));
+        const tr = makeTruss({ name: defName, profile: trussDraft.profile, finish: trussDraft.finish, diamond, style, span, depth, crossX, crossY, z, towerH, layherRail, x: 4.8 + off, y: 0, swlKg: isLayher ? 1500 : (isTable ? 120 : (isGS ? Math.max(pf.defSwl, 1500) : pf.defSwl)) });
         state.trusses.push(tr); state.selectedType = 'truss'; state.selectedUid = tr.uid;
         closeTrussModal(); updateScene(true); pushHistory();
         const gLbl = getBoxGridLabel(tr);
-        const stLbl = style === 'beam' ? ' (無葫蘆)' : (style === 'box' ? ` ${gLbl}字框` : (style === 'box_ground' ? ` ${gLbl}字地架` : (style === 'ground_support' ? ` Ground Support ${gLbl}字` : (isLayher ? ' Layher 架' : ''))));
-        const szLbl = style === 'tower' ? `高 ${z}m` : ((isBox || isLayher) ? `${span}×${depth}m` : `長 ${span}m`);
-        showToast(`已加入 ${isLayher ? 'Layher 架' : pf.label}${diamond?' 菱形 45°':''}${isLayher?'':stLbl} · ${szLbl}`);
+        const stLbl = style === 'beam' ? ' (無葫蘆)' : (style === 'box' ? ` ${gLbl}字框` : (style === 'box_ground' ? ` ${gLbl}字地架` : (isGS ? ` Ground Support ${gLbl}字` : (isLayher ? ' Layher 架' : (isTable ? ' 普通桌面' : '')))));
+        const szLbl = style === 'tower' ? `高 ${z}m` : ((isBox || isLayher || isTable) ? `${span}×${depth}m` : `長 ${span}m`);
+        showToast(`已加入 ${isLayher ? 'Layher 架' : (isTable ? '普通桌面（可放投影機）' : pf.label)}${diamond?' 菱形 45°':''}${isLayher||isTable?'':stLbl} · ${szLbl}`);
       });
 
       function addNewObserver() {
@@ -9358,7 +9507,54 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
 
       const selTr = () => state.trusses.find(x=>x.uid===state.selectedUid);
       $('btn-del-truss').addEventListener('click', deleteSelected);
-      $('sel-t-style').addEventListener('change', e => { const t=selTr(); if(t){ t.style=e.target.value; updateScene(true); pushHistory(); } });
+      $('sel-t-style').addEventListener('change', e => {
+        const t = selTr(); if (!t) return;
+        t.style = e.target.value;
+        if (t.style === 'ground_support') {
+          const pf = getTrussProfile(t.profile);
+          t.towerH = Math.max(t.towerH || 6.0, Number((t.z + pf.sizeM + 0.35).toFixed(1)));
+        }
+        updateScene(true); pushHistory();
+      });
+      $('chk-t-layher-rail').addEventListener('change', e => {
+        const t = selTr(); if (!t) return;
+        t.layherRail = e.target.checked;
+        updateScene(true); pushHistory();
+        showToast(t.layherRail ? `${t.name} 已顯示頂部圍欄` : `${t.name} 已隱藏頂部圍欄`);
+      });
+      const applyGsTrim = (raw, commit) => {
+        const t = selTr(); if (!t) return;
+        const v = parseFloat(raw); if (isNaN(v)) return;
+        const pf = getTrussProfile(t.profile);
+        const maxTrim = Math.max(0.6, Number(((t.towerH || 6.0) - pf.sizeM - 0.15).toFixed(2)));
+        t.z = Number(Math.max(0.3, Math.min(maxTrim, v)).toFixed(2));
+        let movedSf = false;
+        state.surfaces.forEach(sf => { if (sf.trussUid === t.uid) { syncSurfaceToTruss(sf); movedSf = true; } });
+        if (movedSf) rebuildCombinedMesh();
+        updateScene(commit);
+        if (commit) pushHistory();
+      };
+      $('rng-t-gs-z').addEventListener('input', e => applyGsTrim(e.target.value, false));
+      $('rng-t-gs-z').addEventListener('change', e => applyGsTrim(e.target.value, true));
+      $('num-t-gs-z').addEventListener('change', e => applyGsTrim(e.target.value, true));
+      const applyGsTowerH = (raw, commit) => {
+        const t = selTr(); if (!t) return;
+        const v = parseFloat(raw); if (isNaN(v)) return;
+        const pf = getTrussProfile(t.profile);
+        t.towerH = Number(Math.max(2.0, Math.min(14.0, v)).toFixed(2));
+        const maxTrim = Math.max(0.6, Number((t.towerH - pf.sizeM - 0.15).toFixed(2)));
+        if (t.z > maxTrim) {
+          t.z = maxTrim;
+          let movedSf = false;
+          state.surfaces.forEach(sf => { if (sf.trussUid === t.uid) { syncSurfaceToTruss(sf); movedSf = true; } });
+          if (movedSf) rebuildCombinedMesh();
+        }
+        updateScene(commit);
+        if (commit) pushHistory();
+      };
+      $('rng-t-towerh').addEventListener('input', e => applyGsTowerH(e.target.value, false));
+      $('rng-t-towerh').addEventListener('change', e => applyGsTowerH(e.target.value, true));
+      $('num-t-towerh').addEventListener('change', e => applyGsTowerH(e.target.value, true));
       $('btn-t-hang-proj').addEventListener('click', () => {
         const t = selTr(); if (!t) return;
         const pid = parseInt($('sel-t-hang-proj').value, 10);
@@ -9367,7 +9563,8 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (p.locked) { showToast(`🔒「${p.name}」已鎖定，請先解鎖再掛上桁架`); return; }
         hangProjectorOnTruss(p, t.uid);
         updateScene(true); pushHistory();
-        showToast(`🏗 已將「${p.name}」掛上 ${t.name}（滑移 ${fmtLen(p.clampPos)}）`);
+        const actWord = (t.style === 'table' || t.style === 'layher') ? '放上' : '掛上';
+        showToast(`已將「${p.name}」${actWord} ${t.name}（滑移 ${fmtLen(p.clampPos)}）`);
       });
       document.querySelectorAll('.truss-prof-btn').forEach(btn => btn.addEventListener('click', () => {
         const t = selTr(); if (!t) return;
@@ -9396,11 +9593,11 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       }));
       $('num-t-span').addEventListener('change', e => {
         const t = selTr(), v = parseFloat(e.target.value);
-        if (t && !isNaN(v)) { t.span = Number(Math.max(1.0, Math.min(30, v)).toFixed(1)); updateScene(true); pushHistory(); }
+        if (t && !isNaN(v)) { t.span = Number(Math.max(0.4, Math.min(30, v)).toFixed(2)); updateScene(true); pushHistory(); }
       });
       $('num-t-depth').addEventListener('change', e => {
         const t = selTr(), v = parseFloat(e.target.value);
-        if (t && !isNaN(v)) { t.depth = Number(Math.max(1.0, Math.min(30, v)).toFixed(1)); updateScene(true); pushHistory(); }
+        if (t && !isNaN(v)) { t.depth = Number(Math.max(0.4, Math.min(30, v)).toFixed(2)); updateScene(true); pushHistory(); }
       });
       document.querySelectorAll('.truss-grid-btn').forEach(btn => btn.addEventListener('click', () => {
         const t = selTr(); if (!t) return;
