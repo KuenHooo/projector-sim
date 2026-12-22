@@ -959,6 +959,13 @@
                           <input id="num-t-cy" type="number" min="0" max="5" step="1" value="0" class="w-9 bg-transparent font-mono text-right outline-none" />
                         </label>
                       </div>
+                      <div id="wrap-t-cross-pos" class="hidden pt-1 space-y-1">
+                        <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+                          <span>中間桁架位置 Offset</span>
+                          <button type="button" id="btn-t-cross-even" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[9.5px] text-[var(--foreground)]">重設均分</button>
+                        </div>
+                        <div id="truss-cross-pos-list" class="space-y-1"></div>
+                      </div>
                     </div>
                   </div>
                   <div id="val-t-span" class="text-[10px] font-mono text-[var(--muted-foreground)] flex justify-between"><span>--</span></div>
@@ -3413,6 +3420,35 @@
         if (cx === 2 && cy === 2) return '井';
         return `格${cx+1}×${cy+1}`;
       }
+      function getTrussCrossCoords(tr) {
+        const pf = getTrussProfile(tr.profile);
+        const hs = (tr.span || 8.0) * 0.5;
+        const hd = (tr.depth || 6.0) * 0.5;
+        const nCX = Math.max(0, Math.min(5, parseInt(tr.crossX, 10) || 0));
+        const nCY = Math.max(0, Math.min(5, parseInt(tr.crossY, 10) || 0));
+        const margin = Math.max(0.35, pf.sizeM + 0.08);
+        const limX = Math.max(0.05, hd - margin);
+        const limY = Math.max(0.05, hs - margin);
+        if (!Array.isArray(tr.crossXPos)) tr.crossXPos = [];
+        if (!Array.isArray(tr.crossYPos)) tr.crossYPos = [];
+        const rawX = [];
+        for (let i = 0; i < nCX; i++) {
+          const defV = -hd + (hd * 2) * ((i + 1) / (nCX + 1));
+          const v = typeof tr.crossXPos[i] === 'number' && !isNaN(tr.crossXPos[i]) ? tr.crossXPos[i] : defV;
+          rawX.push(Math.max(-limX, Math.min(limX, Number(v.toFixed(2)))));
+        }
+        const rawY = [];
+        for (let j = 0; j < nCY; j++) {
+          const defV = -hs + (hs * 2) * ((j + 1) / (nCY + 1));
+          const v = typeof tr.crossYPos[j] === 'number' && !isNaN(tr.crossYPos[j]) ? tr.crossYPos[j] : defV;
+          rawY.push(Math.max(-limY, Math.min(limY, Number(v.toFixed(2)))));
+        }
+        tr.crossXPos = rawX;
+        tr.crossYPos = rawY;
+        const xs = [-hd, ...[...rawX].sort((a, b) => a - b), hd];
+        const ys = [-hs, ...[...rawY].sort((a, b) => a - b), hs];
+        return { xs, ys, rawX, rawY, limX, limY, hs, hd };
+      }
       function calcTrussSelfWeightKg(tr) {
         const pf = getTrussProfile(tr.profile);
         const isBox = tr.style === 'box' || tr.style === 'box_ground';
@@ -3634,16 +3670,7 @@
             addBox(tf, 0, 0, tr.z + 0.015, pf.sizeM + 0.14, pf.sizeM + 0.14, 0.03, colSteel);
             pickBoxes.push({ uid: tr.uid, tr, minL: [-pf.sizeM*0.65, -pf.sizeM*0.65, 0], maxL: [pf.sizeM*0.65, pf.sizeM*0.65, tr.z + 0.08] });
           } else if (isBox) {
-            const hs = tr.span * 0.5;
-            const hd = (tr.depth || 6.0) * 0.5;
-            const nCX = Math.max(0, Math.min(5, parseInt(tr.crossX, 10) || 0));
-            const nCY = Math.max(0, Math.min(5, parseInt(tr.crossY, 10) || 0));
-            const xs = [-hd];
-            for (let i = 1; i <= nCX; i++) xs.push(-hd + (hd * 2) * (i / (nCX + 1)));
-            xs.push(hd);
-            const ys = [-hs];
-            for (let j = 1; j <= nCY; j++) ys.push(-hs + (hs * 2) * (j / (nCY + 1)));
-            ys.push(hs);
+            const { xs, ys, hs, hd } = getTrussCrossCoords(tr);
             const halfSz = pf.sizeM * 0.5;
             const boxH = pf.chords === 3 ? pf.sizeM * 0.88 : pf.sizeM;
             const pHalf = pf.sizeM * 0.6;
@@ -4224,7 +4251,7 @@
           diamond: !!ov.diamond,
           style: ov.style || 'beam',
           x: ov.x ?? 4.8, y: ov.y ?? 0, z: ov.z ?? 4.0,
-          yawDeg: ov.yawDeg ?? 0, span: ov.span ?? 8.0, depth: ov.depth ?? 6.0, crossX: ov.crossX ?? 0, crossY: ov.crossY ?? 0,
+          yawDeg: ov.yawDeg ?? 0, span: ov.span ?? 8.0, depth: ov.depth ?? 6.0, crossX: ov.crossX ?? 0, crossY: ov.crossY ?? 0, crossXPos: Array.isArray(ov.crossXPos) ? [...ov.crossXPos] : [], crossYPos: Array.isArray(ov.crossYPos) ? [...ov.crossYPos] : [],
           swlKg: ov.swlKg ?? pf.defSwl, visible: true
         };
       }
@@ -5037,7 +5064,7 @@
         // PASS 3B: Solid 3D Metallic Rigging Trusses & Clamps (300 / 400 / 520 / Tri Box Truss)
         {
           const visT = state.trusses.filter(t => t.visible);
-          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${t.depth||6}:${t.crossX||0}:${t.crossY||0}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
+          const rigSig = visT.map(t => `${t.uid}:${t.profile||'box300'}:${t.finish||'silver'}:${t.diamond?1:0}:${t.style}:${t.x}:${t.y}:${t.z}:${t.yawDeg}:${t.span}:${t.depth||6}:${t.crossX||0}:${t.crossY||0}:${(t.crossXPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(t.crossYPos||[]).map(v=>Number(v).toFixed(2)).join('_')}:${(stats.trussLoads.get(t.uid)||0)>t.swlKg?1:0}:${state.selectedType==='truss'&&state.selectedUid===t.uid?1:0}`).join('|')
                        + '#' + solvedList.filter(s => !s.isMirrorBounce).map(s => `${s.p.uid}:${s.p.modelId}:${s.p.beamColor||''}:${(state.selectedType==='projector'||state.selectedType==='target')&&state.selectedUid===s.p.uid?1:0}:${isRotatableLens(s.lens)?1:0}:${isLShapeLens(s.lens)?1:0}:${s.p.lensArmDeg??90}:${s.p.lensHeadDeg??0}:${s.p.lShapeDeg??''}:${s.p.trussUid||0}:${s.p.clampPos}:${s.p.clampFwd||0}:${s.p.dropM||0.35}:${s.p.topRiserM||0}:${s.p.useCradle?1:0}:${s.p.hangSide||'under'}:${s.p.lensId}:${s.p.mount}:${s.pos.map(v=>v.toFixed(2)).join('/')}:${s.p.yawDeg}:${s.p.pitchDeg}:${s.p.rollDeg}`).join(',')
                        + '@' + state.surfaces.filter(sf => sf.visible && sf.trussUid).map(sf => `${sf.uid}:${sf.trussUid}:${sf.clampPos||0}:${sf.dropM||0.25}:${sf.w}:${sf.h}:${sf.z}`).join(',');
           if (rigSig !== lastRigSig) {
@@ -6273,6 +6300,47 @@
               b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
               b.style.background = on ? 'var(--secondary)' : 'var(--card)';
             });
+            const hasCross = cxN > 0 || cyN > 0;
+            $('wrap-t-cross-pos').classList.toggle('hidden', !hasCross);
+            if (hasCross) {
+              const { rawX, rawY, limX, limY } = getTrussCrossCoords(tr);
+              const listEl = $('truss-cross-pos-list');
+              const sig = `${tr.uid}:${cxN}:${cyN}:${limX.toFixed(2)}:${limY.toFixed(2)}`;
+              if (listEl.dataset.sig !== sig) {
+                listEl.dataset.sig = sig;
+                listEl.innerHTML = '';
+                const addCrossRow = (axisKey, idx, label, val, lim) => {
+                  const row = document.createElement('div');
+                  row.className = 'rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-1 space-y-0.5';
+                  row.innerHTML = `<div class="flex items-center justify-between gap-1 text-[10px]"><span class="text-[var(--muted-foreground)]">${label}</span><div class="flex items-center gap-0.5 font-mono"><input type="number" step="0.1" min="${(-lim).toFixed(2)}" max="${lim.toFixed(2)}" value="${val.toFixed(2)}" class="tc-num w-14 bg-[var(--background)] border border-[var(--border)] rounded px-1 py-0.5 text-right outline-none" data-ax="${axisKey}" data-idx="${idx}" /><span class="text-[var(--muted-foreground)]">m</span></div></div><input type="range" step="0.05" min="${(-lim).toFixed(2)}" max="${lim.toFixed(2)}" value="${val.toFixed(2)}" class="tc-rng w-full" data-ax="${axisKey}" data-idx="${idx}" />`;
+                  const rng = row.querySelector('.tc-rng'), num = row.querySelector('.tc-num');
+                  const applyVal = (raw, commit) => {
+                    const t = selTr(); if (!t) return;
+                    const v = parseFloat(raw); if (isNaN(v)) return;
+                    const c = Math.max(-lim, Math.min(lim, Number(v.toFixed(2))));
+                    if (!Array.isArray(t[axisKey])) t[axisKey] = [];
+                    t[axisKey][idx] = c;
+                    if (document.activeElement !== rng) rng.value = c.toFixed(2);
+                    if (document.activeElement !== num) num.value = c.toFixed(2);
+                    updateScene(commit);
+                    if (commit) pushHistory();
+                  };
+                  rng.addEventListener('input', e => applyVal(e.target.value, false));
+                  rng.addEventListener('change', e => applyVal(e.target.value, true));
+                  num.addEventListener('change', e => applyVal(e.target.value, true));
+                  listEl.appendChild(row);
+                };
+                rawX.forEach((v, i) => addCrossRow('crossXPos', i, `橫樑 #${i+1} (前後 Z)`, v, limX));
+                rawY.forEach((v, j) => addCrossRow('crossYPos', j, `縱樑 #${j+1} (左右 X)`, v, limY));
+              } else {
+                listEl.querySelectorAll('.tc-rng, .tc-num').forEach(el => {
+                  if (document.activeElement === el) return;
+                  const arr = el.dataset.ax === 'crossXPos' ? rawX : rawY;
+                  const idx = parseInt(el.dataset.idx, 10);
+                  if (typeof arr[idx] === 'number') el.value = arr[idx].toFixed(2);
+                });
+              }
+            }
           }
           $('val-t-span').textContent = tr.style === 'tower' ? `單柱高 ${fmtLen(tr.z)} · 桁架自重 ~${selfKg} kg`
             : isBox ? `${gLbl}字 ${fmtLen(tr.span)} × ${fmtLen(dep)} · 總桁長 ${fmtLen(tr.span*(2+(tr.crossX||0))+dep*(2+(tr.crossY||0)))} · 自重 ~${selfKg} kg`
@@ -9176,8 +9244,15 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const t = selTr(); if (!t) return;
         t.crossX = parseInt(btn.dataset.tcx, 10) || 0;
         t.crossY = parseInt(btn.dataset.tcy, 10) || 0;
+        t.crossXPos = []; t.crossYPos = [];
         updateScene(true); pushHistory();
       }));
+      $('btn-t-cross-even').addEventListener('click', () => {
+        const t = selTr(); if (!t) return;
+        t.crossXPos = []; t.crossYPos = [];
+        updateScene(true); pushHistory();
+        showToast('已將中間桁架重設為均分位置');
+      });
       [['num-t-cx','crossX'],['num-t-cy','crossY']].forEach(([id, k]) => {
         $(id).addEventListener('change', e => {
           const t = selTr(), v = parseInt(e.target.value, 10);
