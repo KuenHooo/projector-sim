@@ -4774,7 +4774,8 @@
         const camProj = state.cam.ortho
           ? (() => { const hh = Math.max(0.25, dist * Math.tan(22.5 * Math.PI / 180)); const hw = hh * asp; return m4Ortho(-hw, hw, -hh, hh, -40, 160); })()
           : m4Perspective(45 * Math.PI / 180, asp, 0.15, 140);
-        const camVP = m4Mul(camProj, m4LookAt(camPos, target, [0,0,1]));
+        const camUp = [-Math.sin(pitch)*Math.cos(yaw), -Math.sin(pitch)*Math.sin(yaw), Math.cos(pitch)];
+        const camVP = m4Mul(camProj, m4LookAt(camPos, target, camUp));
         state.lastCamVP = camVP;
 
         const de = document.documentElement;
@@ -5841,8 +5842,8 @@
         // Interactive 3D ViewCube / Orientation Gizmo (Top-Right of Viewport, Blender-style!)
         const vcCx = cssW - 50, vcCy = 50, vcR = 30;
         const cFwd = v3.norm(v3.sub(target, camPos));
-        const cRight = v3.norm(v3.cross(cFwd, [0, 0, 1]));
-        const cUp = v3.cross(cRight, cFwd);
+        const cRight = [-Math.sin(yaw), Math.cos(yaw), 0];
+        const cUp = [-Math.sin(pitch)*Math.cos(yaw), -Math.sin(pitch)*Math.sin(yaw), Math.cos(pitch)];
         hctx.fillStyle = isLight ? 'rgba(255,255,255,0.72)' : 'rgba(15,23,42,0.68)';
         hctx.strokeStyle = isLight ? 'rgba(148,163,184,0.55)' : 'rgba(148,163,184,0.30)';
         hctx.lineWidth = 1.2;
@@ -7042,7 +7043,7 @@
             const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
             if (Math.hypot(e.clientX-downX,e.clientY-downY)>4) moved=true;
             if (moved) {
-              state.cam.yaw-=dx*0.009; state.cam.pitch=Math.max(-0.25,Math.min(1.48,state.cam.pitch+dy*0.008));
+              state.cam.yaw-=dx*0.009; state.cam.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,state.cam.pitch+dy*0.008));
               renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
             }
             return;
@@ -7229,7 +7230,7 @@
           if (mode==='orbit' || mode==='pan') {
             const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
             if (Math.hypot(e.clientX-downX,e.clientY-downY)>4) moved=true;
-            if (mode==='orbit') { state.cam.yaw-=dx*0.007; state.cam.pitch=Math.max(-0.25,Math.min(1.48,state.cam.pitch+dy*0.006)); }
+            if (mode==='orbit') { state.cam.yaw-=dx*0.007; state.cam.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,state.cam.pitch+dy*0.006)); }
             else {
               const { yaw, pitch, dist } = state.cam;
               const s = (2 * dist * Math.tan(22.5 * Math.PI / 180)) / Math.max(1, c.clientHeight);
@@ -7745,9 +7746,9 @@
         const bounds = computeSceneBoundsForReport();
         const views = [
           { id: 'persp', title: '透視圖 Perspective (目前視角)', cam: savedCam },
-          { id: 'top',   title: '俯視平面圖 Top / Plan View',   cam: { yaw: 0, pitch: 1.50, dist: bounds.dist * 1.15, target: bounds.center } },
-          { id: 'front', title: '正視立面圖 Front Elevation',   cam: { yaw: 0, pitch: 0.04, dist: bounds.dist * 1.05, target: bounds.center } },
-          { id: 'side',  title: '側視立面圖 Side Elevation',    cam: { yaw: -Math.PI / 2, pitch: 0.04, dist: bounds.dist * 1.05, target: bounds.center } }
+          { id: 'top',   title: '俯視平面圖 Top / Plan View',   cam: { yaw: 0, pitch: Math.PI / 2, dist: bounds.dist * 1.15, target: bounds.center } },
+          { id: 'front', title: '正視立面圖 Front Elevation',   cam: { yaw: 0, pitch: 0, dist: bounds.dist * 1.05, target: bounds.center } },
+          { id: 'side',  title: '側視立面圖 Side Elevation',    cam: { yaw: -Math.PI / 2, pitch: 0, dist: bounds.dist * 1.05, target: bounds.center } }
         ];
         const off = document.createElement('canvas');
         const outW = Math.min(960, Math.max(480, glC.width));
@@ -8666,12 +8667,12 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       function jumpCam(mode) {
         const obs = getPrimaryObsPos(), t = state.cam.target, d = Math.max(8, state.cam.dist);
         if (mode==='iso') animateCamTo({ yaw:-0.58, pitch:0.36, dist:13.0, target:[1.5,0,1.4] });
-        else if (mode==='front') animateCamTo({ yaw:0, pitch:0.03, dist:d, target:t });
-        else if (mode==='back')  animateCamTo({ yaw:Math.PI, pitch:0.03, dist:d, target:t });
-        else if (mode==='right') animateCamTo({ yaw:Math.PI/2, pitch:0.03, dist:d, target:t });
-        else if (mode==='side' || mode==='left') animateCamTo({ yaw:-Math.PI/2, pitch:0.03, dist:d, target:t });
-        else if (mode==='top')   animateCamTo({ yaw:0, pitch:1.47, dist:Math.max(12, d), target:t });
-        else if (mode==='bot')   animateCamTo({ yaw:0, pitch:-0.24, dist:d, target:t });
+        else if (mode==='front') animateCamTo({ yaw:0, pitch:0, dist:d, target:t });
+        else if (mode==='back')  animateCamTo({ yaw:Math.PI, pitch:0, dist:d, target:t });
+        else if (mode==='right') animateCamTo({ yaw:Math.PI/2, pitch:0, dist:d, target:t });
+        else if (mode==='side' || mode==='left') animateCamTo({ yaw:-Math.PI/2, pitch:0, dist:d, target:t });
+        else if (mode==='top')   animateCamTo({ yaw:0, pitch:Math.PI/2, dist:Math.max(12, d), target:t });
+        else if (mode==='bot')   animateCamTo({ yaw:0, pitch:-Math.PI/2, dist:d, target:t });
         else if (mode==='obs') { if (state.cam.ortho) setCamOrtho(false, true); animateCamTo({ yaw:0, pitch:0.02, dist:0.6, target:[Math.max(0.6,obs[0]-0.6), obs[1], obs[2]] }); }
       }
       document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => jumpCam(b.dataset.cam)));
