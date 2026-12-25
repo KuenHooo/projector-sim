@@ -316,15 +316,15 @@
         </div>
 
         <!-- FLOATING DRAGGABLE PROJECTOR LENS & SHIFT POPUP WINDOW (Live 3D Preview!) -->
-        <div id="proj-optics-pop" class="hidden absolute right-3 bottom-12 z-20 w-[356px] max-w-[calc(100%-24px)] max-h-[calc(100%-56px)] rounded-2xl bg-[var(--card)]/95 border border-[var(--border)] backdrop-blur-md shadow-2xl flex flex-col overflow-hidden text-xs">
+        <div id="proj-optics-pop" class="hidden absolute right-3 bottom-12 z-20 w-[372px] max-w-[calc(100%-24px)] max-h-[calc(100%-56px)] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden text-xs">
           <!-- Draggable Title Bar -->
-          <div id="optics-pop-drag" class="px-3 py-2 border-b border-[var(--border)] bg-[var(--background)]/80 flex items-center justify-between gap-2 cursor-move select-none">
+          <div id="optics-pop-drag" class="px-3 py-2 border-b border-[var(--border)] bg-[var(--background)] flex items-center justify-between gap-2 cursor-move select-none">
             <div class="flex items-center gap-2 min-w-0">
               <span id="opt-pop-dot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--primary)]"></span>
               <div class="min-w-0 leading-tight">
-                <div class="font-semibold truncate flex items-center gap-1.5">
-                  <span id="opt-pop-title">P1 · 投影控制</span>
-                  <span id="insp-tr-badge" class="font-mono text-[11px] text-[var(--primary)]">Zoom --</span>
+                <div class="font-semibold flex items-center gap-1.5 min-w-0">
+                  <span id="opt-pop-title" class="truncate">P1 · 投影控制</span>
+                  <span id="insp-tr-badge" class="font-mono text-[10.5px] text-[var(--primary)] shrink-0">Zoom --</span>
                 </div>
                 <div id="opt-pop-sub" class="text-[10px] font-mono text-[var(--muted-foreground)] truncate">--</div>
               </div>
@@ -339,13 +339,13 @@
           </div>
 
           <!-- Quick Projector Switcher Strip (if multiple projectors exist) -->
-          <div id="opt-pop-switcher" class="hidden px-2.5 py-1.5 border-b border-[var(--border)] bg-[var(--background)]/40 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          <div id="opt-pop-switcher" class="hidden px-2.5 py-1.5 border-b border-[var(--border)] bg-[var(--background)] flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
 
           <!-- Reparentable Optics Host (Docked in Right Properties Panel by default, or Popped Out here!) -->
-          <div id="proj-optics-pop-host" class="flex flex-col flex-1 min-h-0">
+          <div id="proj-optics-pop-host" class="flex flex-col flex-1 min-h-0 bg-[var(--card)]">
             <div id="proj-optics-content" class="flex flex-col flex-1 min-h-0">
               <!-- Live Optical Preview Metrics Strip -->
-              <div class="px-3 py-1.5 border-b border-[var(--border)] bg-[var(--background)]/50 grid grid-cols-2 gap-x-2.5 gap-y-1 font-mono text-[11px]">
+              <div class="px-3 py-1.5 border-b border-[var(--border)] bg-[var(--background)] grid grid-cols-2 gap-x-2.5 gap-y-1 font-mono text-[11px]">
                 <div><span class="text-[var(--muted-foreground)] font-sans block text-[10px]">預估畫面 W×H</span><span id="opt-live-size" class="font-semibold text-[var(--foreground)]">--</span></div>
                 <div><span class="text-[var(--muted-foreground)] font-sans block text-[10px]">投距 / 對角</span><span id="opt-live-diag" class="font-semibold text-[var(--primary)]">--</span></div>
                 <div><span class="text-[var(--muted-foreground)] font-sans block text-[10px]">離地距離 (機底 / 鏡心)</span><span id="opt-live-floor" class="font-semibold text-emerald-400">--</span></div>
@@ -1865,9 +1865,9 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[var(--border)]">
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
           <div id="tm-summary" class="font-mono text-[var(--muted-foreground)]">鋁合金桁架 · 8.0m (4×2m節) · 自重 ~60kg</div>
-          <button id="btn-confirm-add-truss" class="px-4 py-2 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ 加入</button>
+          <button id="btn-confirm-add-truss" class="shrink-0 whitespace-nowrap px-4 py-2 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ 加入</button>
         </div>
       </div>
     </div>
@@ -3056,10 +3056,11 @@
         const fx = Math.cos(yR), fy = Math.sin(yR);
         const rx = -Math.sin(yR), ry = Math.cos(yR);
         const isDeck = tr.style === 'table' || tr.style === 'layher';
+        const isTower = tr.style === 'tower';
         const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
-        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
+        const maxPos = isTower ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
         p.clampPos = Math.max(-maxPos, Math.min(maxPos, p.clampPos || 0));
-        const maxFwd = isDeck ? Math.max(0.1, deckDep * 0.5 - 0.12) : 1.5;
+        const maxFwd = isTower ? 0 : (isDeck ? Math.max(0.1, deckDep * 0.5 - 0.12) : 1.5);
         const cfwd = Math.max(-maxFwd, Math.min(maxFwd, p.clampFwd || 0));
         p.clampFwd = cfwd;
         const mountX = tr.x + fx * cfwd + rx * p.clampPos;
@@ -3068,11 +3069,15 @@
         if (isDeck) {
           p.hangSide = 'top';
           const riser = Math.max(0, p.topRiserM || 0);
-          const surfZ = tr.style === 'layher' ? getLayherDeckZAt(tr, cfwd, p.clampPos) : tr.z;
+          const surfZ = tr.style === 'layher' ? getLayherDeckZAt(tr, cfwd, p.clampPos) : Math.max(0.25, tr.z || 0.75);
           ctrZ = surfZ + riser + spec.halfZ;
+        } else if (isTower) {
+          p.hangSide = 'top';
+          const riser = Math.max(0, p.topRiserM || 0);
+          ctrZ = Math.max(0.3, tr.z || 2.5) + 0.03 + riser + spec.halfZ;
         } else if (p.hangSide === 'top') {
           const isDiam = pf.chords === 4 && !!tr.diamond;
-          const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM));
+          const boxH = pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM);
           const riser = Math.max(0, p.topRiserM || 0);
           ctrZ = tr.z + boxH + 0.04 + riser + spec.halfZ;
         } else {
@@ -3165,16 +3170,21 @@
         }
         if (!tr) return null;
         const isDeck = tr.style === 'table' || tr.style === 'layher';
+        const isTower = tr.style === 'tower';
         const yR = (tr.yawDeg || 0) * Math.PI / 180, fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
-        const maxPos = tr.style === 'tower' ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
+        const maxPos = isTower ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
         const rawPos = (bx - tr.x) * rx + (by - tr.y) * ry;
         p.trussUid = tr.uid;
         p.clampPos = Number(Math.max(-maxPos, Math.min(maxPos, rawPos)).toFixed(2));
-        if (isDeck) {
-          const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
-          const maxFwd = Math.max(0.1, deckDep * 0.5 - 0.12);
-          const rawFwd = (bx - tr.x) * fx + (by - tr.y) * fy;
-          p.clampFwd = Number(Math.max(-maxFwd, Math.min(maxFwd, rawFwd)).toFixed(2));
+        if (isDeck || isTower) {
+          if (isDeck) {
+            const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
+            const maxFwd = Math.max(0.1, deckDep * 0.5 - 0.12);
+            const rawFwd = (bx - tr.x) * fx + (by - tr.y) * fy;
+            p.clampFwd = Number(Math.max(-maxFwd, Math.min(maxFwd, rawFwd)).toFixed(2));
+          } else {
+            p.clampFwd = 0;
+          }
           p.hangSide = 'top'; p.mount = 'table'; p.topRiserM = 0;
           syncProjectorToTruss(p);
         } else {
@@ -5026,6 +5036,7 @@
         state.observers = d.observers || [];
         state.selectedType = d.selectedType || 'env';
         state.selectedUid = d.selectedUid || 0;
+        ensureSurfaceTextures();
         rebuildCombinedMesh();
         updateScene(true);
       }
@@ -5282,7 +5293,7 @@
         if (!delList.length) { showToast('🔒 選取物件已鎖定，請先解鎖再刪除'); return; }
         let surfDirty = false;
         delList.forEach(({ type: stype, item: it }) => {
-          if (stype === 'surface') { state.surfaces = state.surfaces.filter(x => x.uid !== it.uid); surfDirty = true; }
+          if (stype === 'surface') { releaseSurfaceTexture(it.uid); state.surfaces = state.surfaces.filter(x => x.uid !== it.uid); surfDirty = true; }
           else if (stype === 'truss') { state.trusses = state.trusses.filter(x => x.uid !== it.uid); state.projectors.forEach(p => { if (p.trussUid === it.uid) p.trussUid = null; }); state.surfaces.forEach(sf => { if (sf.trussUid === it.uid) sf.trussUid = null; }); }
           else if (stype === 'projector') { state.projectors = state.projectors.filter(x => x.uid !== it.uid); }
           else if (stype === 'led') { state.leds = state.leds.filter(x => x.uid !== it.uid); }
@@ -5306,20 +5317,25 @@
         if (!refs.length) { showToast('請先選取物件'); return; }
         const list = refs.filter(r => !r.item.locked);
         if (!list.length) { showToast('🔒 選取物件已鎖定，請先解鎖再移動'); return; }
-        let surfDirty = false;
+        let surfDirty = false, snappedCount = 0;
         list.forEach(({ type: stype, item: it }) => {
           if (stype === 'projector') {
             it.trussUid = null; it.mount = 'table';
             const m = getProjModel(it.modelId), l = getLens(m, it.lensId);
             const sp = getProjChassisSpec(it, l, m);
             it.z = Number(Math.max(0.02, sp.halfZ - sp.ctrOffset[2]).toFixed(3));
-          } else if (stype === 'truss') { it.z = 0; }
-          else if (stype === 'observer') { it.z = 1.35; }
-          else { it.z = 0; if (stype === 'surface') { it.trussUid = null; surfDirty = true; } }
+            snappedCount++;
+          } else if (stype === 'truss') {
+            if (it.style === 'tower' || it.style === 'table' || it.style === 'layher') return;
+            it.z = 0;
+            snappedCount++;
+          } else if (stype === 'observer') { it.z = 1.35; snappedCount++; }
+          else { it.z = 0; if (stype === 'surface') { it.trussUid = null; surfDirty = true; } snappedCount++; }
         });
+        if (!snappedCount) { showToast(`${list[0].item.name} 已站立於地面（高度請於右側參數調整）`); return; }
         if (surfDirty) rebuildCombinedMesh();
         updateScene(true); pushHistory();
-        showToast(list.length > 1 ? `已將 ${list.length} 個物件貼齊地面` : `${list[0].item.name} 已貼齊基準面`);
+        showToast(snappedCount > 1 ? `已將 ${snappedCount} 個物件貼齊地面` : `${list[0].item.name} 已貼齊基準面`);
       }
 
       const fmtLen = (m) => state.unit === 'imperial' ? `${(m*3.28084).toFixed(2)} ft` : `${m.toFixed(2)} m`;
@@ -5330,9 +5346,53 @@
         return first ? [first.x, first.y, first.z] : [6.0, 0, 1.35];
       };
 
+      function isSurfTexShared(uid, tex) {
+        for (const [k, v] of surfTextures) if (k !== uid && v === tex) return true;
+        return false;
+      }
+      // Remove a surface's GL texture binding; only frees the GPU object when no other (duplicated) surface still uses it
+      function releaseSurfaceTexture(uid) {
+        const tex = surfTextures.get(uid);
+        if (!tex) return;
+        surfTextures.delete(uid);
+        if (gl && !isSurfTexShared(uid, tex)) gl.deleteTexture(tex);
+      }
+      // Drop every GL texture (used when a whole new scene / template replaces the current one and uids restart)
+      function resetSurfaceTextures() {
+        const seen = new Set();
+        surfTextures.forEach(tex => { if (gl && !seen.has(tex)) { seen.add(tex); gl.deleteTexture(tex); } });
+        surfTextures.clear();
+        surfTexLoading.clear();
+      }
+      // Re-sync GL textures with surface data after Undo / Redo / Load: re-upload missing images from texDataUrl, drop orphaned ones
+      const surfTexLoading = new Set();
+      function ensureSurfaceTextures() {
+        if (!gl) return;
+        const live = new Map(state.surfaces.map(s => [s.uid, s]));
+        [...surfTextures.keys()].forEach(uid => { const s = live.get(uid); if (!s || !s.texDataUrl) releaseSurfaceTexture(uid); });
+        state.surfaces.forEach(sf => {
+          if (!sf.texDataUrl || surfTextures.has(sf.uid)) return;
+          const key = `${sf.uid}|${sf.texDataUrl.length}`;
+          if (surfTexLoading.has(key)) return;
+          surfTexLoading.add(key);
+          const uid = sf.uid, url = sf.texDataUrl, img = new Image();
+          img.onload = () => {
+            surfTexLoading.delete(key);
+            const cur = state.surfaces.find(x => x.uid === uid);
+            if (!cur || cur.texDataUrl !== url || surfTextures.has(uid)) return;
+            uploadSurfaceTexture(cur, img);
+            rebuildCombinedMesh(); updateScene(false);
+          };
+          img.onerror = () => surfTexLoading.delete(key);
+          img.src = url;
+        });
+      }
+
       function uploadSurfaceTexture(sf, img) {
         if (!gl || !sf || !img) return;
         let tex = surfTextures.get(sf.uid);
+        // A duplicated surface initially shares its source's GL texture: give it a private one before overwriting pixels
+        if (tex && isSurfTexShared(sf.uid, tex)) tex = null;
         if (!tex) { tex = gl.createTexture(); surfTextures.set(sf.uid, tex); }
         let src = img;
         const iw = img.naturalWidth || img.width || 0, ih = img.naturalHeight || img.height || 0;
@@ -7635,7 +7695,9 @@
       // 9. SCENE TEMPLATES (DEFAULT: COMPLETELY EMPTY!)
       // =========================================================================
       function loadTemplate(key) {
+        const keepOrtho = !!(state.cam && state.cam.ortho);
         nextUid = 1;
+        resetSurfaceTextures();
         state.surfaces = []; state.trusses = []; state.projectors = []; state.leds = []; state.observers = [];
         state.measures = []; state.measureStart = null; state.measurePreview = null;
         state.selectedType = 'env'; state.selectedUid = 0;
@@ -7657,8 +7719,8 @@
           state.surfaces.push(w1, stg); state.trusses.push(t1);
           state.leds.push(makeLed('roe-bp2v2', { name: 'LED主屏', cols: 8, rows: 5, x: 0.22, y: 0, z: 0.65, dimming: 20 }));
           state.projectors.push(
-            makeProj('eps-pu2010b', { name: 'P1-左翼', lensId: 'ELPLW08', trussUid: t1.uid, clampPos: -3.55, dropM: 0.35, tr: 1.20, vShiftPct: 50, focusDist: 4.8 }),
-            makeProj('eps-pu2010b', { name: 'P2-右翼', lensId: 'ELPLW08', trussUid: t1.uid, clampPos:  3.55, dropM: 0.35, tr: 1.20, vShiftPct: 50, focusDist: 4.8 })
+            makeProj('eps-pu2010b', { name: 'P1-左翼', lensId: 'ELPLW08', trussUid: t1.uid, mount: 'ceiling', clampPos: -3.55, dropM: 0.35, tr: 1.20, vShiftPct: 50, focusDist: 4.8 }),
+            makeProj('eps-pu2010b', { name: 'P2-右翼', lensId: 'ELPLW08', trussUid: t1.uid, mount: 'ceiling', clampPos:  3.55, dropM: 0.35, tr: 1.20, vShiftPct: 50, focusDist: 4.8 })
           );
           state.observers.push(makeObserver({ name: '中區觀眾', x: 6.5, y: 0, z: 1.25 }));
           state.selectedType = 'projector'; state.selectedUid = state.projectors[0].uid;
@@ -7668,9 +7730,9 @@
           const t1 = makeTruss({ name: '弧幕吊架 300', profile: 'box300', finish: 'black', style: 'span', x: 5.5, y: 0, z: 3.7, span: 6.0, swlKg: 600 });
           state.trusses.push(t1);
           state.projectors.push(
-            makeProj('bar-udm22', { name: 'P1-左弧', lensId: 'TLD+ 0.86-1.25', trussUid: t1.uid, clampPos: 0.8, dropM: 0.35, tr: 0.96, vShiftPct: 40, pitchDeg: -3, yawDeg: -36, focusDist: 5.2 }),
-            makeProj('bar-udm22', { name: 'P2-中弧', lensId: 'TLD+ 0.86-1.25', trussUid: t1.uid, clampPos: 0.0, dropM: 0.35, tr: 0.96, vShiftPct: 40, pitchDeg: -3, yawDeg: 0, focusDist: 5.5 }),
-            makeProj('bar-udm22', { name: 'P3-右弧', lensId: 'TLD+ 0.86-1.25', trussUid: t1.uid, clampPos: -0.8, dropM: 0.35, tr: 0.96, vShiftPct: 40, pitchDeg: -3, yawDeg: 36, focusDist: 5.2 })
+            makeProj('bar-udm22', { name: 'P1-左弧', lensId: 'TLD+ 0.86-1.25', trussUid: t1.uid, mount: 'ceiling', clampPos: 0.8, dropM: 0.35, tr: 0.96, vShiftPct: 40, pitchDeg: -3, yawDeg: -36, focusDist: 5.2 }),
+            makeProj('bar-udm22', { name: 'P2-中弧', lensId: 'TLD+ 0.86-1.25', trussUid: t1.uid, mount: 'ceiling', clampPos: 0.0, dropM: 0.35, tr: 0.96, vShiftPct: 40, pitchDeg: -3, yawDeg: 0, focusDist: 5.5 }),
+            makeProj('bar-udm22', { name: 'P3-右弧', lensId: 'TLD+ 0.86-1.25', trussUid: t1.uid, mount: 'ceiling', clampPos: -0.8, dropM: 0.35, tr: 0.96, vShiftPct: 40, pitchDeg: -3, yawDeg: 36, focusDist: 5.2 })
           );
           state.observers.push(makeObserver({ name: '觀眾', x: 5.0, y: 0, z: 1.4 }));
           state.selectedType = 'projector'; state.selectedUid = state.projectors[0].uid;
@@ -7689,8 +7751,8 @@
           const t1 = makeTruss({ name: '重型 400 塔架', profile: 'box400', finish: 'silver', style: 'goalpost', x: 9.0, y: 0, z: 4.2, span: 10.0, swlKg: 1000 });
           state.trusses.push(t1);
           state.projectors.push(
-            makeProj('pan-rq25k', { name: 'P1-左立面', lensId: 'ET-D3LEW10', trussUid: t1.uid, clampPos: -2.8, dropM: 0.4, tr: 1.32, vShiftPct: 18, pitchDeg: 4, focusDist: 8.6 }),
-            makeProj('pan-rq25k', { name: 'P2-右立面', lensId: 'ET-D3LEW10', trussUid: t1.uid, clampPos:  2.8, dropM: 0.4, tr: 1.32, vShiftPct: 18, pitchDeg: 4, focusDist: 8.6 })
+            makeProj('pan-rq25k', { name: 'P1-左立面', lensId: 'ET-D3LEW10', trussUid: t1.uid, mount: 'ceiling', clampPos: -2.8, dropM: 0.4, tr: 1.32, vShiftPct: 18, pitchDeg: 4, focusDist: 8.6 }),
+            makeProj('pan-rq25k', { name: 'P2-右立面', lensId: 'ET-D3LEW10', trussUid: t1.uid, mount: 'ceiling', clampPos:  2.8, dropM: 0.4, tr: 1.32, vShiftPct: 18, pitchDeg: 4, focusDist: 8.6 })
           );
           state.observers.push(makeObserver({ name: '廣場觀眾', x: 10.5, y: 0, z: 1.65 }));
           state.selectedType = 'projector'; state.selectedUid = state.projectors[0].uid;
@@ -7700,14 +7762,15 @@
           const t1 = makeTruss({ name: '天花 300 吊架', profile: 'box300', finish: 'black', style: 'span', x: 4.4, y: 0, z: 3.5, span: 6.0, swlKg: 500 });
           state.trusses.push(t1);
           state.projectors.push(
-            makeProj('eps-pu2010b', { name: 'P1-主牆', lensId: 'ELPLU04', trussUid: t1.uid, clampPos: 0, dropM: 0.28, tr: 0.65, vShiftPct: 30, pitchDeg: -3, focusDist: 4.4 }),
-            makeProj('eps-pu2010b', { name: 'P2-左牆', lensId: 'ELPLU04', trussUid: t1.uid, clampPos: 1.7, dropM: 0.28, tr: 0.72, vShiftPct: 28, pitchDeg: -3, yawDeg: -90, focusDist: 5.7 }),
-            makeProj('eps-pu2010b', { name: 'P3-右牆', lensId: 'ELPLU04', trussUid: t1.uid, clampPos: -1.7, dropM: 0.28, tr: 0.72, vShiftPct: 28, pitchDeg: -3, yawDeg: 90, focusDist: 5.7 })
+            makeProj('eps-pu2010b', { name: 'P1-主牆', lensId: 'ELPLU04', trussUid: t1.uid, mount: 'ceiling', clampPos: 0, dropM: 0.28, tr: 0.65, vShiftPct: 30, pitchDeg: -3, focusDist: 4.4 }),
+            makeProj('eps-pu2010b', { name: 'P2-左牆', lensId: 'ELPLU04', trussUid: t1.uid, mount: 'ceiling', clampPos: 1.7, dropM: 0.28, tr: 0.72, vShiftPct: 28, pitchDeg: -3, yawDeg: -90, focusDist: 5.7 }),
+            makeProj('eps-pu2010b', { name: 'P3-右牆', lensId: 'ELPLU04', trussUid: t1.uid, mount: 'ceiling', clampPos: -1.7, dropM: 0.28, tr: 0.72, vShiftPct: 28, pitchDeg: -3, yawDeg: 90, focusDist: 5.7 })
           );
           state.observers.push(makeObserver({ name: '展廳觀眾', x: 4.2, y: 0, z: 1.6 }));
           state.selectedType = 'projector'; state.selectedUid = state.projectors[0].uid;
           state.cam = { yaw: -0.42, pitch: 0.42, dist: 13.5, target: [2.4, 0, 1.4] };
         }
+        state.cam.ortho = keepOrtho;
         rebuildCombinedMesh();
         updateScene(true);
         pushHistory();
@@ -9398,16 +9461,21 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         fr.onload = () => {
           try {
             const d = JSON.parse(fr.result);
+            const arr = (v) => Array.isArray(v) ? v : [];
+            // Back-fill any fields missing from older save files with current defaults so nothing renders as NaN
+            const withDefaults = (mk, x) => { try { const base = mk(); return { ...base, ...x }; } catch (er) { return x; } };
+            resetSurfaceTextures();
             state.env = d.env || { gain: 1.0, ambientLux: 30 };
-            state.surfaces = Array.isArray(d.surfaces) ? d.surfaces : [];
-            state.trusses = Array.isArray(d.trusses) ? d.trusses : [];
-            state.projectors = Array.isArray(d.projectors) ? d.projectors : [];
-            state.leds = Array.isArray(d.leds) ? d.leds : [];
-            state.observers = Array.isArray(d.observers) ? d.observers : [];
-            if (d.cam) state.cam = d.cam;
+            state.surfaces = arr(d.surfaces).map(s => withDefaults(() => makeSurface(s.kind || 'wall'), s));
+            state.trusses = arr(d.trusses).map(t => withDefaults(() => makeTruss({ style: t.style, profile: t.profile }), t));
+            state.projectors = arr(d.projectors).map(p => withDefaults(() => makeProj(p.modelId, { lensId: p.lensId, trussUid: null }), p));
+            state.leds = arr(d.leds).map(l => withDefaults(() => makeLed(l.modelId), l));
+            state.observers = arr(d.observers).map(o => withDefaults(() => makeObserver(), o));
+            if (d.cam && Array.isArray(d.cam.target)) { state.cam = { ...state.cam, ...d.cam, ortho: !!d.cam.ortho }; setCamOrtho(state.cam.ortho, true); }
             const maxId = Math.max(0, ...[...state.surfaces,...state.trusses,...state.projectors,...state.leds,...state.observers].map(x=>x.uid||0));
             nextUid = maxId + 1;
-            state.selectedType = 'env'; state.selectedUid = 0;
+            state.selectedType = 'env'; state.selectedUid = 0; state.multiSel = [];
+            ensureSurfaceTextures();
             rebuildCombinedMesh(); updateScene(true); pushHistory();
             showToast(`已載入場景 (${state.surfaces.length}表面 / ${state.projectors.length}投影機)`);
           } catch (err) { showToast('場景 JSON 格式錯誤'); }
@@ -10213,9 +10281,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       });
       $('btn-surf-tex-clear').addEventListener('click', () => {
         const sf = selSf(); if (!sf) return;
-        const tex = surfTextures.get(sf.uid);
-        if (tex && gl) gl.deleteTexture(tex);
-        surfTextures.delete(sf.uid);
+        releaseSurfaceTexture(sf.uid);
         sf.texDataUrl = null; sf.texName = null; sf.texAspect = null; sf.texScale = 1.0;
         rebuildCombinedMesh(); updateScene(true); pushHistory();
         showToast(`已移除「${sf.name}」的貼圖`);
