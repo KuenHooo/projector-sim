@@ -137,9 +137,6 @@
       <button id="btn-add-truss" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="新增鋁合金桁架 / Ground Support / 桌面">
         <span>+</span><span id="txt-add-truss">桁架</span>
       </button>
-      <button id="btn-add-layher" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="新增自由組合 Layher 鋼管架">
-        <span>+</span><span id="txt-add-layher">Layher</span>
-      </button>
       <button id="btn-add-proj" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--secondary)] flex items-center gap-0.5" title="開啟投影機與鏡頭庫">
         <span>+</span><span id="txt-add-proj">投影機</span>
       </button>
@@ -187,10 +184,6 @@
         <button id="unit-metric" class="btn-active px-1.5 py-0.5 rounded font-medium" data-active="true">m</button>
         <button id="unit-imperial" class="btn-active px-1.5 py-0.5 rounded font-medium text-[var(--muted-foreground)]" data-active="false">ft</button>
       </div>
-      <div class="inline-flex rounded-md bg-[var(--background)] border border-[var(--border)] p-0.5 text-[11.5px]">
-        <button id="lang-zh" class="btn-active px-1.5 py-0.5 rounded font-medium" data-active="true">中</button>
-        <button id="lang-en" class="btn-active px-1.5 py-0.5 rounded font-medium text-[var(--muted-foreground)]" data-active="false">EN</button>
-      </div>
       <button id="btn-toggle-theme" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="切換亮色 / 深色介面主題">亮色</button>
       <button id="btn-toggle-dock" class="px-2 py-1 rounded-md text-[11.5px] font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]" title="收合 / 展開右側面板 (Tab)">面板</button>
     </div>
@@ -201,83 +194,76 @@
 
     <!-- DEDICATED LARGE 3D VIEWPORT AREA (78–100% of screen!) -->
     <main class="flex-1 min-w-0 flex flex-col overflow-hidden bg-[var(--background)]">
-      <!-- Viewport Display & Camera Strip (2 clean rows) -->
-      <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-2.5 py-1 flex flex-col gap-1 text-[11.5px]">
-        <!-- Row 1: Overlay Modes + Pattern / Focus + Display Toggles -->
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="id" data-active="true" id="ov-id">分色</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="pattern" data-active="false" id="ov-pattern">圖樣</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="grid" data-active="false" id="ov-grid">校準格</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="nits" data-active="false" id="ov-nits" title="亮度熱圖 (Nits)">亮度</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="lux" data-active="false" id="ov-lux" title="照度熱圖 (Lux)">照度</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="pixels" data-active="false" id="ov-pixels" title="像素密度 (px/cm)">像素</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="acuity" data-active="false" id="ov-acuity" title="觀眾視角敏銳度 (PPD)">敏銳度</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="focus" data-active="false" id="ov-focus" title="對焦景深範圍 (DoF)">景深</button>
-            <button class="ov-btn btn-active px-2 py-0.5 rounded font-medium border border-[var(--border)] shrink-0" data-ov="overlap" data-active="false" id="ov-overlap" title="多機重疊與陰影遮擋">重疊</button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btn-open-pattern-lib" class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-medium flex items-center gap-1 shrink-0" title="選擇投影測試圖樣">
-              <span id="lbl-active-pattern">圖樣：測試卡</span><span class="opacity-70">▾</span>
-            </button>
-            <div id="wrap-pattern-pick" class="hidden items-center gap-1">
-              <select id="sel-pattern" class="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 outline-none">
-                <option value="smpte">SMPTE 彩條</option>
-                <option value="bars">EBU 全彩條</option>
-                <option value="testcard" selected>綜合測試卡</option>
-                <option value="uvgrid">UV 座標格</option>
-                <option value="crosshatch">十字網格</option>
-                <option value="focus">對焦星</option>
-                <option value="checker">黑白棋盤格</option>
-                <option value="edgeblend">融合漸層</option>
-                <option value="grayramp">16 階灰階</option>
-                <option value="rgb">RGB 原色場</option>
-                <option value="white100">100% 白場</option>
-                <option value="custom">自訂圖片</option>
-              </select>
-              <label class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0" title="上傳自訂投影畫面 (PNG/JPG)">
-                上傳圖<input id="inp-pattern-img" type="file" accept="image/*" class="hidden" />
-              </label>
-            </div>
-            <select id="sel-focus-mode" class="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 outline-none" title="景深模糊預覽模式">
-              <option value="0">景深：關</option>
-              <option value="1">景深：單機</option>
-              <option value="2">景深：全機</option>
+      <!-- Unified Compact Viewport Strip (1 sleek row) -->
+      <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-2 py-1 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+        <!-- Left: Analysis Mode, Pattern, DoF & Display Toggles -->
+        <div class="flex flex-wrap items-center gap-1">
+          <select id="sel-overlay-mode" class="bg-[var(--background)] border border-[var(--primary)]/70 rounded px-1.5 py-0.5 font-medium outline-none" title="模擬顯示模式">
+            <option value="id" selected>模式：分色</option>
+            <option value="pattern">模式：圖樣</option>
+            <option value="grid">模式：校準格</option>
+            <option value="nits">模式：亮度 (Nits)</option>
+            <option value="lux">模式：照度 (Lux)</option>
+            <option value="pixels">模式：像素 (px/cm)</option>
+            <option value="acuity">模式：敏銳度 (PPD)</option>
+            <option value="focus">模式：景深 (DoF)</option>
+            <option value="overlap">模式：重疊與陰影</option>
+          </select>
+          <button id="btn-open-pattern-lib" class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] font-medium flex items-center gap-1 shrink-0" title="選擇投影測試圖樣">
+            <span id="lbl-active-pattern">圖樣：測試卡</span><span class="opacity-70">▾</span>
+          </button>
+          <div id="wrap-pattern-pick" class="hidden items-center gap-1">
+            <select id="sel-pattern" class="bg-[var(--background)] border border-[var(--border)] rounded px-1.5 py-0.5 outline-none">
+              <option value="smpte">SMPTE 彩條</option>
+              <option value="bars">EBU 全彩條</option>
+              <option value="testcard" selected>綜合測試卡</option>
+              <option value="uvgrid">UV 座標格</option>
+              <option value="crosshatch">十字網格</option>
+              <option value="focus">對焦星</option>
+              <option value="checker">黑白棋盤格</option>
+              <option value="edgeblend">融合漸層</option>
+              <option value="grayramp">16 階灰階</option>
+              <option value="rgb">RGB 原色場</option>
+              <option value="white100">100% 白場</option>
+              <option value="custom">自訂圖片</option>
             </select>
-            <span class="w-px h-3.5 bg-[var(--border)] hidden sm:inline-block"></span>
-            <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示投影光束"><input id="chk-beams" type="checkbox" checked class="accent-[var(--primary)]" /><span>光束</span></label>
-            <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="光柱自動貼合投影面截斷"><input id="chk-beam-clip" type="checkbox" checked class="accent-[var(--primary)]" /><span>貼面</span></label>
-            <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示實體遮擋陰影"><input id="chk-shadows" type="checkbox" checked class="accent-[var(--primary)]" /><span>陰影</span></label>
-            <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示牆面刻度尺與光區尺寸"><input id="chk-wall-rulers" type="checkbox" checked class="accent-[var(--primary)]" /><span>刻度</span></label>
-            <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示 3D 畫面內所有物件名稱標籤"><input id="chk-obj-names" type="checkbox" checked class="accent-[var(--primary)]" /><span>名稱</span></label>
+            <label class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0" title="上傳自訂投影畫面 (PNG/JPG)">
+              上傳圖<input id="inp-pattern-img" type="file" accept="image/*" class="hidden" />
+            </label>
           </div>
+          <select id="sel-focus-mode" class="bg-[var(--background)] border border-[var(--border)] rounded px-1 py-0.5 outline-none" title="景深模糊預覽模式">
+            <option value="0">景深：關</option>
+            <option value="1">景深：單機</option>
+            <option value="2">景深：全機</option>
+          </select>
+          <span class="w-px h-3.5 bg-[var(--border)] mx-0.5"></span>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示投影光束"><input id="chk-beams" type="checkbox" checked class="accent-[var(--primary)]" /><span>光束</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="光柱自動貼合投影面截斷"><input id="chk-beam-clip" type="checkbox" checked class="accent-[var(--primary)]" /><span>貼面</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示實體遮擋陰影"><input id="chk-shadows" type="checkbox" checked class="accent-[var(--primary)]" /><span>陰影</span></label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]" title="顯示牆面刻度尺與光區尺寸"><input id="chk-wall-rulers" type="checkbox" checked class="accent-[var(--primary)]" /><span>刻度</span></label>
+          <button id="btn-obj-names" type="button" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium text-[var(--foreground)]" title="點擊切換 3D 名稱標籤：全部 / 僅選中 / 隱藏">名稱:全</button>
         </div>
 
-        <!-- Row 2: Camera Projection & Views + 3D Tools -->
-        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[var(--border)]/60">
-          <div class="flex items-center gap-1">
-            <button id="btn-cam-proj" class="btn-active px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium" data-active="false" title="切換透視 (Perspective) / 正交 (Orthographic) 視角 (快捷鍵 P)">透視</button>
-            <span class="w-px h-3 bg-[var(--border)] mx-0.5"></span>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="iso" title="立體斜視 (5)">立體</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="front" title="正面 (1)">正視</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="side" title="側視 (3)">側視</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-cam="top" title="俯視 (7)">俯視</button>
-            <button class="cam-btn px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--primary)] font-medium" data-cam="obs" title="觀眾視角 (0)">觀眾</button>
-            <button id="btn-frame-sel" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="聚焦選取物件 (F)">聚焦</button>
+        <!-- Right: Camera Views + 3D Tools -->
+        <div class="flex flex-wrap items-center gap-1">
+          <button id="btn-cam-proj" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-medium" data-active="false" title="切換透視 (Perspective) / 正交 (Orthographic) 視角 (快捷鍵 P)">透視</button>
+          <div class="inline-flex items-center rounded border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5">
+            <button class="cam-btn px-1.5 py-0.2 rounded hover:bg-[var(--secondary)]" data-cam="iso" title="立體斜視 (5)">立體</button>
+            <button class="cam-btn px-1.5 py-0.2 rounded hover:bg-[var(--secondary)]" data-cam="front" title="正面 (1)">正</button>
+            <button class="cam-btn px-1.5 py-0.2 rounded hover:bg-[var(--secondary)]" data-cam="side" title="側視 (3)">側</button>
+            <button class="cam-btn px-1.5 py-0.2 rounded hover:bg-[var(--secondary)]" data-cam="top" title="俯視 (7)">俯</button>
+            <button class="cam-btn px-1.5 py-0.2 rounded hover:bg-[var(--secondary)] text-[var(--primary)] font-medium" data-cam="obs" title="觀眾視角 (0)">觀眾</button>
           </div>
-
-          <div class="flex items-center gap-1">
-            <button id="btn-space-mode" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono" title="切換世界 / 本地座標系 (X)">世界座標</button>
-            <button id="btn-snap-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="格點吸附 0.25m / 15°">吸附</button>
-            <button id="btn-wire-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="3D 網格線框 (Z)">線框</button>
-            <span class="w-px h-3 bg-[var(--border)] mx-0.5"></span>
-            <button id="btn-autofocus" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="自動對焦當前投影機">自動對焦</button>
-            <button id="btn-measure" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="3D 拉尺量度工具 (快捷鍵 M)">拉尺</button>
-            <button id="btn-measure-snap" class="hidden btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[11px]" data-active="true" title="拉尺磁吸吸附 (拉尺模式按 S 切換)">磁吸</button>
-            <button id="btn-clear-measures" class="hidden px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:text-[var(--error)] text-[11px]" title="清除所有拉尺">清尺</button>
-            <button id="btn-aim-pick" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="點擊 3D 表面對準投影機"><span id="txt-aim-pick">對準</span></button>
-          </div>
+          <button id="btn-frame-sel" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="聚焦選取物件 (F)">聚焦</button>
+          <span class="w-px h-3.5 bg-[var(--border)] mx-0.5"></span>
+          <button id="btn-space-mode" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] font-mono" title="切換世界 / 本地座標系 (X)">世界</button>
+          <button id="btn-snap-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="格點吸附 0.25m / 15°">吸附</button>
+          <button id="btn-wire-toggle" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="3D 網格線框 (Z)">線框</button>
+          <button id="btn-autofocus" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" title="自動對焦當前投影機">對焦</button>
+          <button id="btn-measure" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="3D 拉尺量度工具 (快捷鍵 M)">拉尺</button>
+          <button id="btn-measure-snap" class="hidden btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="true" title="拉尺磁吸吸附 (拉尺模式按 S 切換)">磁吸</button>
+          <button id="btn-clear-measures" class="hidden px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:text-[var(--error)]" title="清除所有拉尺">清尺</button>
+          <button id="btn-aim-pick" class="btn-active px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]" data-active="false" title="點擊 3D 表面對準投影機"><span id="txt-aim-pick">對準</span></button>
         </div>
       </div>
 
@@ -287,18 +273,18 @@
         <canvas id="hud-canvas" class="pointer-events-none absolute inset-0 w-full h-full block"></canvas>
 
         <!-- Floating Left Quick Action Rail (Non-duplicate utilities) -->
-        <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)]/90 border border-[var(--border)] backdrop-blur-md shadow-md text-[11px] z-10">
+        <div class="absolute left-2.5 top-3 flex flex-col gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-md text-[11px] z-10">
           <button id="rail-add-menu" class="px-2 py-1.5 rounded-lg flex items-center justify-center font-semibold text-[var(--primary)] hover:bg-[var(--secondary)]" title="快速新增選單 Add Menu (Shift+A)">+ 新增</button>
           <button id="rail-optics-pop" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] font-medium" title="開啟 / 隱藏 投影控制浮動視窗：鏡頭、位移、對準、反射鏡、配色與對焦 (L)">投影控制</button>
           <button id="rail-shortcuts" class="px-2 py-1.5 rounded-lg flex items-center justify-center hover:bg-[var(--secondary)] text-[var(--muted-foreground)] font-medium" title="快捷鍵一覽 (?)">快捷鍵</button>
         </div>
 
         <!-- Floating Top-Center On-Viewport Gizmo Bar (visible when an object is selected!) -->
-        <div id="viewport-gizmo-bar" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-1 rounded-xl bg-[var(--card)]/92 border border-[var(--border)] backdrop-blur-md shadow-lg flex items-center gap-1 text-xs">
+        <div id="viewport-gizmo-bar" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-1 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-lg flex items-center gap-1 text-xs">
           <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="translate" data-active="true" title="移動軸 Move (W)">移動</button>
           <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="rotate" data-active="false" title="3D 旋轉環 Rotate (E)">旋轉</button>
-          <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="尺寸 / 變焦 Scale (R)">變焦</button>
-          <button class="gizmo-btn btn-active px-2 py-1 rounded-lg font-medium hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" data-gmode="off" data-active="false" title="隱藏 3D 軸線 (Q)">隱藏軸</button>
+          <button id="gizmo-btn-scale" class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)]" data-gmode="scale" data-active="false" title="尺寸縮放 / 鏡頭變焦 (R)">縮放</button>
+          <button class="gizmo-btn btn-active px-2.5 py-1 rounded-lg font-medium hover:bg-[var(--secondary)] text-[var(--muted-foreground)]" data-gmode="off" data-active="false" title="隱藏 3D 軸線 (Q)">隱藏軸</button>
         </div>
 
         <!-- Empty Scene Onboarding Overlay -->
@@ -488,7 +474,7 @@
                     </div>
                     <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-1">
                       <div class="flex items-center justify-between gap-1 text-[11px]">
-                        <span class="font-medium text-[var(--muted-foreground)] shrink-0">📺 測試圖樣</span>
+                        <span class="font-medium text-[var(--muted-foreground)] shrink-0">測試圖樣</span>
                         <button id="btn-opt-pattern-lib" type="button" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium text-[10px] shrink-0">完整圖樣表 (12) ▾</button>
                       </div>
                       <div class="grid grid-cols-4 gap-1 text-[10px]">
@@ -504,7 +490,7 @@
                 <!-- Group 3: Focus DoF, Mount, Orientation, Resolution & Dimming (Collapsed by default for clean UI) -->
                 <details class="insp-acc">
                   <summary>
-                    <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>⚙ 對焦 DoF / 裝法 / 解像度</span></span>
+                    <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>對焦 DoF / 裝法 / 解像度</span></span>
                     <span id="val-dof-window" class="font-mono text-[10px] text-[var(--primary)] font-normal">--</span>
                   </summary>
                   <div class="acc-body space-y-2">
@@ -574,10 +560,11 @@
         </div>
 
         <!-- Shortcuts Help Popover -->
-        <div id="shortcuts-pop" class="hidden absolute left-14 top-3 z-30 w-64 rounded-xl bg-[var(--card)]/96 border border-[var(--border)] backdrop-blur-md shadow-xl p-3 text-xs space-y-1.5">
+        <div id="shortcuts-pop" class="hidden absolute left-14 top-3 z-30 w-72 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-3 text-xs space-y-1.5">
           <div class="flex justify-between items-center font-semibold"><span>快捷鍵一覽</span><button id="btn-close-sc" class="text-[var(--muted-foreground)]">✕</button></div>
           <div class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-[var(--muted-foreground)]">
-            <span class="text-[var(--foreground)]">Q / W / E / R</span><span>選取 / 移動 / 旋轉 / 縮放</span>
+            <span class="text-[var(--foreground)]">Q / W / E / R</span><span>選取 / 移動 / 旋轉 / 縮放變焦</span>
+            <span class="text-[var(--foreground)]">方向鍵 (Shift)</span><span>微移物件 0.1m (0.01m) · Alt+上下=高度</span>
             <span class="text-[var(--foreground)]">P</span><span>切換透視 / 正交視角</span>
             <span class="text-[var(--foreground)]">L / M / F2</span><span>投影控制 / 3D 拉尺 / 改名</span>
             <span class="text-[var(--foreground)]">X / Z</span><span>世界↔本地 / 線框顯示</span>
@@ -592,13 +579,13 @@
         </div>
 
         <!-- Live 3D Probe Status HUD (Bottom-Left) -->
-        <div id="probe-hud" class="pointer-events-none absolute left-2.5 bottom-2.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 border border-[var(--border)] text-xs font-mono backdrop-blur-sm max-w-[68%] space-y-0.5 z-10">
-          <div id="probe-line1" class="text-[var(--foreground)]">W 移動 · E 旋轉 · R 縮放 · P 透視/正交 · M 拉尺 · L 投影控制 · Shift+A 新增 · F 聚焦</div>
+        <div id="probe-hud" class="pointer-events-none absolute left-2.5 bottom-2.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono max-w-[68%] space-y-0.5 z-10 shadow">
+          <div id="probe-line1" class="text-[var(--foreground)]">W 移動 · E 旋轉 · R 縮放/變焦 · 方向鍵 微移 · P 透視/正交 · M 拉尺 · L 投影控制 · Shift+A 新增</div>
           <div id="probe-line2" class="text-[var(--muted-foreground)] hidden"></div>
         </div>
 
         <!-- Compact Always-Visible Mini KPI Pill (Bottom-Right) -->
-        <button id="mini-kpi-bar" class="absolute right-3 bottom-2.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] backdrop-blur-sm text-[11px] font-mono flex items-center gap-2 z-10 shadow" title="點擊切換至「分析」檢視詳細數據">
+        <button id="mini-kpi-bar" class="absolute right-3 bottom-2.5 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-mono flex items-center gap-2 z-10 shadow" title="點擊切換至「分析」檢視詳細數據">
           <span id="mini-kpi-nits" class="text-[var(--foreground)] font-semibold">-- nits</span>
           <span class="text-[var(--border)]">|</span>
           <span id="mini-kpi-ppd" class="text-[var(--primary)]">-- PPD</span>
@@ -612,7 +599,7 @@
         <div id="measure-banner" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-500/95 text-slate-950 text-[11px] font-semibold shadow z-20 whitespace-nowrap">
           拉尺：點兩點量度 · 磁吸已開 (S) · Shift 鎖水平/垂直 · ESC 退出
         </div>
-        <div id="scale-calib-pop" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-30 w-72 rounded-xl bg-[var(--card)]/96 border border-[var(--primary)] backdrop-blur-md shadow-2xl p-3 text-xs space-y-2">
+        <div id="scale-calib-pop" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-30 w-72 rounded-xl bg-[var(--card)] border border-[var(--primary)] shadow-2xl p-3 text-xs space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span id="lbl-calib-title" class="font-semibold text-[var(--primary)] truncate">兩點定比例校準</span>
             <button id="btn-calib-cancel" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
@@ -719,14 +706,13 @@
         </div>
 
         <div id="insp-scroll-body" class="flex-1 overflow-y-auto">
-          <!-- Pinned Name / Lock Bar + Always-Visible Compact Numeric Transform -->
+          <!-- Pinned Name / Lock Bar + Collapsible Numeric Transform -->
           <div id="npanel-transform" class="hidden px-2.5 py-2 border-b border-[var(--border)] bg-[var(--background)]/50 space-y-1.5 text-xs">
             <div class="flex items-center gap-1.5">
               <label class="flex items-center gap-1 flex-1 min-w-0 rounded-lg bg-[var(--card)] border border-[var(--border)] focus-within:border-[var(--primary)] px-2 py-1">
-                <span class="text-[var(--muted-foreground)] shrink-0">✎</span>
                 <input id="inp-sel-name" type="text" maxlength="40" placeholder="物件名稱…" class="w-full min-w-0 bg-transparent outline-none font-medium text-[var(--foreground)]" title="直接改名 (按 Enter 套用，快捷鍵 F2)" />
               </label>
-              <button id="btn-lock-pos" type="button" class="shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors" title="鎖定位置 (防止誤拖、誤移或誤刪)">🔓 自由</button>
+              <button id="btn-lock-pos" type="button" class="shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors" title="鎖定位置 (防止誤拖、誤移或誤刪)">自由</button>
             </div>
             <div id="npanel-proj-mode" class="hidden grid grid-cols-2 gap-1 text-[10px]">
               <div class="inline-flex rounded bg-[var(--card)] border border-[var(--border)] p-0.5" title="正投 Front / 背投 Rear（背投自動水平鏡像並穿透背投幕顯示）">
@@ -738,44 +724,40 @@
                 <button id="btn-mount-ceil" type="button" class="btn-active flex-1 py-0.5 px-1 rounded font-medium leading-tight text-[var(--muted-foreground)]" data-active="false">吊裝 Ceiling</button>
               </div>
             </div>
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
-                <span id="lbl-npanel-tf" class="truncate">位置與旋轉</span>
-                <div class="flex items-center gap-1 shrink-0">
+            <details id="acc-transform" class="insp-acc">
+              <summary>
+                <span class="flex items-center gap-1.5 min-w-0"><span class="acc-chev">▸</span><span id="lbl-npanel-tf" class="truncate">位置與旋轉</span></span>
+                <span id="tf-summary-mini" class="font-mono text-[10px] text-[var(--muted-foreground)] font-normal truncate">0 · 0 · 0</span>
+              </summary>
+              <div class="acc-body space-y-1.5">
+                <div class="flex items-center justify-end gap-1">
                   <button id="btn-npanel-floor" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">貼地</button>
                   <button id="btn-zero-rot" type="button" class="font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]">歸零旋轉</button>
                 </div>
-              </div>
-              <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
-                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-red-500 font-bold" title="X 左右 · 按住上下或左右拉改數值（Shift 微調）">X</span><input id="num-tf-x" title="X 左右 · 可直接輸入，或按住上下／左右拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-green-500 font-bold" title="Y 上下 · 按住上下或左右拉改數值（Shift 微調）">Y</span><input id="num-tf-y" title="Y 上下 · 可直接輸入，或按住上下／左右拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-blue-500 font-bold" title="Z 前後 · 按住上下或左右拉改數值（Shift 微調）">Z</span><input id="num-tf-z" title="Z 前後 · 可直接輸入，或按住上下／左右拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-              </div>
-              <div id="npanel-rot-row" class="space-y-1">
                 <div class="grid grid-cols-3 gap-1 font-mono text-[11px]">
-                  <label id="wrap-num-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="水平左右旋轉 Pan"><span class="scrub-lbl text-blue-400 text-[10px] shrink-0">Pan</span><input id="num-tf-yaw" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-p" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="上下仰俯角度 Tilt"><span class="scrub-lbl text-red-400 text-[10px] shrink-0">Tilt</span><input id="num-tf-p" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-r" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="橫豎滾轉角度 Roll"><span class="scrub-lbl text-green-400 text-[10px] shrink-0">Roll</span><input id="num-tf-r" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-red-500 font-bold" title="X 左右 · 按住上下或左右拉改數值（Shift 微調）">X</span><input id="num-tf-x" title="X 左右 · 可直接輸入，或按住上下／左右拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-tf-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span id="lbl-tf-y" class="scrub-lbl text-green-500 font-bold shrink-0" title="Y 上下 · 按住上下或左右拉改數值（Shift 微調）">Y</span><input id="num-tf-y" title="Y 上下 · 可直接輸入，或按住上下／左右拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5"><span class="scrub-lbl text-blue-500 font-bold" title="Z 前後 · 按住上下或左右拉改數值（Shift 微調）">Z</span><input id="num-tf-z" title="Z 前後 · 可直接輸入，或按住上下／左右拖曳" type="number" step="0.1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
                 </div>
-                <div id="npanel-proj-rot-sliders" class="hidden grid grid-cols-3 gap-1.5 pt-0.5">
-                  <div><div class="flex justify-between text-[10px]"><span class="text-blue-400">Pan</span><span id="val-insp-yaw" class="font-mono">0°</span></div><input id="rng-insp-yaw" type="range" min="-180" max="180" step="1" /></div>
-                  <div><div class="flex justify-between text-[10px]"><span class="text-red-400">Tilt</span><span id="val-insp-pitch" class="font-mono">0°</span></div><input id="rng-insp-pitch" type="range" min="-90" max="90" step="0.5" /></div>
-                  <div><div class="flex justify-between text-[10px]"><span class="text-green-400">Roll</span><span id="val-insp-roll" class="font-mono">0°</span></div><input id="rng-insp-roll" type="range" min="-90" max="90" step="1" /></div>
+                <div id="npanel-rot-row" class="grid grid-cols-3 gap-1 font-mono text-[11px]">
+                  <label id="wrap-num-y" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="水平左右旋轉 Pan · 按住拖曳可調角度"><span class="scrub-lbl text-blue-400 text-[10px] shrink-0">Pan</span><input id="num-tf-yaw" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-p" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="上下仰俯角度 Tilt · 按住拖曳可調角度"><span class="scrub-lbl text-red-400 text-[10px] shrink-0">Tilt</span><input id="num-tf-p" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  <label id="wrap-num-r" class="flex items-center gap-1 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="橫豎滾轉角度 Roll · 按住拖曳可調角度"><span class="scrub-lbl text-green-400 text-[10px] shrink-0">Roll</span><input id="num-tf-r" type="number" step="1" class="w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                </div>
+                <div id="npanel-scale-row" class="hidden space-y-1 pt-1 border-t border-[var(--border)]/60">
+                  <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+                    <span>尺寸縮放 (可輸入或拖曳)</span>
+                    <span class="font-mono text-[9.5px]">m / ×</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1 font-mono text-[11px]">
+                    <label id="wrap-num-sf-w" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="闊度 W (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-amber-400 font-bold text-[10px]">W</span><input id="num-sf-w" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                    <label id="wrap-num-sf-h" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="高度 H (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-emerald-400 font-bold text-[10px]">H</span><input id="num-sf-h" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                    <label id="wrap-num-sf-d" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="深度 D (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-sky-400 font-bold text-[10px]">D</span><input id="num-sf-d" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                    <label id="wrap-num-sf-sc" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="等比縮放 Scale (×) · 按住上下／左右拖曳等比放大縮小（Shift 微調）"><span class="scrub-lbl text-purple-400 font-bold text-[10px]">×</span><input id="num-sf-sc" type="number" step="0.05" min="0.05" value="1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
+                  </div>
                 </div>
               </div>
-              <div id="npanel-scale-row" class="hidden space-y-1 pt-1 border-t border-[var(--border)]/60">
-                <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
-                  <span>尺寸縮放 (可輸入或拖曳)</span>
-                  <span class="font-mono text-[9.5px]">m / ×</span>
-                </div>
-                <div class="grid grid-cols-4 gap-1 font-mono text-[11px]">
-                  <label id="wrap-num-sf-w" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="闊度 W (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-amber-400 font-bold text-[10px]">W</span><input id="num-sf-w" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-sf-h" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="高度 H (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-emerald-400 font-bold text-[10px]">H</span><input id="num-sf-h" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-sf-d" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="深度 D (m) · 可直接輸入，或按住上下／左右拖曳（Shift 微調）"><span class="scrub-lbl text-sky-400 font-bold text-[10px]">D</span><input id="num-sf-d" type="number" step="0.1" min="0.1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                  <label id="wrap-num-sf-sc" class="flex items-center gap-0.5 rounded bg-[var(--card)] border border-[var(--border)] px-1.5 py-0.5" title="等比縮放 Scale (×) · 按住上下／左右拖曳等比放大縮小（Shift 微調）"><span class="scrub-lbl text-purple-400 font-bold text-[10px]">×</span><input id="num-sf-sc" type="number" step="0.05" min="0.05" value="1" class="scrub-num w-full min-w-0 bg-transparent outline-none text-right tabular-nums" /></label>
-                </div>
-              </div>
-            </div>
+            </details>
           </div>
 
           <!-- 0. ENVIRONMENT / EMPTY INSPECTOR -->
@@ -799,13 +781,13 @@
               <button id="btn-del-surf" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] text-[11px]">刪除</button>
             </div>
             <details class="insp-acc" open>
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>🧱 表面光學與尺寸</span></span></summary>
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>表面光學與尺寸</span></span></summary>
               <div class="acc-body space-y-2">
                 <div class="grid grid-cols-2 gap-1 rounded-lg bg-[var(--card)] border border-[var(--border)] p-0.5">
-                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px]" data-opt="normal" data-active="true">🧱 投影面</button>
-                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="prop" data-active="false" title="障礙物 / Props：唔會受投影，但會遮擋光線並產生陰影">🚧 障礙物 Prop</button>
-                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="transparent" data-active="false">🪟 玻璃</button>
-                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="mirror" data-active="false">🪞 反射鏡</button>
+                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px]" data-opt="normal" data-active="true">投影面</button>
+                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="prop" data-active="false" title="障礙物 / Props：唔會受投影，但會遮擋光線並產生陰影">障礙物 Prop</button>
+                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="transparent" data-active="false">透光玻璃</button>
+                  <button class="surf-opt-btn btn-active py-1 rounded font-medium text-[11px] text-[var(--muted-foreground)]" data-opt="mirror" data-active="false">反射鏡</button>
                 </div>
                 <div id="wrap-surf-dims" class="space-y-1.5">
                   <div><div class="flex justify-between"><span>闊度 / 直徑 W</span><span id="val-sf-w" class="font-mono">--</span></div><input id="rng-sf-w" type="range" min="0.5" max="60" step="0.1" /></div>
@@ -814,17 +796,17 @@
                   <div id="wrap-sf-arc" class="hidden"><div class="flex justify-between"><span>弧形角度 Arc</span><span id="val-sf-arc" class="font-mono">140°</span></div><input id="rng-sf-arc" type="range" min="45" max="260" step="5" /></div>
                 </div>
                 <div id="wrap-sf-obj" class="hidden space-y-2">
-                  <div><div class="flex justify-between"><span>OBJ 縮放 Scale</span><span id="val-sf-sc" class="font-mono">1.00×</span></div><input id="rng-sf-sc" type="range" min="0.1" max="20.0" step="0.05" /></div>
+                  <div><div class="flex justify-between"><span>模型縮放 Scale</span><span id="val-sf-sc" class="font-mono">1.00×</span></div><input id="rng-sf-sc" type="range" min="0.1" max="20.0" step="0.05" /></div>
                   <label class="flex items-center gap-2 cursor-pointer"><input id="chk-sf-flip" type="checkbox" class="accent-[var(--primary)]" /><span>反轉法線 (Flip Normals)</span></label>
                 </div>
                 <div class="pt-1.5 border-t border-[var(--border)]/70 space-y-1.5">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-medium text-[var(--muted-foreground)]">🖼 貼圖 / 平面底圖 (JPG/PNG)</span>
+                    <span class="text-[11px] font-medium text-[var(--muted-foreground)]">貼圖 / 平面底圖 (JPG/PNG)</span>
                     <span id="val-sf-tex" class="font-mono text-[10px] text-[var(--primary)] truncate">無貼圖</span>
                   </div>
                   <div class="flex flex-wrap items-center gap-1">
                     <label class="flex-1 text-center px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-medium text-[11px]">
-                      ⬆ 載入 JPG/PNG<input id="inp-surf-tex" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                      載入 JPG/PNG<input id="inp-surf-tex" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
                     </label>
                     <button id="btn-surf-tex-calib" type="button" class="hidden px-2 py-1 rounded bg-[var(--primary)]/15 border border-[var(--primary)]/60 text-[var(--primary)] hover:bg-[var(--primary)]/25 font-medium text-[10.5px]" title="喺貼圖上點選兩點並輸入實際距離，自動按 Mark on Scale 校準成 1:1 真實尺寸">兩點定比例</button>
                     <button id="btn-surf-tex-ratio" type="button" class="hidden px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="跟圖片原比例自動調整尺寸">跟圖比例</button>
@@ -847,7 +829,7 @@
             </details>
             <details class="insp-acc">
               <summary>
-                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>掛上桁架 Hang on Truss</span></span>
+                <span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>桁架吊掛</span></span>
                 <span id="badge-sf-truss" class="font-mono text-[10px] text-[var(--muted-foreground)] font-normal">未掛載</span>
               </summary>
               <div class="acc-body space-y-2">
@@ -862,7 +844,7 @@
               </div>
             </details>
             <details class="insp-acc">
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位與旋轉微調</span></span></summary>
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>3D 擺位與旋轉微調</span></span></summary>
               <div class="acc-body space-y-1.5">
                 <div><div class="flex justify-between"><span>Z 前後</span><span id="val-sf-x" class="font-mono">--</span></div><input id="rng-sf-x" type="range" min="-10" max="15" step="0.1" /></div>
                 <div><div class="flex justify-between"><span>X 左右</span><span id="val-sf-y" class="font-mono">--</span></div><input id="rng-sf-y" type="range" min="-12" max="12" step="0.1" /></div>
@@ -1202,12 +1184,12 @@
             <div id="proj-pane-rig" class="hidden space-y-2">
               <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2 space-y-2">
                 <div class="flex items-center justify-between gap-1.5">
-                  <span class="font-semibold shrink-0">🏗 掛上桁架 Rig on Truss</span>
+                  <span class="font-semibold shrink-0">桁架吊掛</span>
                   <span id="badge-p-truss" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] truncate">未掛載</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <select id="sel-p-truss" class="flex-1 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs outline-none"></select>
-                  <button id="btn-hang-truss" type="button" class="shrink-0 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90" title="一鍵吸附掛上最近嘅 Truss（如場景無 Truss 會自動喺機頂建立一條無葫蘆桁架）">🏗 掛上</button>
+                  <button id="btn-hang-truss" type="button" class="shrink-0 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90" title="一鍵吸附掛上最近嘅 Truss（如場景無 Truss 會自動喺機頂建立一條無葫蘆桁架）">掛上</button>
                 </div>
                 <div id="wrap-p-clamp" class="space-y-2 hidden pt-1.5 border-t border-[var(--border)]">
                   <div class="space-y-1">
@@ -1274,7 +1256,7 @@
                   </div>
                   <div id="wrap-p-floor-helper" class="hidden pt-1 border-t border-[var(--border)]/70 flex items-center justify-between gap-1.5">
                     <span id="val-p-floor-info" class="font-mono text-[10px] text-[var(--muted-foreground)] truncate">投地距離 --</span>
-                    <button id="btn-add-floor-surf" type="button" class="shrink-0 px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--primary)]/60 text-[var(--primary)] hover:bg-[var(--secondary)] text-[10px] font-medium" title="喺投影機正下方鋪一塊地面投影幕，即時睇到光度、測試圖同解像度">＋ 鋪地面投影幕</button>
+                    <button id="btn-add-floor-surf" type="button" class="shrink-0 px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--primary)]/60 text-[var(--primary)] hover:bg-[var(--secondary)] text-[10px] font-medium" title="喺投影機正下方鋪一塊地面投影幕，即時睇到光度、測試圖同解像度">+ 鋪地面投影幕</button>
                   </div>
                 </div>
               </div>
@@ -1293,14 +1275,14 @@
                 <div class="flex items-center justify-between gap-1.5">
                   <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
                     <input id="chk-lock-target" type="checkbox" class="accent-[var(--primary)]" />
-                    <span>🎯 鎖定 3D 目標點</span>
+                    <span>鎖定 3D 目標點</span>
                   </label>
                   <button id="btn-sel-target" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[11px]">拖曳目標點</button>
                 </div>
                 <div id="wrap-insp-quick-fit" class="hidden flex items-center gap-1.5 pt-1.5 border-t border-[var(--border)]">
-                  <button id="btn-insp-fit-surf" class="flex-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium" title="鎖定位置唔搬郁，將光柱對準返個投影面">📍 原地對準 Surface</button>
+                  <button id="btn-insp-fit-surf" class="flex-1 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-medium" title="鎖定位置唔搬郁，將光柱對準返個投影面">原地對準投影面</button>
                   <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] cursor-pointer shrink-0" title="更改光柱顏色">
-                    <span>🎨</span>
+                    <span class="text-[10px] text-[var(--muted-foreground)]">光色</span>
                     <input id="inp-insp-beam-color" type="color" value="#3b82f6" class="w-5 h-4 cursor-pointer border-0 p-0 bg-transparent" />
                   </label>
                 </div>
@@ -1326,7 +1308,7 @@
               <button id="btn-swap-led" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] shrink-0 text-[11px]">換箱體</button>
             </div>
             <details class="insp-acc" open>
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>🟦 尺寸、Pitch 與亮度</span></span></summary>
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>尺寸、Pitch 與亮度</span></span></summary>
               <div class="acc-body space-y-2">
                 <div id="led-grid-wrap" class="grid grid-cols-2 gap-2">
                   <div><div class="flex justify-between"><span>Cols</span><span id="val-led-cols" class="font-mono">8</span></div><input id="rng-led-cols" type="range" min="2" max="24" step="1" /></div>
@@ -1334,7 +1316,7 @@
                 </div>
                 <div id="led-generic-wrap" class="hidden space-y-2">
                   <div class="flex items-center justify-between">
-                    <span class="font-semibold text-[var(--primary)] text-[11px]">✨ Generic 自訂尺寸 &amp; Pitch</span>
+                    <span class="font-semibold text-[var(--primary)] text-[11px]">Generic 自訂尺寸 &amp; Pitch</span>
                     <span class="font-mono text-[10px] text-[var(--muted-foreground)]">m / mm</span>
                   </div>
                   <div class="grid grid-cols-2 gap-2">
@@ -1374,7 +1356,7 @@
               </div>
             </details>
             <details class="insp-acc" open>
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📊 規格統計</span></span></summary>
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>規格統計</span></span></summary>
               <div class="acc-body grid grid-cols-2 gap-2 font-mono">
                 <div><div class="text-[var(--muted-foreground)] font-sans text-[10px]">物理尺寸</div><div id="led-sum-dim">--</div></div>
                 <div><div class="text-[var(--muted-foreground)] font-sans text-[10px]">總解像度</div><div id="led-sum-res">--</div></div>
@@ -1383,7 +1365,7 @@
               </div>
             </details>
             <details class="insp-acc">
-              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>📍 3D 擺位微調滑桿</span></span></summary>
+              <summary><span class="flex items-center gap-1.5"><span class="acc-chev">▸</span><span>3D 擺位微調滑桿</span></span></summary>
               <div class="acc-body space-y-1.5">
                 <div><div class="flex justify-between"><span>Z 前後</span><span id="val-led-x" class="font-mono">--</span></div><input id="rng-led-x" type="range" min="-8" max="14" step="0.05" /></div>
                 <div><div class="flex justify-between"><span>X 左右</span><span id="val-led-y" class="font-mono">--</span></div><input id="rng-led-y" type="range" min="-12" max="12" step="0.05" /></div>
@@ -1447,6 +1429,15 @@
           </div>
           <div id="leg-bar" class="h-2.5 rounded-full w-full"></div>
         </div>
+        <div id="metrics-proj-table-wrap" class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[var(--muted-foreground)]">各部投影機光學對比表</span>
+            <span id="metrics-proj-count" class="font-mono text-[10px] text-[var(--muted-foreground)]">0 台</span>
+          </div>
+          <div id="metrics-proj-list" class="space-y-1 text-[11px] font-mono">
+            <div class="text-[var(--muted-foreground)] font-sans text-center py-2">尚未加入投影機</div>
+          </div>
+        </div>
         <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 space-y-2">
           <div class="font-semibold text-[var(--muted-foreground)]">技術評估基準參考</div>
           <div class="space-y-1 text-[11px] text-[var(--muted-foreground)]">
@@ -1464,7 +1455,7 @@
     <div class="w-full max-w-3xl max-h-[84vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
         <div>
-          <h2 class="text-base font-semibold">加入 3D 表面模型 · Surface Library</h2>
+          <h2 class="text-base font-semibold">新增表面</h2>
           <p class="text-xs text-[var(--muted-foreground)]">先揀大項分類，再揀細項加入牆面、幾何體、光學件或匯入貼圖／3D 模型</p>
         </div>
         <button id="btn-close-surf-lib" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
@@ -1516,7 +1507,7 @@
         </div>
 
         <!-- Pane 2: 3D Shapes & Stage -->
-        <div id="sm-pane-shapes" class="sm-pane hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div id="sm-pane-shapes" class="sm-pane hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-2.5">
           <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="box">
             <div class="text-sm font-semibold">立方體 Cube</div><div class="text-[var(--muted-foreground)]">正方體／長方體展台，可投影或設為障礙物</div>
           </button>
@@ -1528,9 +1519,6 @@
           </button>
           <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="stage">
             <div class="text-sm font-semibold">舞台地台 Stage Deck</div><div class="text-[var(--muted-foreground)]">標準展演舞台台階與地台面</div>
-          </button>
-          <button class="surf-pick rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-3 text-left space-y-1" data-skind="table">
-            <div class="text-sm font-semibold">普通桌面 AV Table</div><div class="text-[var(--muted-foreground)]">標準 1.8×0.8×0.75m 投影／控台桌，可自由調整長闊高</div>
           </button>
         </div>
 
@@ -1599,7 +1587,7 @@
           <select id="lib-filter-brand" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部品牌</option></select>
           <select id="lib-filter-lumens" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部亮度</option><option value="ultra">25,000+ lm</option><option value="high">15k–24.9k</option><option value="mid">5k–14.9k</option><option value="home">&lt;5k</option></select>
           <select id="lib-filter-res" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部解像度</option><option value="4k">4K / 8K</option><option value="wuxga">WUXGA</option></select>
-          <select id="lib-filter-lens" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部鏡頭類型</option><option value="inter">可換鏡頭</option><option value="ust">超短焦 UST (直打/反打)</option><option value="rev">僅限反打鏡 ↩</option><option value="rot">雙軸旋轉鏡頭 🔄 (Fujifilm Z)</option><option value="builtin">內置固定 / 短焦鏡</option></select>
+          <select id="lib-filter-lens" class="sm:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none"><option value="all">全部鏡頭類型</option><option value="inter">可換鏡頭</option><option value="ust">超短焦 UST (直打/反打)</option><option value="rev">僅限反打鏡 ↩</option><option value="rot">雙軸旋轉鏡頭 (Fujifilm Z)</option><option value="builtin">內置固定 / 短焦鏡</option></select>
         </div>
         <div id="lib-step-bar" class="px-3 py-2 border-b border-[var(--border)] bg-[var(--background)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
@@ -1649,7 +1637,7 @@
     <div class="w-full max-w-3xl max-h-[86vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden text-xs">
       <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
         <div>
-          <h2 class="text-base font-semibold">LED 幕牆庫 · Generic 自訂 &amp; Pro LED Tile Library</h2>
+          <h2 class="text-base font-semibold">新增 LED 牆</h2>
           <p class="text-[11px] text-[var(--muted-foreground)]">可直接使用 Generic 自由輸入闊度×高度同點間距 (P 幾)，或揀選品牌標準箱體</p>
         </div>
         <button id="btn-close-led-lib" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
@@ -1658,7 +1646,7 @@
         <div id="gled-panel" class="rounded-xl bg-[var(--background)] border-2 border-[var(--primary)]/70 p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-semibold text-[var(--primary)]">✨ Generic 自訂 LED 牆 (自訂 Size &amp; P 幾)</div>
+              <div class="text-sm font-semibold text-[var(--primary)]">Generic 自訂 LED 牆 (自訂 Size &amp; P 幾)</div>
               <div id="gled-preview" class="font-mono text-[11px] text-[var(--muted-foreground)]">6.00×3.50m · P2.6 · 2308×1346 px · Retina MVD 8.9m</div>
             </div>
             <button id="btn-add-generic-led" type="button" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">+ 加入 Generic LED 牆</button>
@@ -1693,8 +1681,8 @@
     <div class="w-full max-w-xl max-h-[88vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden text-xs">
       <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
         <div>
-          <h2 class="text-sm font-semibold">新增支架與桁架 · Rigging &amp; Support</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">選擇類型後喺下方自由配置規格、形狀（單條／口字）與搭建方式</p>
+          <h2 class="text-sm font-semibold">新增桁架與支架</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">先揀大項類型，再喺下方自由配置規格、形狀與搭建方式</p>
         </div>
         <button id="btn-close-truss-lib" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
       </div>
@@ -1878,11 +1866,11 @@
     <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden text-xs">
       <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold">📺 投影測試圖樣選擇表 · Test Pattern Gallery</h2>
+          <h2 class="text-base font-semibold">測試圖樣</h2>
           <p class="text-[var(--muted-foreground)]">點選任意測試圖樣（Color Bars、Test Pattern、對焦星、融合漸層等）即刻投影到 3D 表面</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btn-pat-upload" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">⬆ 上傳自訂圖片 (PNG/JPG)</button>
+          <button id="btn-pat-upload" type="button" class="px-3 py-1.5 rounded-lg font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">上傳自訂圖片 (PNG/JPG)</button>
           <button id="btn-close-pattern-lib" type="button" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
         </div>
       </div>
@@ -1905,12 +1893,12 @@
     <div class="w-full max-w-5xl max-h-[90vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-semibold">📋 前期技術評估報告 · Multi-View AV Pre-Vis Report</h2>
+          <h2 class="text-base font-semibold">前期技術評估報告</h2>
           <p class="text-[11px] text-[var(--muted-foreground)]">自動擷取 4 視角渲染圖，包含尺寸、投距、離地高度、光度、像素密度與吊掛統計</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-print-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">🖨 列印 / 存成 PDF</button>
-          <button id="btn-export-html-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">⬇ 匯出 HTML 報告</button>
+          <button id="btn-print-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">列印 / 存成 PDF</button>
+          <button id="btn-export-html-report" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">匯出 HTML 報告</button>
           <button id="btn-copy-report" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)]">複製 Markdown</button>
           <button id="btn-close-report" class="p-1.5 rounded-lg hover:bg-[var(--secondary)] text-[var(--muted-foreground)]">✕</button>
         </div>
@@ -3196,7 +3184,7 @@
             p.hangSide = side;
             if (side === 'top') p.mount = 'table';
             else if (side === 'floor') { p.mount = 'ceiling'; p.lockTarget = false; p.pitchDeg = -90; }
-            else if (!p.mount) p.mount = 'ceiling';
+            else if (!opts.keepMount) p.mount = 'ceiling';
             if (!p.dropM || p.dropM < 0.10) p.dropM = 0.35;
             syncProjectorToTruss(p);
           }
@@ -4990,7 +4978,7 @@
         specialMesh: { tris: [] },
         overlay: 'id', patternKind: 'testcard', customPatternImg: null,
         focusMode: 0, showBeams: true, clipBeamToSurface: true, showShadows: true, wireframe: false, aimPick: false,
-        showWallRulers: true, showObjNames: true, measureMode: false, measureSnap: true, measureStart: null, measurePreview: null, measures: [], measureDelTargets: [], snapCache: { pts: [], edges: [] },
+        showWallRulers: true, showObjNames: true, nameMode: 'all', measureMode: false, measureSnap: true, measureStart: null, measurePreview: null, measures: [], measureDelTargets: [], snapCache: { pts: [], edges: [] },
         gizmoMode: 'translate', gizmoSpace: 'world', snap: false,
         gizmoHover: null, gizmoDrag: null, gizmoGeom: null, pickTargets: [],
         viewCubeGeom: null, viewCubeHover: null,
@@ -6021,6 +6009,7 @@
           if (pickInfo) state.pickTargets.push({ ...pickInfo, x: sc.x, y: sc.y, r: Math.max(18, tw * 0.52) });
         };
 
+        const showTagFor = (type, uid) => state.nameMode === 'all' || (state.nameMode === 'selected' && isItemSelected(type, uid));
         solvedList.filter(s => !s.isMirrorBounce).forEach(s => {
           const isSel = isItemSelected('projector', s.p.uid);
           const isTgtSel = state.selectedType==='target' && state.selectedUid===s.p.uid;
@@ -6030,7 +6019,7 @@
           const chH = s.spec ? s.spec.bh : 0.13;
           const tagZOff = isRotL ? chH + 0.20 : (isRev ? (s.p.mount === 'ceiling' ? chH * 2 + 0.26 : 0.30) : Math.max(0.30, chH + 0.17));
           const bSc = toScr([s.p.x,s.p.y,s.p.z]); if (bSc) state.pickTargets.push({ type:'projector', uid:s.p.uid, x:bSc.x, y:bSc.y, r:22 });
-          if (!s.p.locked && state.showObjNames) drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${isRotL?' 🔄':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
+          if (!s.p.locked && showTagFor('projector', s.p.uid)) drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${isRotL?' 旋轉鏡':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
 
           // Projector-to-floor vertical drop-line & height clearance pill (for selected projector)
           if (isSel || isTgtSel) {
@@ -6088,28 +6077,28 @@
             hctx.fillStyle = isTgtSel ? '#fde047' : hex;
             hctx.beginPath(); hctx.arc(tSc.x, tSc.y, 2.8, 0, Math.PI*2); hctx.fill();
             state.pickTargets.push({ type:'target', uid:s.p.uid, x:tSc.x, y:tSc.y, r:16 });
-            if (!s.p.locked && state.showObjNames && (isSel || isTgtSel || s.p.lockTarget)) {
-              drawTag([s.targetPos[0], s.targetPos[1], s.targetPos[2]+0.22], `🎯 ${s.p.name}${s.p.lockTarget?'🔒':''}`, isTgtSel?'#eab308':hex, isTgtSel, { type:'target', uid:s.p.uid });
+            if (!s.p.locked && state.nameMode !== 'off' && (isSel || isTgtSel || (state.nameMode === 'all' && s.p.lockTarget))) {
+              drawTag([s.targetPos[0], s.targetPos[1], s.targetPos[2]+0.22], `目標 ${s.p.name}${s.p.lockTarget?' (鎖定)':''}`, isTgtSel?'#eab308':hex, isTgtSel, { type:'target', uid:s.p.uid });
             }
           }
         });
-        if (state.showObjNames) {
+        if (state.nameMode !== 'off') {
           state.surfaces.filter(s => s.visible).forEach(sf => {
             if (sf.locked) return;
             const isSel = isItemSelected('surface', sf.uid);
             const isSpecial = sf.optMode && sf.optMode !== 'normal';
-            if (isSpecial || isSel) {
-              const pfx = sf.optMode==='mirror' ? '🪞 ' : (sf.optMode==='transparent' ? '🪟 ' : (sf.optMode==='prop' ? '🚧 ' : ''));
+            if ((state.nameMode === 'all' && (isSpecial || isSel)) || (state.nameMode === 'selected' && isSel)) {
+              const pfx = sf.optMode==='mirror' ? '[鏡] ' : (sf.optMode==='transparent' ? '[玻璃] ' : (sf.optMode==='prop' ? '[障礙] ' : ''));
               const col = sf.optMode==='mirror' ? '#38bdf8' : (sf.optMode==='transparent' ? '#22d3ee' : (sf.optMode==='prop' ? '#f59e0b' : '#94a3b8'));
               drawTag([sf.x, sf.y, sf.z + sf.h + 0.22], `${pfx}${sf.name}`, col, isSel, { type:'surface', uid:sf.uid });
             }
           });
           ledMeshes.forEach(lm => {
             const l=lm.tris[0][4].led, sp=lm.specs||getLedSpecs(l);
-            if (!l.locked) drawTag([l.x,l.y,l.z+lm.h+0.24], `${l.name} ${sp.w.toFixed(1)}×${sp.h.toFixed(1)}m P${sp.pitchMm}`, '#06b6d4', isItemSelected('led', l.uid), { type:'led', uid:l.uid });
+            if (!l.locked && showTagFor('led', l.uid)) drawTag([l.x,l.y,l.z+lm.h+0.24], `${l.name} ${sp.w.toFixed(1)}×${sp.h.toFixed(1)}m P${sp.pitchMm}`, '#06b6d4', isItemSelected('led', l.uid), { type:'led', uid:l.uid });
           });
           state.trusses.filter(t=>t.visible).forEach(tr => {
-            if (tr.locked) return;
+            if (tr.locked || !showTagFor('truss', tr.uid)) return;
             const pf = getTrussProfile(tr.profile);
             const tagTxt = tr.style === 'tower' ? `${tr.name} [${pf.short}·H${tr.z}m]`
               : tr.style === 'layher' ? `${tr.name} [Layher ${tr.span}×${tr.depth||2.1}·H${tr.z}m]`
@@ -6121,7 +6110,7 @@
         }
         state.observers.filter(o=>o.visible).forEach(o => {
           const oSc = toScr([o.x, o.y, o.z]); if (oSc) state.pickTargets.push({ type:'observer', uid:o.uid, x:oSc.x, y:oSc.y, r:20 });
-          if (!o.locked && state.showObjNames) drawTag([o.x,o.y,o.z+0.28], `${o.name}`, '#10b981', isItemSelected('observer', o.uid), { type:'observer', uid:o.uid });
+          if (!o.locked && showTagFor('observer', o.uid)) drawTag([o.x,o.y,o.z+0.28], `${o.name}`, '#10b981', isItemSelected('observer', o.uid), { type:'observer', uid:o.uid });
         });
 
         // ---- Wall Edge Scale Rulers + Auto Projected Image Size + 3D Snap Cache + Compact Tape Measures ----
@@ -6942,9 +6931,41 @@
         else if (state.overlay==='overlap') { leg.classList.remove('hidden'); $('leg-min').textContent='1× Single'; $('leg-title').textContent='2× Blend'; $('leg-max').textContent='3×+ / 陰影'; $('leg-bar').style.background='linear-gradient(90deg, #10b981 33%, #f59e0b 33%, #f59e0b 66%, #ef4444 66%)'; }
         else leg.classList.add('hidden');
 
-        // Sync Top-Center On-Viewport Gizmo Bar + Measure Clear Button
+        // Per-Projector Optical Comparison List inside Analytics Tab
+        const mpList = $('metrics-proj-list'), mpCnt = $('metrics-proj-count');
+        if (mpList && mpCnt) {
+          const primSolved = solvedList.filter(s => !s.isMirrorBounce);
+          mpCnt.textContent = `${primSolved.length} 台`;
+          if (!primSolved.length) {
+            mpList.innerHTML = '<div class="text-[var(--muted-foreground)] font-sans text-center py-2">尚未加入投影機</div>';
+          } else {
+            mpList.innerHTML = '';
+            primSolved.forEach(s => {
+              const p = s.p, hex = getProjHex(p);
+              const dThrow = s.hitDist || p.focusDist || 5.0;
+              const imgW = dThrow / Math.max(0.1, p.tr);
+              const imgH = imgW * (s.resH / Math.max(1, s.resW));
+              const area = Math.max(0.05, imgW * imgH);
+              const lux = (s.model.lumens * (p.dimming / 100)) / area;
+              const nits = (lux * state.env.gain) / Math.PI;
+              const pxCm = s.resW / Math.max(1, imgW * 100);
+              const sp = getProjChassisSpec(p, s.lens, s.model);
+              const botZ = Math.max(0, (p.z + sp.ctrOffset[2]) - sp.halfZ);
+              const isSel = isItemSelected('projector', p.uid);
+              const row = document.createElement('button');
+              row.type = 'button';
+              row.className = `w-full text-left rounded-lg px-2 py-1.5 border transition-colors ${isSel ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/60'}`;
+              row.innerHTML = `<div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1.5 font-sans font-semibold truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="truncate">${p.name}</span></span><span class="text-[10px] text-[var(--muted-foreground)] truncate">${s.model.model}</span></div><div class="grid grid-cols-3 gap-1 mt-1 text-[10px] text-[var(--muted-foreground)]"><span>投距 <b class="text-[var(--foreground)]">${fmtLen(dThrow)}</b></span><span>畫面 <b class="text-[var(--foreground)]">${imgW.toFixed(1)}×${imgH.toFixed(1)}m</b></span><span>離地 <b class="text-emerald-400">${fmtLen(botZ)}</b></span><span>亮度 <b class="text-[var(--foreground)]">${Math.round(nits)} nits</b></span><span>照度 <b class="text-[var(--foreground)]">${Math.round(lux)} lx</b></span><span>像素 <b class="text-[var(--primary)]">${pxCm.toFixed(1)} px/cm</b></span></div>`;
+              row.addEventListener('click', () => { selectSingle('projector', p.uid); setDockTab('insp'); updateScene(false); });
+              mpList.appendChild(row);
+            });
+          }
+        }
+
+        // Sync Top-Center On-Viewport Gizmo Bar + Context-Aware Scale/Zoom Label + Measure Clear Button
         const hasSelObj = state.selectedType !== 'env' && !!getSelectedItem();
         $('viewport-gizmo-bar').classList.toggle('hidden', !hasSelObj || state.aimPick || state.measureMode);
+        if ($('gizmo-btn-scale')) $('gizmo-btn-scale').textContent = (state.selectedType === 'projector' || state.selectedType === 'target') ? '變焦' : '縮放';
         const btnClrM = $('btn-clear-measures');
         if (btnClrM) {
           btnClrM.classList.toggle('hidden', state.measures.length === 0);
@@ -7499,9 +7520,6 @@
           $('rng-insp-x').value=p.x; $('val-insp-x').textContent=fmtLen(p.x);
           $('rng-insp-y').value=p.y; $('val-insp-y').textContent=fmtLen(p.y);
           $('rng-insp-z').value=p.z; $('val-insp-z').textContent=fmtLen(p.z);
-          $('rng-insp-pitch').value=p.pitchDeg; $('val-insp-pitch').textContent=`${p.pitchDeg}°`;
-          $('rng-insp-yaw').value=p.yawDeg; $('val-insp-yaw').textContent=`${p.yawDeg}°`;
-          $('rng-insp-roll').value=p.rollDeg; $('val-insp-roll').textContent=`${p.rollDeg}°`;
           $('btn-pmode-front').dataset.active=String((p.projMode||'front')==='front'); $('btn-pmode-rear').dataset.active=String(p.projMode==='rear');
           $('btn-mount-ceil').dataset.active=String(p.mount==='ceiling'); $('btn-mount-table').dataset.active=String(p.mount==='table');
           $('btn-ori-land').dataset.active=String(Math.abs(p.rollDeg)<45); $('btn-ori-port').dataset.active=String(Math.abs(p.rollDeg)>=45);
@@ -7599,27 +7617,37 @@
           if (document.activeElement !== nameInp) nameInp.value = selIt.name || '';
           const locked = !!selIt.locked;
           const lockBtn = $('btn-lock-pos');
-          lockBtn.textContent = locked ? '🔒 已鎖定' : '🔓 自由';
+          lockBtn.textContent = locked ? '已鎖定' : '自由';
           lockBtn.className = locked
             ? 'shrink-0 px-2 py-1 rounded-lg border border-amber-500/70 bg-amber-500/20 text-amber-400 font-semibold transition-colors'
             : 'shrink-0 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] font-medium transition-colors';
           const mCnt = getSelectedRefs().length;
           $('lbl-npanel-tf').textContent = locked
-            ? '位置與旋轉已鎖定'
-            : (mCnt > 1 ? `已多選 ${mCnt} 個物件 (同步移動/旋轉)` : '位置與旋轉');
+            ? '位置與旋轉 (已鎖)'
+            : (mCnt > 1 ? `已多選 ${mCnt} 個物件` : '位置與旋轉');
+
+          const isLayherSel = state.selectedType === 'truss' && selIt.style === 'layher';
+          const isTowerOrTableSel = state.selectedType === 'truss' && (selIt.style === 'tower' || selIt.style === 'table');
+          const lblY = $('lbl-tf-y'), wrapY = $('wrap-tf-y');
+          if (lblY) lblY.textContent = isTowerOrTableSel ? '高' : 'Y';
+          if (wrapY) wrapY.title = isLayherSel ? 'Layher 站立於地面 (Y=0)，總高請喺下方層數／層高調整' : (isTowerOrTableSel ? '高度 H (m) · 可輸入或拖曳' : 'Y 上下高度 · 按住拖曳可調數值（Shift 微調）');
 
           const setNum = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = Number(val).toFixed(2).replace(/\.00$/, ''); };
           $('num-tf-x').disabled = locked;
-          $('num-tf-y').disabled = locked;
+          $('num-tf-y').disabled = locked || isLayherSel;
           $('num-tf-z').disabled = locked;
-          $('btn-npanel-floor').disabled = locked;
+          $('btn-npanel-floor').disabled = locked || isLayherSel || isTowerOrTableSel;
+          const fmtC = (v) => Number(v || 0).toFixed(2).replace(/\.?0+$/, '') || '0';
           if (state.selectedType === 'target') {
             const s = solvedList.find(x => !x.isMirrorBounce && x.p.uid === selIt.uid) || solveProjector(selIt);
             setNum('num-tf-x', s.targetPos[1]); setNum('num-tf-y', s.targetPos[2]); setNum('num-tf-z', s.targetPos[0]);
+            if ($('tf-summary-mini')) $('tf-summary-mini').textContent = `${fmtC(s.targetPos[1])} · ${fmtC(s.targetPos[2])} · ${fmtC(s.targetPos[0])}`;
             $('npanel-rot-row').classList.add('hidden');
             $('btn-zero-rot').classList.add('hidden');
           } else {
-            setNum('num-tf-x', selIt.y); setNum('num-tf-y', selIt.z); setNum('num-tf-z', selIt.x);
+            const dispY = isLayherSel ? 0 : selIt.z;
+            setNum('num-tf-x', selIt.y); setNum('num-tf-y', dispY); setNum('num-tf-z', selIt.x);
+            if ($('tf-summary-mini')) $('tf-summary-mini').textContent = isLayherSel ? `X ${fmtC(selIt.y)} · 企地 · Z ${fmtC(selIt.x)}` : (isTowerOrTableSel ? `X ${fmtC(selIt.y)} · H ${fmtC(selIt.z)} · Z ${fmtC(selIt.x)}` : `${fmtC(selIt.y)} · ${fmtC(selIt.z)} · ${fmtC(selIt.x)}`);
             const hasYaw = state.selectedType !== 'observer';
             const isProj = state.selectedType === 'projector';
             const hasFullRot = isProj || state.selectedType === 'surface';
@@ -7627,7 +7655,6 @@
             $('btn-zero-rot').classList.toggle('hidden', !hasYaw);
             $('wrap-num-p').classList.toggle('hidden', !hasFullRot);
             $('wrap-num-r').classList.toggle('hidden', !hasFullRot);
-            $('npanel-proj-rot-sliders').classList.toggle('hidden', !isProj);
             $('num-tf-yaw').disabled = locked;
             $('num-tf-p').disabled = locked;
             $('num-tf-r').disabled = locked;
@@ -7662,7 +7689,7 @@
           } else if (state.selectedType === 'truss') {
             ['rng-t-x','rng-t-y','rng-t-z','rng-t-yaw'].forEach(id => { $(id).disabled = locked; });
           } else if (state.selectedType === 'projector' || state.selectedType === 'target') {
-            ['rng-insp-x','rng-insp-y','rng-insp-z','sel-p-truss','btn-hang-truss','btn-hang-inv','btn-hang-upright','btn-hang-top','btn-hang-floor','chk-p-cradle','rng-p-truss-z','rng-p-cfwd','rng-p-cpos','rng-p-drop','rng-p-riser','rng-p-pan','rng-p-tilt','btn-p-clamp-zero','rng-insp-pitch','rng-insp-yaw','rng-insp-roll','btn-zero-rot','btn-ori-land','btn-ori-port','chk-lock-target','btn-sel-target'].forEach(id => { $(id).disabled = locked; });
+            ['rng-insp-x','rng-insp-y','rng-insp-z','sel-p-truss','btn-hang-truss','btn-hang-inv','btn-hang-upright','btn-hang-top','btn-hang-floor','chk-p-cradle','rng-p-truss-z','rng-p-cfwd','rng-p-cpos','rng-p-drop','rng-p-riser','rng-p-pan','rng-p-tilt','btn-p-clamp-zero','btn-zero-rot','btn-ori-land','btn-ori-port','chk-lock-target','btn-sel-target'].forEach(id => { $(id).disabled = locked; });
           } else if (state.selectedType === 'led') {
             ['rng-led-x','rng-led-y','rng-led-z','rng-led-yaw'].forEach(id => { $(id).disabled = locked; });
           } else if (state.selectedType === 'observer') {
@@ -8871,7 +8898,7 @@
         const all = getAllProjModels();
         const brandCount = new Set(all.map(m => m.brand)).size;
         if ($('lib-count')) $('lib-count').textContent = all.length;
-        if ($('lib-modal-title')) $('lib-modal-title').textContent = `投影機與鏡頭庫 · ${all.length} 款機型 / ${brandCount} 品牌 (原廠與 ProjectorCentral 對齊)`;
+        if ($('lib-modal-title')) $('lib-modal-title').textContent = `投影機與鏡頭庫 · ${all.length} 款機型 / ${brandCount} 品牌`;
         if ($('txt-add-proj')) $('txt-add-proj').textContent = state.lang === 'en' ? 'Projector' : '投影機';
         if ($('ctx-add-proj-txt')) $('ctx-add-proj-txt').textContent = '投影機';
       }
@@ -9347,7 +9374,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         state.patternKind = kind;
         if (activateOverlay) {
           state.overlay = 'pattern';
-          document.querySelectorAll('.ov-btn').forEach(x => x.dataset.active = String(x.dataset.ov === 'pattern'));
+          if ($('sel-overlay-mode')) $('sel-overlay-mode').value = 'pattern';
           $('wrap-pattern-pick').classList.remove('hidden');
           $('wrap-pattern-pick').classList.add('flex');
         }
@@ -9772,7 +9799,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       // Space (World/Local), Snap, Wireframe Toggles
       function toggleSpace() {
         state.gizmoSpace = state.gizmoSpace === 'world' ? 'local' : 'world';
-        $('btn-space-mode').textContent = state.gizmoSpace === 'world' ? '世界座標' : '本地座標';
+        $('btn-space-mode').textContent = state.gizmoSpace === 'world' ? '世界' : '本地';
         renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
         showToast(`座標系：${state.gizmoSpace === 'world' ? '世界 World' : '本地 Local'}`);
       }
@@ -9812,8 +9839,12 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         const it = getSelectedItem();
         if (!it || isNaN(v)) return false;
         if (it.locked) {
-          if (commit) showToast(`🔒「${it.name}」已鎖定位置與旋轉，請先解鎖再修改`);
+          if (commit) showToast(`「${it.name}」已鎖定位置與旋轉，請先解鎖再修改`);
           updateScene(false); return false;
+        }
+        if (state.selectedType === 'truss' && k === 'z') {
+          if (it.style === 'layher') { updateScene(false); return false; }
+          if (it.style === 'tower' || it.style === 'table') v = Math.max(0.3, Math.min(12, v));
         }
         if (state.selectedType === 'target' && ['x','y','z'].includes(k)) {
           const s = solveProjector(it);
@@ -10025,12 +10056,31 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       $('inp-import-lib').addEventListener('change', e => { const f=e.target.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ try{ const arr=JSON.parse(fr.result); if(Array.isArray(arr)){ customProjectors=[...arr,...customProjectors]; localStorage.setItem(STORAGE_KEY,JSON.stringify(customProjectors)); renderProjLib(); showToast(`已匯入 ${arr.length} 個機型`); } }catch(err){} }; fr.readAsText(f); });
 
       // Viewport Toolbar & Full 3D Software Keyboard Shortcuts
-      document.querySelectorAll('.ov-btn').forEach(b => b.addEventListener('click', () => { const wasPat = state.overlay === 'pattern'; state.overlay=b.dataset.ov; document.querySelectorAll('.ov-btn').forEach(x=>x.dataset.active=String(x.dataset.ov===state.overlay)); syncPatternBadges(); updateScene(false); if (wasPat && b.dataset.ov === 'pattern') openPatternModal(); }));
+      $('sel-overlay-mode').addEventListener('change', e => {
+        state.overlay = e.target.value;
+        syncPatternBadges();
+        updateScene(false);
+      });
       $('sel-focus-mode').addEventListener('change', e => { state.focusMode=parseInt(e.target.value,10); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
       $('chk-beams').addEventListener('change', e => { state.showBeams=e.target.checked; renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
       $('chk-shadows').addEventListener('change', e => { state.showShadows=e.target.checked; updateScene(true); });
       $('chk-wall-rulers').addEventListener('change', e => { state.showWallRulers=e.target.checked; renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
-      $('chk-obj-names').addEventListener('change', e => { state.showObjNames=e.target.checked; renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); });
+      function setNameMode(mode, silent = false) {
+        state.nameMode = mode;
+        state.showObjNames = mode !== 'off';
+        const btn = $('btn-obj-names');
+        if (btn) {
+          btn.textContent = mode === 'all' ? '名稱:全' : (mode === 'selected' ? '名稱:選中' : '名稱:關');
+          btn.classList.toggle('text-[var(--muted-foreground)]', mode === 'off');
+          btn.classList.toggle('text-[var(--primary)]', mode === 'selected');
+        }
+        renderWebGL(state.lastSolved, state.lastLedMeshes, state.stats);
+        if (!silent) showToast(mode === 'all' ? '3D 名稱標籤：顯示全部' : (mode === 'selected' ? '3D 名稱標籤：僅顯示選中物件' : '3D 名稱標籤：已隱藏'));
+      }
+      $('btn-obj-names').addEventListener('click', () => {
+        const next = state.nameMode === 'all' ? 'selected' : (state.nameMode === 'selected' ? 'off' : 'all');
+        setNameMode(next);
+      });
       $('btn-measure').addEventListener('click', () => setMeasureMode(!state.measureMode));
       $('btn-measure-snap').addEventListener('click', toggleMeasureSnap);
       $('btn-clear-measures').addEventListener('click', clearAllMeasures);
@@ -10069,6 +10119,40 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         state.aimPick=!state.aimPick; $('btn-aim-pick').dataset.active=String(state.aimPick); $('aim-banner').classList.toggle('hidden',!state.aimPick); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats);
       });
 
+      function nudgeSelectedByKey(key, fine, alt) {
+        const refs = getSelectedRefs().filter(r => !r.item.locked);
+        if (!refs.length) return false;
+        const step = fine ? 0.01 : 0.1;
+        let dx = 0, dy = 0, dz = 0; // internal coords: x=front/back (Z), y=left/right (X), z=up/down (Y)
+        if (alt && (key === 'ArrowUp' || key === 'ArrowDown')) dz = key === 'ArrowUp' ? step : -step;
+        else if (key === 'ArrowLeft') dy = -step;
+        else if (key === 'ArrowRight') dy = step;
+        else if (key === 'ArrowUp') dx = -step;
+        else if (key === 'ArrowDown') dx = step;
+        let surfDirty = false;
+        refs.forEach(({ type: stype, item: it }) => {
+          if (stype === 'projector' && it.trussUid) {
+            if (dy !== 0) it.clampPos = Number(((it.clampPos || 0) + dy).toFixed(3));
+            if (dx !== 0) it.clampFwd = Number(((it.clampFwd || 0) + dx).toFixed(3));
+            if (dz !== 0) {
+              if (it.hangSide === 'top') it.topRiserM = Number(Math.max(0, (it.topRiserM || 0) + dz).toFixed(3));
+              else it.dropM = Number(Math.max(0.10, (it.dropM ?? 0.35) - dz).toFixed(3));
+            }
+            syncProjectorToTruss(it);
+          } else {
+            if (stype === 'truss' && (it.style === 'layher' || it.style === 'tower' || it.style === 'table')) dz = 0;
+            it.x = Number(((it.x || 0) + dx).toFixed(3));
+            it.y = Number(((it.y || 0) + dy).toFixed(3));
+            if (dz !== 0) it.z = Number(Math.max(0, (it.z || 0) + dz).toFixed(3));
+            if (stype === 'surface') { if (it.trussUid) it.trussUid = null; surfDirty = true; }
+          }
+        });
+        if (surfDirty) rebuildCombinedMesh();
+        updateScene(true);
+        pushHistory();
+        return true;
+      }
+
       window.addEventListener('keydown', e => {
         if (e.key === 'Escape' && hasOpenModal()) {
           e.preventDefault();
@@ -10085,6 +10169,9 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         if (e.shiftKey && k==='a') { e.preventDefault(); openCtxMenu(lastMouseInCanvas.x, lastMouseInCanvas.y, true); return; }
         if (e.key==='Tab') { e.preventDefault(); toggleDock(); return; }
         if (e.key==='F2') { e.preventDefault(); focusRenameInput(); return; }
+        if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key) && !hasOpenModal()) {
+          if (nudgeSelectedByKey(e.key, e.shiftKey, e.altKey)) { e.preventDefault(); return; }
+        }
         if (e.key==='Escape') {
           closeCtxMenu(); closeAllModals(); $('shortcuts-pop').classList.add('hidden');
           if (state.aimPick) { state.aimPick=false; $('btn-aim-pick').dataset.active='false'; $('aim-banner').classList.add('hidden'); renderWebGL(state.lastSolved,state.lastLedMeshes,state.stats); }
@@ -10116,11 +10203,9 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         else if (e.key==='?') $('shortcuts-pop').classList.toggle('hidden');
       });
 
-      // Units & Language
+      // Units
       $('unit-metric').addEventListener('click', () => { state.unit='metric'; $('unit-metric').dataset.active='true'; $('unit-imperial').dataset.active='false'; updateScene(false); });
       $('unit-imperial').addEventListener('click', () => { state.unit='imperial'; $('unit-metric').dataset.active='false'; $('unit-imperial').dataset.active='true'; updateScene(false); });
-      $('lang-zh').addEventListener('click', () => { state.lang='zh'; $('lang-zh').dataset.active='true'; $('lang-en').dataset.active='false'; $('txt-add-surf').textContent='表面'; $('txt-add-truss').textContent='桁架'; $('txt-add-proj').textContent='投影機'; $('txt-add-led').textContent='LED 牆'; $('txt-add-obs').textContent='觀眾'; updateScene(false); });
-      $('lang-en').addEventListener('click', () => { state.lang='en'; $('lang-zh').dataset.active='false'; $('lang-en').dataset.active='true'; $('txt-add-surf').textContent='Surface'; $('txt-add-truss').textContent='Truss'; $('txt-add-proj').textContent='Projector'; $('txt-add-led').textContent='LED Wall'; $('txt-add-obs').textContent='Observer'; updateScene(false); });
 
       // Inspector Bindings: Env, Surface, Truss, Projector, LED, Observer
       $('rng-env-gain').addEventListener('input', e => { state.env.gain=parseFloat(e.target.value); updateScene(true); });
@@ -10366,7 +10451,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
         updateScene(true); pushHistory();
         showToast(`已加入獨立 Layher 架（2×1格 · 2層），可喺右側逐格自由組合`);
       }
-      ['btn-add-layher', 'qadd-layher'].forEach(id => $(id).addEventListener('click', addNewLayher));
+      if ($('qadd-layher')) $('qadd-layher').addEventListener('click', addNewLayher);
       $('chk-t-layher-rail').addEventListener('change', e => {
         const t = selTr(); if (!t) return;
         const on = e.target.checked;
@@ -11204,7 +11289,7 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       });
 
       const LOCKED_PROJ_KEYS = new Set(['clampPos','clampFwd','dropM','topRiserM','x','y','z','pitchDeg','yawDeg','rollDeg']);
-      [['rng-insp-tr','tr',parseFloat],['rng-insp-vs','vShiftPct',parseFloat],['rng-insp-hs','hShiftPct',parseFloat],['rng-p-cfwd','clampFwd',parseFloat],['rng-p-cpos','clampPos',parseFloat],['rng-p-drop','dropM',parseFloat],['rng-p-riser','topRiserM',parseFloat],['rng-p-pan','yawDeg',parseInt],['rng-p-tilt','pitchDeg',parseFloat],['rng-insp-x','x',parseFloat],['rng-insp-y','y',parseFloat],['rng-insp-z','z',parseFloat],['rng-insp-pitch','pitchDeg',parseFloat],['rng-insp-yaw','yawDeg',parseInt],['rng-insp-roll','rollDeg',parseInt],['rng-insp-dim','dimming',parseInt],['rng-insp-focus','focusDist',parseFloat],['rng-insp-fnum','fNum',parseFloat]].forEach(([id,k,fn]) => {
+      [['rng-insp-tr','tr',parseFloat],['rng-insp-vs','vShiftPct',parseFloat],['rng-insp-hs','hShiftPct',parseFloat],['rng-p-cfwd','clampFwd',parseFloat],['rng-p-cpos','clampPos',parseFloat],['rng-p-drop','dropM',parseFloat],['rng-p-riser','topRiserM',parseFloat],['rng-p-pan','yawDeg',parseInt],['rng-p-tilt','pitchDeg',parseFloat],['rng-insp-x','x',parseFloat],['rng-insp-y','y',parseFloat],['rng-insp-z','z',parseFloat],['rng-insp-dim','dimming',parseInt],['rng-insp-focus','focusDist',parseFloat],['rng-insp-fnum','fNum',parseFloat]].forEach(([id,k,fn]) => {
         $(id).addEventListener('input', e => {
           const p=selP();
           if(p){
