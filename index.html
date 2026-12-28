@@ -1229,9 +1229,13 @@
                     </div>
                   </div>
                   <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/70">
+                    <div id="wrap-p-box-beams" class="hidden space-y-1 pb-1 border-b border-[var(--border)]/60">
+                      <div class="text-[10px] text-[var(--muted-foreground)] font-medium">口字架掛載樑位（點選即吸附到該樑）</div>
+                      <div id="p-box-beam-chips" class="flex flex-wrap gap-1"></div>
+                    </div>
                     <div class="flex items-center justify-between text-[11px]">
                       <span class="text-[var(--muted-foreground)] font-medium">吊點前後左右 / Pan·Tilt</span>
-                      <button id="btn-p-clamp-zero" type="button" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]" title="重設吊點前後偏移同 Pan/Tilt 角度">歸零</button>
+                      <button id="btn-p-clamp-zero" type="button" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10px]" title="吸附到最近樑位並重設 Pan/Tilt 角度">歸零</button>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                       <div>
@@ -3033,6 +3037,41 @@
         return { ...axes, dim, bw, bh, bd, isRot, isLShape, isRev, zDir, ctrOffset, halfZ };
       }
 
+      function isBoxTrussStyle(style) {
+        return style === 'box' || style === 'box_hoist' || style === 'box_ground' || style === 'ground_support';
+      }
+      function getBoxTrussBeams(tr) {
+        const { xs, ys, rawX, rawY, hs, hd } = getTrussCrossCoords(tr);
+        const beams = [
+          { id: 'front', label: '前樑', axis: 'x', coord: -hd },
+          { id: 'back',  label: '後樑', axis: 'x', coord:  hd },
+          { id: 'left',  label: '左樑', axis: 'y', coord: -hs },
+          { id: 'right', label: '右樑', axis: 'y', coord:  hs }
+        ];
+        rawX.forEach((cx, i) => beams.push({ id: `cx_${i}`, label: `橫#${i + 1}`, axis: 'x', coord: cx }));
+        rawY.forEach((cy, j) => beams.push({ id: `cy_${j}`, label: `縱#${j + 1}`, axis: 'y', coord: cy }));
+        return { beams, xs, ys, hs, hd };
+      }
+      function snapToBoxTrussBeam(tr, rawX, rawY) {
+        const { beams, hs, hd } = getBoxTrussBeams(tr);
+        const maxY = Math.max(0.15, hs - 0.2);
+        const maxX = Math.max(0.15, hd - 0.2);
+        let best = null;
+        for (const bm of beams) {
+          let bx, by;
+          if (bm.axis === 'x') {
+            bx = bm.coord;
+            by = Math.max(-maxY, Math.min(maxY, rawY));
+          } else {
+            bx = Math.max(-maxX, Math.min(maxX, rawX));
+            by = bm.coord;
+          }
+          const d = Math.hypot(rawX - bx, rawY - by);
+          if (!best || d < best.dist - 1e-4) best = { bx, by, dist: d, axis: bm.axis, beamCoord: bm.coord, id: bm.id, label: bm.label };
+        }
+        return best || { bx: -hd, by: 0, dist: 0, axis: 'x', beamCoord: -hd, id: 'front', label: '前樑' };
+      }
+
       function syncProjectorToTruss(p) {
         if (!p.trussUid) return;
         const tr = state.trusses.find(t => t.uid === p.trussUid);
@@ -3045,10 +3084,11 @@
         const rx = -Math.sin(yR), ry = Math.cos(yR);
         const isDeck = tr.style === 'table' || tr.style === 'layher';
         const isTower = tr.style === 'tower';
-        const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
-        const maxPos = isTower ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
+        const isBox = isBoxTrussStyle(tr.style);
+        const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : (isBox ? 6.0 : 2.1));
+        const maxPos = isTower ? 0 : (isBox ? Math.max(0.2, tr.span * 0.5) : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2)));
         p.clampPos = Math.max(-maxPos, Math.min(maxPos, p.clampPos || 0));
-        const maxFwd = isTower ? 0 : (isDeck ? Math.max(0.1, deckDep * 0.5 - 0.12) : 1.5);
+        const maxFwd = isTower ? 0 : (isBox ? Math.max(1.5, deckDep * 0.5 + 1.5) : (isDeck ? Math.max(0.1, deckDep * 0.5 - 0.12) : 1.5));
         const cfwd = Math.max(-maxFwd, Math.min(maxFwd, p.clampFwd || 0));
         p.clampFwd = cfwd;
         const mountX = tr.x + fx * cfwd + rx * p.clampPos;
@@ -3082,12 +3122,17 @@
         const tr = state.trusses.find(t => t.uid === sf.trussUid);
         if (!tr) { sf.trussUid = null; return false; }
         const yR = (tr.yawDeg || 0) * Math.PI / 180;
+        const fx = Math.cos(yR), fy = Math.sin(yR);
         const rx = -Math.sin(yR), ry = Math.cos(yR);
+        const isBox = isBoxTrussStyle(tr.style);
         const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
         sf.clampPos = Math.max(-maxPos, Math.min(maxPos, sf.clampPos || 0));
+        const hd = (tr.depth || 6.0) * 0.5;
+        const sfFwd = isBox ? Math.max(-hd, Math.min(hd, sf.clampFwd ?? -hd)) : 0;
+        if (isBox) sf.clampFwd = sfFwd;
         const drop = Math.max(0.05, sf.dropM ?? 0.25);
-        const nx = Number((tr.x + rx * sf.clampPos).toFixed(3));
-        const ny = Number((tr.y + ry * sf.clampPos).toFixed(3));
+        const nx = Number((tr.x + fx * sfFwd + rx * sf.clampPos).toFixed(3));
+        const ny = Number((tr.y + fy * sfFwd + ry * sf.clampPos).toFixed(3));
         const nz = Number(Math.max(0, tr.z - drop - (sf.h || 2.0)).toFixed(3));
         const nyaw = tr.yawDeg || 0;
         const changed = Math.abs((sf.x||0) - nx) > 1e-4 || Math.abs((sf.y||0) - ny) > 1e-4 || Math.abs((sf.z||0) - nz) > 1e-4 || (sf.yawDeg||0) !== nyaw || (sf.pitchDeg||0) !== 0 || (sf.rollDeg||0) !== 0;
@@ -3118,11 +3163,20 @@
           tr = state.trusses.find(t => t.uid === trussUid) || null;
         }
         if (!tr) return null;
-        const yR = (tr.yawDeg || 0) * Math.PI / 180, rx = -Math.sin(yR), ry = Math.cos(yR);
+        const yR = (tr.yawDeg || 0) * Math.PI / 180, fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
         const maxPos = tr.style === 'tower' ? 0 : Math.max(0.2, tr.span * 0.5 - 0.2);
         const rawPos = ((sf.x || 0) - tr.x) * rx + ((sf.y || 0) - tr.y) * ry;
         sf.trussUid = tr.uid;
         sf.clampPos = Number(Math.max(-maxPos, Math.min(maxPos, rawPos)).toFixed(2));
+        if (isBoxTrussStyle(tr.style)) {
+          const rawFwd = ((sf.x || 0) - tr.x) * fx + ((sf.y || 0) - tr.y) * fy;
+          const { xs } = getTrussCrossCoords(tr);
+          let bestX = xs[0], bestDX = Infinity;
+          xs.forEach(bx => { const dx = Math.abs(rawFwd - bx); if (dx < bestDX) { bestDX = dx; bestX = bx; } });
+          sf.clampFwd = Number(bestX.toFixed(2));
+        } else {
+          sf.clampFwd = 0;
+        }
         const curDrop = tr.z - ((sf.z || 0) + (sf.h || 2.0));
         sf.dropM = Number((curDrop >= 0.05 && curDrop <= 3.0 ? curDrop : 0.25).toFixed(2));
         syncSurfaceToTruss(sf);
@@ -3142,10 +3196,17 @@
           if (pool.length) {
             let bestD = Infinity;
             pool.forEach(t => {
-              const yR = (t.yawDeg || 0) * Math.PI / 180, rx = -Math.sin(yR), ry = Math.cos(yR);
-              const maxPos = t.style === 'tower' ? 0 : Math.max(0.2, t.span * 0.5 - 0.2);
-              const projT = Math.max(-maxPos, Math.min(maxPos, (bx - t.x) * rx + (by - t.y) * ry));
-              const d = Math.hypot(bx - (t.x + rx * projT), by - (t.y + ry * projT));
+              const yR = (t.yawDeg || 0) * Math.PI / 180, fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
+              let d;
+              if (isBoxTrussStyle(t.style)) {
+                const rawFwd = (bx - t.x) * fx + (by - t.y) * fy;
+                const rawPos = (bx - t.x) * rx + (by - t.y) * ry;
+                d = snapToBoxTrussBeam(t, rawFwd, rawPos).dist;
+              } else {
+                const maxPos = t.style === 'tower' ? 0 : Math.max(0.2, t.span * 0.5 - 0.2);
+                const projT = Math.max(-maxPos, Math.min(maxPos, (bx - t.x) * rx + (by - t.y) * ry));
+                d = Math.hypot(bx - (t.x + rx * projT), by - (t.y + ry * projT));
+              }
               if (d < bestD) { bestD = d; tr = t; }
             });
           } else {
@@ -3159,16 +3220,17 @@
         if (!tr) return null;
         const isDeck = tr.style === 'table' || tr.style === 'layher';
         const isTower = tr.style === 'tower';
+        const isBox = isBoxTrussStyle(tr.style);
         const yR = (tr.yawDeg || 0) * Math.PI / 180, fx = Math.cos(yR), fy = Math.sin(yR), rx = -Math.sin(yR), ry = Math.cos(yR);
         const maxPos = isTower ? 0 : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
         const rawPos = (bx - tr.x) * rx + (by - tr.y) * ry;
+        const rawFwd = (bx - tr.x) * fx + (by - tr.y) * fy;
         p.trussUid = tr.uid;
         p.clampPos = Number(Math.max(-maxPos, Math.min(maxPos, rawPos)).toFixed(2));
         if (isDeck || isTower) {
           if (isDeck) {
             const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : 2.1);
             const maxFwd = Math.max(0.1, deckDep * 0.5 - 0.12);
-            const rawFwd = (bx - tr.x) * fx + (by - tr.y) * fy;
             p.clampFwd = Number(Math.max(-maxFwd, Math.min(maxFwd, rawFwd)).toFixed(2));
           } else {
             p.clampFwd = 0;
@@ -3176,7 +3238,14 @@
           p.hangSide = 'top'; p.mount = 'table'; p.topRiserM = 0;
           syncProjectorToTruss(p);
         } else {
-          p.clampFwd = 0;
+          if (isBox) {
+            // Snap onto nearest actual beam of the Box / Multi-beam Truss instead of floating in the empty center!
+            const snapped = snapToBoxTrussBeam(tr, rawFwd, rawPos);
+            p.clampFwd = Number(snapped.bx.toFixed(2));
+            p.clampPos = Number(snapped.by.toFixed(2));
+          } else {
+            p.clampFwd = 0;
+          }
           if (opts.mode) {
             applyTrussHangMode(p, opts.mode);
           } else {
@@ -4404,7 +4473,14 @@
           const cHalf = pf.sizeM * 0.5 - pf.chordR;
           const clampCol = [0.22, 0.25, 0.30, 0.65], couplerCol = [0.76, 0.80, 0.86, 0.92], cradleCol = [0.32, 0.38, 0.48, 0.88];
           const lx = s.p.clampFwd || 0, ly = s.p.clampPos || 0;
-          const barMinX = Math.min(isDiam ? -0.04 : -cHalf - 0.03, lx - 0.04), barMaxX = Math.max(isDiam ? 0.04 : cHalf + 0.03, lx + 0.04);
+          const isBoxTr = isBoxTrussStyle(tr.style);
+          const bm = isBoxTr ? snapToBoxTrussBeam(tr, lx, ly) : { bx: 0, by: ly, axis: 'x', beamCoord: 0 };
+          const anchorX = bm.axis === 'x' ? bm.beamCoord : lx;
+          const anchorY = bm.axis === 'y' ? bm.beamCoord : ly;
+          const barMinX = Math.min(isDiam ? anchorX - 0.04 : anchorX - cHalf - 0.03, lx - 0.04);
+          const barMaxX = Math.max(isDiam ? anchorX + 0.04 : anchorX + cHalf + 0.03, lx + 0.04);
+          const barMinY = Math.min(isDiam ? anchorY - 0.04 : anchorY - cHalf - 0.03, ly - 0.04);
+          const barMaxY = Math.max(isDiam ? anchorY + 0.04 : anchorY + cHalf + 0.03, ly + 0.04);
           const hMode = getTrussHangMode(s.p);
           const boxH = tr.style === 'tower' ? 0.03 : (pf.chords === 3 ? pf.sizeM * 0.88 : (isDiam ? pf.sizeM * Math.SQRT2 : pf.sizeM));
           if (tr.style === 'table' || tr.style === 'layher') {
@@ -4421,12 +4497,22 @@
             const topZ = tr.z + boxH;
             if (tr.style !== 'tower') {
               const topHalf = (pf.chords === 3 || isDiam) ? 0 : cHalf;
-              addTube(tf(barMinX, ly, topZ - pf.chordR), tf(barMaxX, ly, topZ - pf.chordR), 0.022, 6, clampCol, true);
-              if (topHalf > 0) {
-                addTube(tf(-topHalf, ly - 0.045, topZ - pf.chordR), tf(-topHalf, ly + 0.045, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
-                addTube(tf( topHalf, ly - 0.045, topZ - pf.chordR), tf( topHalf, ly + 0.045, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+              if (bm.axis === 'y') {
+                addTube(tf(lx, barMinY, topZ - pf.chordR), tf(lx, barMaxY, topZ - pf.chordR), 0.022, 6, clampCol, true);
+                if (topHalf > 0) {
+                  addTube(tf(lx - 0.045, anchorY - topHalf, topZ - pf.chordR), tf(lx + 0.045, anchorY - topHalf, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                  addTube(tf(lx - 0.045, anchorY + topHalf, topZ - pf.chordR), tf(lx + 0.045, anchorY + topHalf, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                } else {
+                  addTube(tf(lx - 0.05, anchorY, topZ - pf.chordR), tf(lx + 0.05, anchorY, topZ - pf.chordR), pf.chordR * 1.5, 6, couplerCol, true);
+                }
               } else {
-                addTube(tf(0, ly - 0.05, topZ - pf.chordR), tf(0, ly + 0.05, topZ - pf.chordR), pf.chordR * 1.5, 6, couplerCol, true);
+                addTube(tf(barMinX, ly, topZ - pf.chordR), tf(barMaxX, ly, topZ - pf.chordR), 0.022, 6, clampCol, true);
+                if (topHalf > 0) {
+                  addTube(tf(anchorX - topHalf, ly - 0.045, topZ - pf.chordR), tf(anchorX - topHalf, ly + 0.045, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                  addTube(tf(anchorX + topHalf, ly - 0.045, topZ - pf.chordR), tf(anchorX + topHalf, ly + 0.045, topZ - pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                } else {
+                  addTube(tf(anchorX, ly - 0.05, topZ - pf.chordR), tf(anchorX, ly + 0.05, topZ - pf.chordR), pf.chordR * 1.5, 6, couplerCol, true);
+                }
               }
             } else if (Math.abs(lx) > 0.02) {
               addTube(tf(0, ly, topZ), tf(lx, ly, topZ), 0.024, 6, clampCol, true);
@@ -4443,15 +4529,24 @@
             }
           } else {
             if (tr.style !== 'tower') {
-              if (isDiam) {
+              if (bm.axis === 'y') {
+                if (isDiam) {
+                  addTube(tf(lx - 0.055, anchorY, tr.z + pf.chordR), tf(lx + 0.055, anchorY, tr.z + pf.chordR), pf.chordR * 1.55, 6, couplerCol, true);
+                  if (Math.abs(ly - anchorY) > 0.02) addTube(tf(lx, anchorY, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
+                } else {
+                  addTube(tf(lx, barMinY, tr.z + pf.chordR), tf(lx, barMaxY, tr.z + pf.chordR), 0.022, 6, clampCol, true);
+                  addTube(tf(lx - 0.045, anchorY - cHalf, tr.z + pf.chordR), tf(lx + 0.045, anchorY - cHalf, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                  addTube(tf(lx - 0.045, anchorY + cHalf, tr.z + pf.chordR), tf(lx + 0.045, anchorY + cHalf, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                }
+              } else if (isDiam) {
                 // Single bottom-chord heavy diamond clamp + optional outrigger arm
-                addTube(tf(0, ly - 0.055, tr.z + pf.chordR), tf(0, ly + 0.055, tr.z + pf.chordR), pf.chordR * 1.55, 6, couplerCol, true);
-                if (Math.abs(lx) > 0.02) addTube(tf(0, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
+                addTube(tf(anchorX, ly - 0.055, tr.z + pf.chordR), tf(anchorX, ly + 0.055, tr.z + pf.chordR), pf.chordR * 1.55, 6, couplerCol, true);
+                if (Math.abs(lx - anchorX) > 0.02) addTube(tf(anchorX, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
               } else {
-                // Double half-coupler clamp bar (extends into cantilever outrigger arm when clampFwd != 0)
+                // Double half-coupler clamp bar (extends into cantilever outrigger arm when clampFwd != anchorX)
                 addTube(tf(barMinX, ly, tr.z + pf.chordR), tf(barMaxX, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
-                addTube(tf(-cHalf, ly - 0.045, tr.z + pf.chordR), tf(-cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
-                addTube(tf( cHalf, ly - 0.045, tr.z + pf.chordR), tf( cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                addTube(tf(anchorX - cHalf, ly - 0.045, tr.z + pf.chordR), tf(anchorX - cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
+                addTube(tf(anchorX + cHalf, ly - 0.045, tr.z + pf.chordR), tf(anchorX + cHalf, ly + 0.045, tr.z + pf.chordR), pf.chordR * 1.45, 6, couplerCol, true);
               }
             } else if (Math.abs(lx) > 0.02) {
               addTube(tf(0, ly, tr.z + pf.chordR), tf(lx, ly, tr.z + pf.chordR), 0.022, 6, clampCol, true);
@@ -4936,6 +5031,9 @@
         const midTr = Number(((l.trMin + l.trMax) * 0.5).toFixed(3));
         // If there is a truss and caller didn't explicitly disable clamping, attach to first truss!
         const defTruss = ov.trussUid !== undefined ? ov.trussUid : (state.trusses.length ? state.trusses[0].uid : null);
+        const defTrObj = defTruss ? state.trusses.find(t => t.uid === defTruss) : null;
+        const defBoxFwd = (defTrObj && isBoxTrussStyle(defTrObj.style)) ? Number((-(defTrObj.depth || 6.0) * 0.5).toFixed(2)) : 0;
+        const defMount = ov.mount || (defTrObj && isBoxTrussStyle(defTrObj.style) && (ov.hangSide || 'under') === 'under' ? 'ceiling' : 'table');
         const hMin = getHMin(l);
         const initV = Math.max(l.vMin, Math.min(l.vMax, ov.vShiftPct ?? 0));
         const initH = Math.max(hMin, Math.min(l.hMax, ov.hShiftPct ?? 0));
@@ -4946,10 +5044,10 @@
           customResW: ov.customResW ?? null, customResH: ov.customResH ?? null,
           tr: ov.tr !== undefined ? Math.max(l.trMin, Math.min(l.trMax, ov.tr)) : midTr,
           vShiftPct: initV, hShiftPct: initH,
-          trussUid: defTruss, clampPos: ov.clampPos ?? 0, clampFwd: ov.clampFwd ?? 0, dropM: ov.dropM ?? 0.35, topRiserM: ov.topRiserM ?? 0, useCradle: ov.useCradle ?? false, hangSide: ov.hangSide || 'under',
+          trussUid: defTruss, clampPos: ov.clampPos ?? 0, clampFwd: ov.clampFwd ?? defBoxFwd, dropM: ov.dropM ?? 0.35, topRiserM: ov.topRiserM ?? 0, useCradle: ov.useCradle ?? false, hangSide: ov.hangSide || 'under',
           x: ov.x ?? 4.8, y: ov.y ?? 0, z: ov.z ?? 3.0,
           pitchDeg: ov.pitchDeg ?? 0, yawDeg: ov.yawDeg ?? 0, rollDeg: ov.rollDeg ?? 0,
-          mount: ov.mount || 'table', projMode: ov.projMode || 'front', dimming: ov.dimming ?? 100,
+          mount: defMount, projMode: ov.projMode || 'front', dimming: ov.dimming ?? 100,
           focusDist: ov.focusDist ?? 5.0, fNum: ov.fNum ?? (l.fNum || 2.0),
           lockTarget: ov.lockTarget ?? false, target: ov.target || null,
           lensArmDeg: ov.lensArmDeg ?? 90, lensHeadDeg: ov.lensHeadDeg ?? 0,
@@ -7483,7 +7581,7 @@
           $('badge-p-truss').className = isHung
             ? 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)]/50 text-[var(--primary)] font-semibold truncate'
             : 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] truncate';
-          $('btn-hang-truss').textContent = isHung ? '🔓 卸下' : '🏗 掛上';
+          $('btn-hang-truss').textContent = isHung ? '卸下' : '掛上';
           $('btn-hang-truss').className = isHung
             ? 'shrink-0 px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--error)] hover:text-[var(--error)] font-medium'
             : 'shrink-0 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90';
@@ -7505,10 +7603,45 @@
             $('rng-p-truss-z').value = trObj.z; $('val-p-truss-z').textContent = fmtLen(trObj.z);
             $('rng-p-drop').value = p.dropM ?? 0.35; $('val-p-drop').textContent = fmtLen(p.dropM ?? 0.35);
             $('rng-p-riser').value = p.topRiserM ?? 0; $('val-p-riser').textContent = fmtLen(p.topRiserM ?? 0);
-            const lim = trObj.style === 'tower' ? 0 : Math.max(0.2, trObj.span*0.5-0.2);
-            $('rng-p-cpos').min=(-lim).toFixed(1); $('rng-p-cpos').max=lim.toFixed(1);
+            const isBoxTr = isBoxTrussStyle(trObj.style);
+            const isDeckTr = trObj.style === 'table' || trObj.style === 'layher';
+            const lim = trObj.style === 'tower' ? 0 : (isBoxTr ? Math.max(0.2, trObj.span * 0.5) : Math.max(0.2, trObj.span*0.5-0.2));
+            const deckDep = trObj.depth || (trObj.style === 'table' ? 0.8 : (isBoxTr ? 6.0 : 2.1));
+            const fwdLim = trObj.style === 'tower' ? 0 : (isBoxTr ? Math.max(1.5, deckDep * 0.5 + 0.5) : (isDeckTr ? Math.max(0.1, deckDep * 0.5 - 0.12) : 1.5));
+            $('rng-p-cpos').min=(-lim).toFixed(2); $('rng-p-cpos').max=lim.toFixed(2);
             $('rng-p-cpos').value=p.clampPos; $('val-p-cpos').textContent=fmtLen(p.clampPos);
+            $('rng-p-cfwd').min=(-fwdLim).toFixed(2); $('rng-p-cfwd').max=fwdLim.toFixed(2);
             $('rng-p-cfwd').value=p.clampFwd ?? 0; $('val-p-cfwd').textContent=fmtLen(p.clampFwd ?? 0);
+            const boxBeamWrap = $('wrap-p-box-beams'), boxBeamChips = $('p-box-beam-chips');
+            if (boxBeamWrap && boxBeamChips) {
+              boxBeamWrap.classList.toggle('hidden', !isBoxTr);
+              if (isBoxTr) {
+                const { beams, hs, hd } = getBoxTrussBeams(trObj);
+                const curSnap = snapToBoxTrussBeam(trObj, p.clampFwd || 0, p.clampPos || 0);
+                boxBeamChips.innerHTML = '';
+                beams.forEach(bm => {
+                  const active = curSnap.id === bm.id && curSnap.dist < 0.08;
+                  const chip = document.createElement('button');
+                  chip.type = 'button';
+                  chip.className = `px-2 py-0.5 rounded border text-[10.5px] font-medium transition-colors ${active ? 'border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[var(--muted-foreground)]'}`;
+                  chip.textContent = bm.label;
+                  chip.addEventListener('click', () => {
+                    if (p.locked) { showToast(`「${p.name}」已鎖定，請先解鎖`); return; }
+                    if (bm.axis === 'x') {
+                      p.clampFwd = Number(bm.coord.toFixed(2));
+                      p.clampPos = Number(Math.max(-(hs - 0.2), Math.min(hs - 0.2, p.clampPos || 0)).toFixed(2));
+                    } else {
+                      p.clampPos = Number(bm.coord.toFixed(2));
+                      p.clampFwd = Number(Math.max(-(hd - 0.2), Math.min(hd - 0.2, p.clampFwd || 0)).toFixed(2));
+                    }
+                    syncProjectorToTruss(p);
+                    updateScene(true); pushHistory();
+                    showToast(`已吸附至 ${trObj.name} ${bm.label}`);
+                  });
+                  boxBeamChips.appendChild(chip);
+                });
+              }
+            }
             $('rng-p-pan').value=p.yawDeg; $('val-p-pan').textContent=`${p.yawDeg}°`;
             $('rng-p-tilt').value=p.pitchDeg; $('val-p-tilt').textContent=`${p.pitchDeg}°`;
             $('wrap-p-floor-helper').classList.toggle('hidden', !isFloor);
@@ -11255,15 +11388,21 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
 
       $('btn-p-clamp-zero').addEventListener('click', () => {
         const p = selP(); if (!p || !p.trussUid) return;
-        if (p.locked) { showToast(`🔒「${p.name}」已鎖定，請先解鎖`); return; }
+        if (p.locked) { showToast(`「${p.name}」已鎖定，請先解鎖`); return; }
         const tr = state.trusses.find(t => t.uid === p.trussUid);
         p.lockTarget = false;
-        p.clampFwd = 0;
+        if (tr && isBoxTrussStyle(tr.style)) {
+          const sn = snapToBoxTrussBeam(tr, p.clampFwd || 0, p.clampPos || 0);
+          p.clampFwd = Number(sn.bx.toFixed(2));
+          p.clampPos = Number(sn.by.toFixed(2));
+        } else {
+          p.clampFwd = 0;
+        }
         p.yawDeg = tr ? -Math.round(tr.yawDeg || 0) : 0;
         p.pitchDeg = getTrussHangMode(p) === 'floor' ? -90 : 0;
         syncProjectorToTruss(p);
         updateScene(true); pushHistory();
-        showToast('已重設吊點前後偏移與 Pan / Tilt');
+        showToast(tr && isBoxTrussStyle(tr.style) ? '已吸附至最近樑位並重設 Pan / Tilt' : '已重設吊點前後偏移與 Pan / Tilt');
       });
 
       $('rng-p-truss-z').addEventListener('input', e => {
