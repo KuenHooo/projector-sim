@@ -1242,7 +1242,7 @@
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">前後偏移</span><span id="val-p-cfwd" class="font-mono">0.00m</span></div>
-                        <input id="rng-p-cfwd" type="range" min="-0.50" max="0.50" step="0.01" />
+                        <input id="rng-p-cfwd" type="range" min="-0.35" max="0.35" step="0.01" />
                       </div>
                       <div>
                         <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">左右滑移</span><span id="val-p-cpos" class="font-mono">0.00m</span></div>
@@ -3074,15 +3074,42 @@
         return best || { bx: -hd, by: 0, dist: 0, axis: 'x', beamCoord: -hd, id: 'front', label: '前樑' };
       }
 
-      function getTrussClampLimits(tr) {
-        if (!tr) return { maxPos: 0, maxFwd: 0.50 };
+      function getActiveBoxBeam(tr, p) {
+        const { beams, hs, hd } = getBoxTrussBeams(tr);
+        if (p && p.boxBeamId) {
+          const found = beams.find(b => b.id === p.boxBeamId);
+          if (found) return { ...found, beamCoord: found.coord, hs, hd };
+        }
+        const sn = snapToBoxTrussBeam(tr, p ? (p.clampFwd || 0) : -hd, p ? (p.clampPos || 0) : 0);
+        return { id: sn.id, label: sn.label, axis: sn.axis, coord: sn.beamCoord, beamCoord: sn.beamCoord, hs, hd };
+      }
+
+      function getTrussClampLimits(tr, p = null) {
+        if (!tr) return { minPos: 0, maxPos: 0, minFwd: -0.35, maxFwd: 0.35, isDeck: false, isTower: false, isBox: false, activeBeam: null };
         const isDeck = tr.style === 'table' || tr.style === 'layher';
         const isTower = tr.style === 'tower';
         const isBox = isBoxTrussStyle(tr.style);
         const deckDep = tr.depth || (tr.style === 'table' ? 0.8 : (isBox ? 6.0 : 2.1));
-        const maxPos = isTower ? 0 : (isBox ? Math.max(0.2, tr.span * 0.5) : Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2)));
-        const maxFwd = isTower ? 0 : (isBox ? Number((deckDep * 0.5 + 0.30).toFixed(2)) : (isDeck ? Math.max(0.10, deckDep * 0.5 - 0.12) : 0.50));
-        return { maxPos, maxFwd, isDeck, isTower, isBox };
+        if (isTower) return { minPos: 0, maxPos: 0, minFwd: 0, maxFwd: 0, isDeck, isTower, isBox, activeBeam: null };
+        if (isBox) {
+          const bm = getActiveBoxBeam(tr, p);
+          const offLim = 0.35;
+          if (bm.axis === 'x') {
+            return {
+              minPos: Number((-bm.hs).toFixed(2)), maxPos: Number(bm.hs.toFixed(2)),
+              minFwd: Number((bm.coord - offLim).toFixed(2)), maxFwd: Number((bm.coord + offLim).toFixed(2)),
+              isDeck, isTower, isBox, activeBeam: bm
+            };
+          }
+          return {
+            minPos: Number((bm.coord - offLim).toFixed(2)), maxPos: Number((bm.coord + offLim).toFixed(2)),
+            minFwd: Number((-bm.hd).toFixed(2)), maxFwd: Number(bm.hd.toFixed(2)),
+            isDeck, isTower, isBox, activeBeam: bm
+          };
+        }
+        const maxPos = Math.max(0.15, tr.span * 0.5 - (isDeck ? 0.15 : 0.2));
+        const maxFwd = isDeck ? Math.max(0.10, deckDep * 0.5 - 0.12) : 0.35;
+        return { minPos: -maxPos, maxPos, minFwd: -maxFwd, maxFwd, isDeck, isTower, isBox, activeBeam: null };
       }
 
       function syncProjectorToTruss(p) {
@@ -3095,9 +3122,10 @@
         const yR = (tr.yawDeg || 0) * Math.PI / 180;
         const fx = Math.cos(yR), fy = Math.sin(yR);
         const rx = -Math.sin(yR), ry = Math.cos(yR);
-        const { maxPos, maxFwd, isDeck, isTower } = getTrussClampLimits(tr);
-        p.clampPos = Math.max(-maxPos, Math.min(maxPos, p.clampPos || 0));
-        const cfwd = Math.max(-maxFwd, Math.min(maxFwd, p.clampFwd || 0));
+        const { minPos, maxPos, minFwd, maxFwd, isDeck, isTower, isBox, activeBeam } = getTrussClampLimits(tr, p);
+        if (isBox && activeBeam && !p.boxBeamId) p.boxBeamId = activeBeam.id;
+        p.clampPos = Number(Math.max(minPos, Math.min(maxPos, p.clampPos || 0)).toFixed(2));
+        const cfwd = Number(Math.max(minFwd, Math.min(maxFwd, p.clampFwd || 0)).toFixed(2));
         p.clampFwd = cfwd;
         const mountX = tr.x + fx * cfwd + rx * p.clampPos;
         const mountY = tr.y + fy * cfwd + ry * p.clampPos;
@@ -3249,9 +3277,11 @@
           if (isBox) {
             // Snap onto nearest actual beam of the Box / Multi-beam Truss instead of floating in the empty center!
             const snapped = snapToBoxTrussBeam(tr, rawFwd, rawPos);
+            p.boxBeamId = snapped.id;
             p.clampFwd = Number(snapped.bx.toFixed(2));
             p.clampPos = Number(snapped.by.toFixed(2));
           } else {
+            p.boxBeamId = null;
             p.clampFwd = 0;
           }
           if (opts.mode) {
@@ -4484,7 +4514,7 @@
           const clampCol = [0.22, 0.25, 0.30, 0.65], couplerCol = [0.76, 0.80, 0.86, 0.92], cradleCol = [0.32, 0.38, 0.48, 0.88];
           const lx = s.p.clampFwd || 0, ly = s.p.clampPos || 0;
           const isBoxTr = isBoxTrussStyle(tr.style);
-          const bm = isBoxTr ? snapToBoxTrussBeam(tr, lx, ly) : { bx: 0, by: ly, axis: 'x', beamCoord: 0 };
+          const bm = isBoxTr ? getActiveBoxBeam(tr, s.p) : { bx: 0, by: ly, axis: 'x', beamCoord: 0 };
           const anchorX = bm.axis === 'x' ? bm.beamCoord : lx;
           const anchorY = bm.axis === 'y' ? bm.beamCoord : ly;
           const barMinX = Math.min(isDiam ? anchorX - 0.04 : anchorX - cHalf - 0.03, lx - 0.04);
@@ -7627,27 +7657,32 @@
             $('rng-p-truss-z').value = trObj.z; $('val-p-truss-z').textContent = fmtLen(trObj.z);
             $('rng-p-drop').value = p.dropM ?? 0.35; $('val-p-drop').textContent = fmtLen(p.dropM ?? 0.35);
             $('rng-p-riser').value = p.topRiserM ?? 0; $('val-p-riser').textContent = fmtLen(p.topRiserM ?? 0);
-            const { maxPos: lim, maxFwd: fwdLim, isBox: isBoxTr, isDeck: isDeckTr } = getTrussClampLimits(trObj);
-            $('rng-p-cpos').min=(-lim).toFixed(2); $('rng-p-cpos').max=lim.toFixed(2);
-            $('rng-p-cpos').value=p.clampPos; $('val-p-cpos').textContent=fmtLen(p.clampPos);
-            $('rng-p-cfwd').min=(-fwdLim).toFixed(2); $('rng-p-cfwd').max=fwdLim.toFixed(2);
-            $('rng-p-cfwd').step = (isBoxTr || isDeckTr) ? '0.05' : '0.01';
-            $('rng-p-cfwd').value=p.clampFwd ?? 0; $('val-p-cfwd').textContent=fmtLen(p.clampFwd ?? 0);
+            const { minPos, maxPos, minFwd, maxFwd, isBox: isBoxTr, isDeck: isDeckTr, activeBeam } = getTrussClampLimits(trObj, p);
+            $('rng-p-cpos').min=minPos.toFixed(2); $('rng-p-cpos').max=maxPos.toFixed(2);
+            $('rng-p-cpos').step = (isBoxTr && activeBeam && activeBeam.axis === 'y') ? '0.01' : '0.05';
+            $('rng-p-cpos').value=p.clampPos;
+            const relPosVal = (isBoxTr && activeBeam && activeBeam.axis === 'y') ? ((p.clampPos || 0) - activeBeam.coord) : (p.clampPos || 0);
+            $('val-p-cpos').textContent=fmtLen(relPosVal);
+            $('rng-p-cfwd').min=minFwd.toFixed(2); $('rng-p-cfwd').max=maxFwd.toFixed(2);
+            $('rng-p-cfwd').step = (isDeckTr || (isBoxTr && activeBeam && activeBeam.axis === 'y')) ? '0.05' : '0.01';
+            $('rng-p-cfwd').value=p.clampFwd ?? 0;
+            const relFwdVal = (isBoxTr && activeBeam && activeBeam.axis === 'x') ? ((p.clampFwd || 0) - activeBeam.coord) : (p.clampFwd || 0);
+            $('val-p-cfwd').textContent=fmtLen(relFwdVal);
             const boxBeamWrap = $('wrap-p-box-beams'), boxBeamChips = $('p-box-beam-chips');
             if (boxBeamWrap && boxBeamChips) {
               boxBeamWrap.classList.toggle('hidden', !isBoxTr);
               if (isBoxTr) {
                 const { beams, hs, hd } = getBoxTrussBeams(trObj);
-                const curSnap = snapToBoxTrussBeam(trObj, p.clampFwd || 0, p.clampPos || 0);
                 boxBeamChips.innerHTML = '';
                 beams.forEach(bm => {
-                  const active = curSnap.id === bm.id && curSnap.dist < 0.08;
+                  const active = !!(activeBeam && activeBeam.id === bm.id);
                   const chip = document.createElement('button');
                   chip.type = 'button';
                   chip.className = `px-2 py-0.5 rounded border text-[10.5px] font-medium transition-colors ${active ? 'border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[var(--muted-foreground)]'}`;
                   chip.textContent = bm.label;
                   chip.addEventListener('click', () => {
                     if (p.locked) { showToast(`「${p.name}」已鎖定，請先解鎖`); return; }
+                    p.boxBeamId = bm.id;
                     if (bm.axis === 'x') {
                       p.clampFwd = Number(bm.coord.toFixed(2));
                       p.clampPos = Number(Math.max(-(hs - 0.2), Math.min(hs - 0.2, p.clampPos || 0)).toFixed(2));
@@ -8488,14 +8523,18 @@
                     gd.liveText = `Drop: ${fmtLen(it.dropM)}${snapBadge}`;
                   }
                 } else if (ax==='y') {
-                  it.clampPos = Number(snapVal((gd.snap.clampPos || 0) + rawDM, 0.25, doSnap).toFixed(2));
+                  const trObj = state.trusses.find(t => t.uid === it.trussUid);
+                  const { minPos, maxPos, isBox, activeBeam } = getTrussClampLimits(trObj, it);
+                  const stepM = (isBox && activeBeam && activeBeam.axis === 'y') ? 0.02 : 0.25;
+                  it.clampPos = Number(Math.max(minPos, Math.min(maxPos, snapVal((gd.snap.clampPos || 0) + rawDM, stepM, doSnap))).toFixed(2));
                   gd.liveText = `桁架左右滑移: ${fmtLen(it.clampPos)}${snapBadge}`;
                 } else {
                   const trObj = state.trusses.find(t => t.uid === it.trussUid);
-                  const { maxFwd, isBox, isDeck } = getTrussClampLimits(trObj);
-                  const stepM = (isBox || isDeck) ? 0.05 : 0.02;
-                  it.clampFwd = Number(Math.max(-maxFwd, Math.min(maxFwd, snapVal((gd.snap.clampFwd || 0) + rawDM, stepM, doSnap))).toFixed(2));
-                  gd.liveText = `吊點前後偏移: ${fmtLen(it.clampFwd)}${snapBadge}`;
+                  const { minFwd, maxFwd, isBox, isDeck, activeBeam } = getTrussClampLimits(trObj, it);
+                  const stepM = (isDeck || (isBox && activeBeam && activeBeam.axis === 'y')) ? 0.05 : 0.02;
+                  it.clampFwd = Number(Math.max(minFwd, Math.min(maxFwd, snapVal((gd.snap.clampFwd || 0) + rawDM, stepM, doSnap))).toFixed(2));
+                  const relFwd = (isBox && activeBeam && activeBeam.axis === 'x') ? (it.clampFwd - activeBeam.coord) : it.clampFwd;
+                  gd.liveText = `吊點前後偏移: ${fmtLen(relFwd)}${snapBadge}`;
                 }
               } else {
                 if ((state.selectedType==='projector' || state.selectedType==='surface') && it.trussUid) { it.trussUid=null; if(!gd.notified){gd.notified=true;showToast('已解除桁架鎖定，進入自由 3D 移動');} }
