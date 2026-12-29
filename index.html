@@ -319,6 +319,7 @@
               <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[10px] text-[var(--muted-foreground)] cursor-pointer" title="點選投影機時自動彈出獨立視窗">
                 <input id="chk-auto-optics" type="checkbox" class="accent-[var(--primary)]" /><span>自動彈出</span>
               </label>
+              <button id="btn-pop-mute" type="button" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 text-[11px] font-medium" title="靜音 / 遮光 Mute 投影畫面（保留機身）">Mute</button>
               <button id="btn-swap-model" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px]" title="更換投影機型號">換機</button>
               <button id="btn-close-optics" class="px-1.5 h-6 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] flex items-center justify-center text-[11px]" title="收回至右側屬性欄 (按 L 可切換浮動)">↙ 收回</button>
             </div>
@@ -1153,6 +1154,7 @@
                   <div id="insp-specs-line" class="font-mono text-[10px] text-[var(--muted-foreground)] truncate">--</div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
+                  <button id="btn-insp-mute" type="button" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 text-[10.5px] font-medium" title="靜音 / 遮光 Mute 投影畫面（保留機身）">Mute</button>
                   <button id="btn-insp-swap-model" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[10.5px]" title="更換投影機型號">換機</button>
                   <a href="https://www.projectorcentral.com/projection-calculator-pro.cfm" target="_blank" rel="noopener noreferrer" class="px-1 py-0.5 text-[var(--link)] hover:underline text-[10.5px]" title="ProjectorCentral 參考">PC↗</a>
                 </div>
@@ -3397,6 +3399,7 @@
         if (!mirrors.length) return baseSolved;
         const out = [...baseSolved];
         for (const s of baseSolved) {
+          if (s.p.muted) continue;
           for (const mSf of mirrors) {
             if (out.length >= MAX_PROJ) break;
             const mAx = getSurfaceAxes(mSf);
@@ -5051,7 +5054,7 @@
           focusDist: ov.focusDist ?? 5.0, fNum: ov.fNum ?? (l.fNum || 2.0),
           lockTarget: ov.lockTarget ?? false, target: ov.target || null,
           lensArmDeg: ov.lensArmDeg ?? 90, lensHeadDeg: ov.lensHeadDeg ?? 0,
-          visible: true, solo: false
+          visible: true, solo: false, muted: !!ov.muted
         };
       }
 
@@ -5630,6 +5633,7 @@
       function evalPoint(pt, norm, solvedList, checkShadow = true) {
         let totalLux=0, maxPx=0, bestBlur=999, hits=[], occ=0;
         for (const s of solvedList) {
+          if (s.p.muted) continue;
           const clip = m4Pt(s.vp, pt); if (clip[3]<=0.05) continue;
           const u=clip[0]*0.5+0.5, v=clip[1]*0.5+0.5, d=clip[2]*0.5+0.5;
           if (u<0||u>1||v<0||v>1||d<0||d>1) continue;
@@ -5746,7 +5750,8 @@
         const cssW = Math.max(100, Math.floor(rect.width)), cssH = Math.max(100, Math.floor(rect.height));
         const dpr = Math.min(window.devicePixelRatio||1, 2), pixW = Math.floor(cssW*dpr), pixH = Math.floor(cssH*dpr);
         if (canvas.width!==pixW || canvas.height!==pixH) { canvas.width=pixW; canvas.height=pixH; hud.width=pixW; hud.height=pixH; }
-        const count = Math.min(MAX_PROJ, solvedList.length);
+        const emittingList = solvedList.filter(s => !s.p.muted);
+        const count = Math.min(MAX_PROJ, emittingList.length);
 
         if (state.showShadows && state.shadowDirty !== false && count > 0 && (stageVertCount > 0 || propVertCount > 0 || mirrorOccVertCount > 0 || projBodySlices.length > 0 || ledMeshes.length > 0)) {
           state.shadowDirty = false;
@@ -5755,7 +5760,7 @@
           const uHasClip = gl.getUniformLocation(progShadow,'uHasClip');
           const uClipPlane = gl.getUniformLocation(progShadow,'uClipPlane');
           for (let i=0; i<count; i++) {
-            const sl = solvedList[i];
+            const sl = emittingList[i];
             gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBOs[i]); gl.clearColor(1,1,1,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
             gl.uniformMatrix4fv(uVP, false, sl.vp);
             if (sl.isMirrorBounce && sl.mirrorInfo) {
@@ -5804,7 +5809,7 @@
         if (stageVertCount > 0 || propVertCount > 0 || ledMeshes.length > 0) {
           gl.useProgram(progMain);
           const modeMap = { id:0, grid:1, nits:2, lux:3, pixels:4, acuity:5, focus:6, overlap:7, pattern:8 };
-          const selIdx = (state.selectedType==='projector'||state.selectedType==='target') ? solvedList.findIndex(s => !s.isMirrorBounce && s.p.uid===state.selectedUid) : -1;
+          const selIdx = (state.selectedType==='projector'||state.selectedType==='target') ? emittingList.findIndex(s => !s.isMirrorBounce && s.p.uid===state.selectedUid) : -1;
           gl.uniformMatrix4fv(gl.getUniformLocation(progMain,'uCamVP'), false, camVP);
           gl.uniform1i(gl.getUniformLocation(progMain,'uProjCount'), count);
           gl.uniform1i(gl.getUniformLocation(progMain,'uSelectedIdx'), selIdx);
@@ -5824,7 +5829,7 @@
           const vpArr=new Float32Array(MAX_PROJ*16), posArr=new Float32Array(MAX_PROJ*3), fwdArr=new Float32Array(MAX_PROJ*3), colArr=new Float32Array(MAX_PROJ*4), parArr=new Float32Array(MAX_PROJ*4), resKArr=new Float32Array(MAX_PROJ*3);
           const mCenterArr=new Float32Array(MAX_PROJ*3), mNormArr=new Float32Array(MAX_PROJ*3), mRightArr=new Float32Array(MAX_PROJ*4), mUpArr=new Float32Array(MAX_PROJ*4);
           for (let i=0; i<count; i++) {
-            const s = solvedList[i];
+            const s = emittingList[i];
             vpArr.set(s.vp,i*16); posArr.set(s.pos,i*3); fwdArr.set(s.fwd,i*3);
             colArr.set([s.colorRGB[0], s.colorRGB[1], s.colorRGB[2], (s.p.projMode === 'rear') ? 1.0 : 0.0], i*4);
             parArr.set([s.effLumens, s.p.tr, s.aspect, s.p.focusDist], i*4);
@@ -6035,7 +6040,7 @@
             pL(a0, a1, axisCol);
           }
 
-          if (state.showBeams) {
+          if (state.showBeams && !s.p.muted) {
             const loop = s.beamLoop || { pts: s.coneCorners, hits: [false,false,false,false], breaks: [false,false,false,false], cornerIdxs: [0,1,2,3] };
             const pts = loop.pts, hits = loop.hits, brks = loop.breaks || [], nPts = pts.length;
             const alphaF = Math.max(0, Math.min(1, (s.p.beamAlpha ?? 45) / 100));
@@ -6117,7 +6122,7 @@
           const chH = s.spec ? s.spec.bh : 0.13;
           const tagZOff = isRotL ? chH + 0.20 : (isRev ? (s.p.mount === 'ceiling' ? chH * 2 + 0.26 : 0.30) : Math.max(0.30, chH + 0.17));
           const bSc = toScr([s.p.x,s.p.y,s.p.z]); if (bSc) state.pickTargets.push({ type:'projector', uid:s.p.uid, x:bSc.x, y:bSc.y, r:22 });
-          if (!s.p.locked && showTagFor('projector', s.p.uid)) drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${isRev?' ↩反打':''}${isRotL?' 旋轉鏡':''}`, hex, isSel, { type:'projector', uid:s.p.uid });
+          if (!s.p.locked && showTagFor('projector', s.p.uid)) drawTag([s.p.x,s.p.y,s.p.z+tagZOff], `${s.p.name}${s.p.muted?' [MUTE]':''}${isRev?' ↩反打':''}${isRotL?' 旋轉鏡':''}`, s.p.muted ? '#f59e0b' : hex, isSel, { type:'projector', uid:s.p.uid });
 
           // Projector-to-floor vertical drop-line & height clearance pill (for selected projector)
           if (isSel || isTgtSel) {
@@ -6469,7 +6474,7 @@
 
         // B. Projected Footprint Snap Geometry + Optional Compact Live Dimension Callouts
         solvedList.forEach(s => {
-          if (!s.coneCorners || s.coneCorners.length < 4) return;
+          if (s.p.muted || !s.coneCorners || s.coneCorners.length < 4) return;
           const hex = getProjHex(s.p);
           const isSel = state.selectedType === 'projector' && state.selectedUid === s.p.uid;
           const isFloorAim = s.p.hangSide === 'floor' || s.p.pitchDeg <= -65 || s.fwd[2] <= -0.70;
@@ -6912,7 +6917,7 @@
         $('empty-hint').classList.toggle('hidden', !isEmpty);
 
         // Tree Helper (click = select, double-click = Frame Selected F)
-        function fillTree(containerId, items, type, renderContent, onDel, onToggleVis, onSolo) {
+        function fillTree(containerId, items, type, renderContent, onDel, onToggleVis, onSolo, onMute) {
           const el = $(containerId); el.innerHTML = '';
           if (!items.length) { el.innerHTML = `<div class="px-2 py-1 text-[var(--muted-foreground)] italic">尚未加入</div>`; return; }
           items.forEach(it => {
@@ -6921,18 +6926,19 @@
             row.className = 'tree-row rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 flex items-center justify-between gap-1 cursor-pointer';
             row.dataset.selected = String(isSel);
             const lockBtnCls = it.locked ? 'px-1 rounded border border-amber-500/70 bg-amber-500/20 text-amber-400' : 'p-0.5 text-[var(--muted-foreground)] opacity-70 hover:opacity-100';
-            row.innerHTML = `<div class="min-w-0 flex-1">${renderContent(it)}</div><div class="flex items-center gap-0.5 shrink-0"><button data-act="rename" class="p-0.5 text-[var(--muted-foreground)] hover:text-[var(--primary)]" title="改名 (F2)">✎</button><button data-act="lock" class="${lockBtnCls}" title="${it.locked?'解鎖位置':'鎖定位置'}">${it.locked?'🔒':'🔓'}</button>${type==='projector'?`<button data-act="insp" class="px-1 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)]" title="於右側屬性欄編輯">⚙</button><button data-act="opt" class="px-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="彈出獨立浮動鏡頭視窗">↗</button>`:`<button data-act="insp" class="px-1 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)]" title="檢視屬性">⚙</button>`}${onSolo?`<button data-act="solo" class="px-1 rounded font-mono border ${it.solo?'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]':'border-[var(--border)] text-[var(--muted-foreground)]'}">S</button>`:''}<button data-act="vis" class="p-0.5 text-[var(--muted-foreground)]">${it.visible?'👁':'✕'}</button><button data-act="del" class="p-0.5 ${it.locked?'text-[var(--muted-foreground)] opacity-35':'text-[var(--error)]'}" title="${it.locked?'已鎖定，請先解鎖再刪除':'刪除'}">×</button></div>`;
+            row.innerHTML = `<div class="min-w-0 flex-1">${renderContent(it)}</div><div class="flex items-center gap-0.5 shrink-0"><button data-act="rename" class="p-0.5 text-[var(--muted-foreground)] hover:text-[var(--primary)]" title="改名 (F2)">✎</button><button data-act="lock" class="${lockBtnCls}" title="${it.locked?'解鎖位置':'鎖定位置'}">${it.locked?'🔒':'🔓'}</button>${type==='projector'?`<button data-act="insp" class="px-1 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)]" title="於右側屬性欄編輯">⚙</button><button data-act="opt" class="px-1 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="彈出獨立浮動鏡頭視窗">↗</button>`:`<button data-act="insp" class="px-1 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)]" title="檢視屬性">⚙</button>`}${onMute?`<button data-act="mute" class="px-1 rounded font-mono border ${it.muted?'bg-amber-500/20 text-amber-400 border-amber-500/70 font-semibold':'border-[var(--border)] text-[var(--muted-foreground)] hover:border-amber-400'}" title="${it.muted?'解除靜音 / 開啟畫面':'靜音 / 遮光 Mute 投影畫面（保留機身）'}">M</button>`:''}${onSolo?`<button data-act="solo" class="px-1 rounded font-mono border ${it.solo?'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]':'border-[var(--border)] text-[var(--muted-foreground)]'}" title="獨顯 Solo">S</button>`:''}<button data-act="vis" class="p-0.5 text-[var(--muted-foreground)]" title="${it.visible?'隱藏整個物件':'顯示物件'}">${it.visible?'👁':'✕'}</button><button data-act="del" class="p-0.5 ${it.locked?'text-[var(--muted-foreground)] opacity-35':'text-[var(--error)]'}" title="${it.locked?'已鎖定，請先解鎖再刪除':'刪除'}">×</button></div>`;
             row.addEventListener('click', e => {
               const b = e.target.closest('button[data-act]');
               if (b) {
                 e.stopPropagation();
                 if(b.dataset.act==='vis') onToggleVis(it);
                 else if(b.dataset.act==='solo') onSolo(it);
+                else if(b.dataset.act==='mute') onMute(it);
                 else if(b.dataset.act==='lock') toggleItemLock(it);
                 else if(b.dataset.act==='rename') focusRenameInput(type, it);
                 else if(b.dataset.act==='opt') { selectSingle('projector', it.uid); state.opticsPopOpen=true; state.lastOpticsProjUid=it.uid; updateScene(false); }
                 else if(b.dataset.act==='insp') { selectSingle(type, it.uid); setDockTab('insp'); updateScene(false); }
-                else { if (it.locked) { showToast(`🔒「${it.name}」已鎖定位置，請先解鎖再刪除`); return; } onDel(it); }
+                else { if (it.locked) { showToast(`「${it.name}」已鎖定位置，請先解鎖再刪除`); return; } onDel(it); }
                 return;
               }
               if (e.shiftKey || e.ctrlKey || e.metaKey) toggleMultiSelect(type, it.uid);
@@ -6950,8 +6956,8 @@
         if (!state.gizmoDrag && !document.body.classList.contains('scrubbing')) {
           $('cnt-surf').textContent = state.surfaces.length;
           fillTree('tree-surfaces', state.surfaces, 'surface',
-            sf => { const ic = sf.optMode==='mirror'?'🪞 ':(sf.optMode==='transparent'?'🪟 ':(sf.optMode==='prop'?'🚧 ':'')); const tag = sf.optMode==='mirror'?' · Mirror':(sf.optMode==='transparent'?' · Glass':(sf.optMode==='prop'?' · Prop':'')); return `<div class="font-medium truncate">${ic}${sf.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m${tag}</div>`; },
-            sf => { state.surfaces=state.surfaces.filter(x=>x.uid!==sf.uid); if(state.selectedUid===sf.uid) state.selectedType='env'; rebuildCombinedMesh(); updateScene(true); pushHistory(); },
+            sf => { const tag = sf.optMode==='mirror'?' · 反射鏡':(sf.optMode==='transparent'?' · 玻璃':(sf.optMode==='prop'?' · 障礙物':'')); return `<div class="font-medium truncate">${sf.name}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${sf.w.toFixed(1)}×${sf.h.toFixed(1)}m${tag}</div>`; },
+            sf => { releaseSurfaceTexture(sf.uid); state.surfaces=state.surfaces.filter(x=>x.uid!==sf.uid); if(state.selectedUid===sf.uid) state.selectedType='env'; rebuildCombinedMesh(); updateScene(true); pushHistory(); },
             sf => { sf.visible=!sf.visible; rebuildCombinedMesh(); updateScene(true); pushHistory(); }
           );
 
@@ -6972,10 +6978,11 @@
 
           $('cnt-proj').textContent = state.projectors.length;
           fillTree('tree-projectors', state.projectors, 'projector',
-            p => { const m=getProjModel(p.modelId), l=getLens(m,p.lensId), hex=getProjHex(p); return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="font-medium truncate">${p.name} · ${m.model}</span></div><div class="font-mono text-[var(--muted-foreground)] truncate">${p.lensId}${isReverseLens(l)?' · ↩反打':''}${isRotatableLens(l)?' · 🔄雙軸扭鏡':''}${p.trussUid?' · 🏗':''}${p.lockTarget?' · 🎯':''}</div>`; },
+            p => { const m=getProjModel(p.modelId), l=getLens(m,p.lensId), hex=getProjHex(p); return `<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${p.muted?'#f59e0b':hex}"></span><span class="font-medium truncate ${p.muted?'opacity-60':''}">${p.name} · ${m.model}</span>${p.muted?'<span class="px-1 rounded bg-amber-500/20 text-amber-400 font-mono text-[9.5px] shrink-0">MUTE</span>':''}</div><div class="font-mono text-[var(--muted-foreground)] truncate">${p.lensId}${isReverseLens(l)?' · ↩反打':''}${isRotatableLens(l)?' · 旋轉鏡':''}${p.trussUid?' · 已掛架':''}</div>`; },
             p => { state.projectors=state.projectors.filter(x=>x.uid!==p.uid); if(state.selectedUid===p.uid) state.selectedType='env'; updateScene(true); pushHistory(); },
             p => { p.visible=!p.visible; updateScene(true); pushHistory(); },
-            p => { p.solo=!p.solo; updateScene(true); }
+            p => { p.solo=!p.solo; updateScene(true); },
+            p => { toggleProjMute(p); }
           );
 
           $('cnt-led').textContent = state.leds.length;
@@ -7044,16 +7051,17 @@
               const imgW = dThrow / Math.max(0.1, p.tr);
               const imgH = imgW * (s.resH / Math.max(1, s.resW));
               const area = Math.max(0.05, imgW * imgH);
-              const lux = (s.model.lumens * (p.dimming / 100)) / area;
-              const nits = (lux * state.env.gain) / Math.PI;
-              const pxCm = s.resW / Math.max(1, imgW * 100);
+              const lux = p.muted ? 0 : (s.model.lumens * (p.dimming / 100)) / area;
+              const nits = p.muted ? 0 : (lux * state.env.gain) / Math.PI;
+              const pxCm = p.muted ? 0 : s.resW / Math.max(1, imgW * 100);
               const sp = getProjChassisSpec(p, s.lens, s.model);
               const botZ = Math.max(0, (p.z + sp.ctrOffset[2]) - sp.halfZ);
               const isSel = isItemSelected('projector', p.uid);
               const row = document.createElement('button');
               row.type = 'button';
-              row.className = `w-full text-left rounded-lg px-2 py-1.5 border transition-colors ${isSel ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/60'}`;
-              row.innerHTML = `<div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1.5 font-sans font-semibold truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="truncate">${p.name}</span></span><span class="text-[10px] text-[var(--muted-foreground)] truncate">${s.model.model}</span></div><div class="grid grid-cols-3 gap-1 mt-1 text-[10px] text-[var(--muted-foreground)]"><span>投距 <b class="text-[var(--foreground)]">${fmtLen(dThrow)}</b></span><span>畫面 <b class="text-[var(--foreground)]">${imgW.toFixed(1)}×${imgH.toFixed(1)}m</b></span><span>離地 <b class="text-emerald-400">${fmtLen(botZ)}</b></span><span>亮度 <b class="text-[var(--foreground)]">${Math.round(nits)} nits</b></span><span>照度 <b class="text-[var(--foreground)]">${Math.round(lux)} lx</b></span><span>像素 <b class="text-[var(--primary)]">${pxCm.toFixed(1)} px/cm</b></span></div>`;
+              row.className = `w-full text-left rounded-lg px-2 py-1.5 border transition-colors ${isSel ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/60'} ${p.muted ? 'opacity-75' : ''}`;
+              const muteBadge = p.muted ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[9px] font-bold shrink-0">MUTE</span>` : '';
+              row.innerHTML = `<div class="flex items-center justify-between gap-1.5"><span class="flex items-center gap-1.5 font-sans font-semibold truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${hex}"></span><span class="truncate">${p.name}</span>${muteBadge}</span><span class="text-[10px] text-[var(--muted-foreground)] truncate">${s.model.model}</span></div><div class="grid grid-cols-3 gap-1 mt-1 text-[10px] text-[var(--muted-foreground)]"><span>投距 <b class="text-[var(--foreground)]">${fmtLen(dThrow)}</b></span><span>畫面 <b class="text-[var(--foreground)]">${imgW.toFixed(1)}×${imgH.toFixed(1)}m</b></span><span>離地 <b class="text-emerald-400">${fmtLen(botZ)}</b></span><span>亮度 <b class="${p.muted ? 'text-amber-400' : 'text-[var(--foreground)]'}">${p.muted ? '已靜音' : Math.round(nits)+' nits'}</b></span><span>照度 <b class="text-[var(--foreground)]">${p.muted ? '--' : Math.round(lux)+' lx'}</b></span><span>像素 <b class="text-[var(--primary)]">${p.muted ? '--' : pxCm.toFixed(1)+' px/cm'}</b></span></div>`;
               row.addEventListener('click', () => { selectSingle('projector', p.uid); setDockTab('insp'); updateScene(false); });
               mpList.appendChild(row);
             });
@@ -7501,6 +7509,10 @@
           $('inspector-title').textContent = state.selectedType==='target' ? '🎯 目標點 Target (投影機)' : '投影機屬性';
           $('inspector-badge').textContent = state.selectedType==='target' ? `🎯 ${p.name}` : p.name;
           $('insp-brand').textContent=`${m.brand} · ${m.tech}`; $('insp-model').textContent=m.model;
+          const mutedCls = 'px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/70 text-amber-400 font-semibold';
+          const unmutedCls = 'px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-amber-400 font-medium';
+          if ($('btn-insp-mute')) { $('btn-insp-mute').textContent = p.muted ? '已 Mute' : 'Mute'; $('btn-insp-mute').className = `${p.muted ? mutedCls : unmutedCls} text-[10.5px]`; }
+          if ($('btn-pop-mute')) { $('btn-pop-mute').textContent = p.muted ? '已 Mute' : 'Mute'; $('btn-pop-mute').className = `${p.muted ? mutedCls : unmutedCls} text-[11px]`; }
           const pDim = getProjDimM(m);
           $('insp-specs-line').textContent=`${m.lumens.toLocaleString()} lm · ${s.resW}×${s.resH} · ${m.weightKg||18}kg · ${m.watts||600}W · 機身 ${pDim.wMm}×${pDim.hMm}×${pDim.dMm}mm`;
           $('insp-tr-badge').textContent=`Zoom ${p.tr.toFixed(3)}:1`;
@@ -9658,6 +9670,15 @@ ${measureRows.length ? `<h2>6. 3D 拉尺量度記錄 (${measureRows.length} 條)
       $('modal-surf-lib').addEventListener('click', e => { if (e.target === $('modal-surf-lib')) closeSurfaceModal(); });
       ['btn-add-truss','qadd-truss','es-add-truss'].forEach(id => $(id).addEventListener('click', addNewTruss));
       ['btn-add-proj','qadd-proj','es-add-proj'].forEach(id => $(id).addEventListener('click', () => openProjLib('add')));
+      function toggleProjMute(p = null) {
+        const target = p || (state.selectedType === 'projector' || state.selectedType === 'target' ? state.projectors.find(x => x.uid === state.selectedUid) : null);
+        if (!target) return;
+        target.muted = !target.muted;
+        updateScene(true); pushHistory();
+        showToast(target.muted ? `已 Mute「${target.name}」投影畫面（機身保留顯示）` : `已恢復「${target.name}」投影畫面`);
+      }
+      $('btn-pop-mute').addEventListener('click', () => toggleProjMute());
+      $('btn-insp-mute').addEventListener('click', () => toggleProjMute());
       $('btn-swap-model').addEventListener('click', () => openProjLib('swap'));
       $('btn-close-proj-lib').addEventListener('click', closeProjLib);
       $('modal-proj-lib').addEventListener('click', e => { if (e.target === $('modal-proj-lib')) closeProjLib(); });
