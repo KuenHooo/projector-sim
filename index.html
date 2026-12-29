@@ -2561,7 +2561,7 @@
 
       function appendSurfaceToBuilder(mb, sf) {
         const { tf } = getSurfaceAxes(sf);
-        const tag = { type: 'surface', uid: sf.uid };
+        const tag = { type: 'surface', uid: sf.uid, doubleSided: ['wall','curved','lcorner','uroom','dome','floor'].includes(sf.kind) };
         const q = (a,b,c2,d) => mb.addQuad(tf(a), tf(b), tf(c2), tf(d), tag);
         const box = (cx,cy,cz,sx,sy,sz) => {
           const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
@@ -3632,6 +3632,7 @@
 
         void main(){
           vec3 N = normalize(vNorm);
+          if (!gl_FrontFacing) N = -N;
           vec3 toObs = uObsPos - vPos;
           float dObs = max(0.3, length(toObs));
           float obsCos = max(0.15, dot(N, toObs / dObs));
@@ -5630,7 +5631,7 @@
         return bestN ? { t: bestT, pos: [ox + dx * bestT, oy + dy * bestT, oz + dz * bestT], norm: bestN, tag: bestTag, tri: bestTri } : null;
       }
 
-      function evalPoint(pt, norm, solvedList, checkShadow = true) {
+      function evalPoint(pt, norm, solvedList, checkShadow = true, isDoubleSided = false) {
         let totalLux=0, maxPx=0, bestBlur=999, hits=[], occ=0;
         for (const s of solvedList) {
           if (s.p.muted) continue;
@@ -5648,7 +5649,11 @@
             if (Math.abs(v3.dot(dM, mi.right)) > mi.halfW || Math.abs(v3.dot(dM, mi.up)) > mi.halfH) continue;
           }
           const toP=v3.sub(s.pos,pt), dRay=v3.len(toP), rDir=v3.scale(toP,1/Math.max(0.001,dRay));
-          const ndotl=v3.dot(norm,rDir); if (ndotl<=0.02) continue;
+          const rawNdotl = v3.dot(norm, rDir);
+          const isRear = s.p.projMode === 'rear';
+          const effNorm = (rawNdotl < 0 && (isDoubleSided || isRear)) ? v3.scale(norm, -1) : norm;
+          const ndotl = (isDoubleSided || isRear) ? Math.abs(rawNdotl) : rawNdotl;
+          if (ndotl<=0.02) continue;
           if (checkShadow && state.showShadows) {
             let maxShDist = dRay - 0.06;
             if (s.mirrorInfo) {
@@ -5659,7 +5664,7 @@
                 if (tToMir > 0.04) maxShDist = Math.min(maxShDist, tToMir - 0.03);
               }
             }
-            if (maxShDist > 0.04 && raycastAll(v3.add(pt,v3.scale(norm,0.02)), rDir, maxShDist, false, !s.isMirrorBounce, s.mirrorInfo ? s.mirrorInfo.mirrorUid : null, s.p ? s.p.uid : null)) { occ++; continue; }
+            if (maxShDist > 0.04 && raycastAll(v3.add(pt,v3.scale(effNorm,0.02)), rDir, maxShDist, false, !s.isMirrorBounce, s.mirrorInfo ? s.mirrorInfo.mirrorUid : null, s.p ? s.p.uid : null)) { occ++; continue; }
           }
           const dAxis = Math.max(0.2, v3.dot(v3.sub(pt,s.pos), s.fwd));
           const cosA = Math.max(0.2, dAxis/Math.max(0.001,dRay));
@@ -5674,7 +5679,8 @@
         const nits = (totalLux * state.env.gain) / Math.PI;
         const obsPos = getPrimaryObsPos();
         const toObs = v3.sub(obsPos, pt), dObs = Math.max(0.3, v3.len(toObs));
-        const obsCos = Math.max(0.15, v3.dot(norm, v3.scale(toObs, 1/dObs)));
+        const rawObsCos = v3.dot(norm, v3.scale(toObs, 1/dObs));
+        const obsCos = Math.max(0.15, isDoubleSided ? Math.abs(rawObsCos) : rawObsCos);
         return { totalLux, nits, maxPx, bestBlur, ppd: maxPx*(1.7453*dObs)*Math.sqrt(obsCos), dObs, hits, occ };
       }
 
@@ -5684,13 +5690,13 @@
         if (tris.length && solvedList.length) {
           const useSh = tris.length <= 220, stepTri = tris.length > 500 ? Math.ceil(tris.length/350) : 1;
           for (let i=0; i<tris.length; i+=stepTri) {
-            const [a,b,c,n] = tris[i];
+            const [a,b,c,n,tag] = tris[i];
             const area = 0.5*v3.len(v3.cross(v3.sub(b,a),v3.sub(c,a))); if (area<1e-4) continue;
             const divs = tris.length > 260 ? 1 : (area>8 ? 4 : (area>2 ? 3 : 2)), subA = area/(divs*divs);
             for (let r=0;r<divs;r++) for (let k=0;k<divs;k++) {
               let u=(r+0.5)/divs, v=(k+0.5)/divs; if(u+v>1){u=1-u;v=1-v;}
               const w0=1-u-v, pt=[w0*a[0]+u*b[0]+v*c[0], w0*a[1]+u*b[1]+v*c[1], w0*a[2]+u*b[2]+v*c[2]];
-              const ev = evalPoint(pt, n, solvedList, useSh);
+              const ev = evalPoint(pt, n, solvedList, useSh, !!(tag && tag.doubleSided));
               totalW += subA;
               if (ev.hits.length>=1) {
                 covW += subA; sumLux += ev.totalLux*subA; sumPx += ev.maxPx*subA; sumPPD += ev.ppd*subA;
@@ -8675,7 +8681,7 @@
               const led=hit.tag.led, sp=getLedSpecs(led), pxCm=10/sp.pitchMm, oP=getPrimaryObsPos(), dO=Math.max(0.3,v3.len(v3.sub(oP,hit.pos)));
               l2.textContent = `[LED ${led.name}] ${Math.round(sp.maxNits*led.dimming/100)} nits · P${sp.pitchMm} · ${(pxCm*1.7453*dO).toFixed(0)} PPD`;
             } else {
-              const ev = evalPoint(hit.pos, hit.norm, state.lastSolved, true);
+              const ev = evalPoint(hit.pos, hit.norm, state.lastSolved, true, !!(hit.tag && hit.tag.doubleSided));
               if (ev.hits.length) l2.textContent = `${Math.round(ev.nits)} nits · ${ev.maxPx.toFixed(1)} px/cm · ${ev.ppd.toFixed(0)} PPD · ${ev.bestBlur<=1?'Sharp':'Blur'} ${ev.bestBlur.toFixed(1)}px`;
               else l2.textContent = ev.occ>0 ? '3D 陰影遮擋區' : '未覆蓋表面 (0 nits)';
             }
